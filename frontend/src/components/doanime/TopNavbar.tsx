@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bookmark,
   CalendarDays,
@@ -13,6 +14,8 @@ import { useDoAnime } from "@/context/DoAnimeContext";
 import type { NavView } from "@/types/doanime";
 
 export function TopNavbar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const {
     view,
     setView,
@@ -23,9 +26,21 @@ export function TopNavbar() {
     watchlist,
   } = useDoAnime();
 
+  const isHome = pathname === "/";
   const watchlistCount = Object.keys(watchlist).length;
 
-  const navItems: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const navigateToView = (targetView: NavView) => {
+    setView(targetView);
+    if (!isHome) {
+      router.push("/");
+    }
+  };
+
+  const navItems: {
+    id: NavView;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { id: "browse", label: "Browse", icon: Compass },
     { id: "schedule", label: "Schedule", icon: CalendarDays },
     { id: "headlines", label: "Headlines", icon: Newspaper },
@@ -39,7 +54,7 @@ export function TopNavbar() {
         <div className="flex items-center gap-3 sm:gap-5">
           <button
             type="button"
-            onClick={() => setView("chart")}
+            onClick={() => navigateToView("chart")}
             className="flex items-center gap-2 focus:outline-none"
           >
             <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
@@ -54,12 +69,12 @@ export function TopNavbar() {
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = view === item.id;
+              const active = isHome && view === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setView(item.id)}
+                  onClick={() => navigateToView(item.id)}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-[#3db4f2]/20 text-[#3db4f2]"
@@ -74,14 +89,20 @@ export function TopNavbar() {
           </nav>
         </div>
 
-        {/* Right: Search + Sync Live API */}
+        {/* Right: Search + Subtle Auto-Sync / Refresh */}
         <div className="flex items-center gap-2">
           <div className="relative hidden sm:block">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#777]" />
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (!isHome) {
+                  setView("chart");
+                  router.push("/");
+                }
+              }}
               placeholder="ค้นหาชื่ออนิเมะ / สตูดิโอ..."
               className="h-8 w-44 rounded-md border border-[#2a2a2a] bg-[#1c1c1c] pl-8 pr-2.5 text-xs text-white placeholder:text-[#777] focus:border-[#3db4f2] focus:outline-none lg:w-56"
             />
@@ -91,10 +112,13 @@ export function TopNavbar() {
             type="button"
             onClick={() => void syncLiveApi()}
             disabled={syncing}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3db4f2] px-3 text-xs font-bold text-[#0b1924] transition-colors hover:bg-[#5cc3f7] disabled:opacity-60"
+            title="ระบบดึงข้อมูลอัตโนมัติให้แล้ว กดหากต้องการรีเฟรชข้อมูลล่าสุดทันที"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#303030] bg-[#1c1c1c] px-2.5 text-xs font-semibold text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2] disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-            <span>{syncing ? "Syncing..." : "Sync Live API"}</span>
+            <RefreshCw className={`h-3.5 w-3.5 text-[#3db4f2] ${syncing ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">
+              {syncing ? "กำลังอัปเดต..." : "อัปเดตล่าสุด"}
+            </span>
           </button>
         </div>
 
@@ -103,9 +127,9 @@ export function TopNavbar() {
           <nav className="flex w-full items-center gap-1 overflow-x-auto">
             <button
               type="button"
-              onClick={() => setView("chart")}
+              onClick={() => navigateToView("chart")}
               className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                view === "chart"
+                isHome && view === "chart"
                   ? "bg-[#3db4f2]/20 text-[#3db4f2]"
                   : "text-[#bdbdbd]"
               }`}
@@ -114,12 +138,12 @@ export function TopNavbar() {
             </button>
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = view === item.id;
+              const active = isHome && view === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setView(item.id)}
+                  onClick={() => navigateToView(item.id)}
                   className={`flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                     active
                       ? "bg-[#3db4f2]/20 text-[#3db4f2]"
@@ -137,7 +161,13 @@ export function TopNavbar() {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (!isHome) {
+                  setView("chart");
+                  router.push("/");
+                }
+              }}
               placeholder="ค้นหาชื่ออนิเมะ / สตูดิโอ..."
               className="h-8 w-full rounded-md border border-[#2a2a2a] bg-[#1c1c1c] pl-8 pr-2.5 text-xs text-white placeholder:text-[#777] focus:border-[#3db4f2] focus:outline-none"
             />

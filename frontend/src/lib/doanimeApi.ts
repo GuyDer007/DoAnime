@@ -2,9 +2,14 @@ import type {
   AnimeEra,
   AnimeFormat,
   AnimeItem,
+  CharacterCredit,
   HeadlineItem,
+  RecommendedAnime,
+  RelatedAnime,
   SeasonName,
+  StaffCredit,
   StreamingLink,
+  ThemeSongs,
   WatchlistEntry,
 } from "@/types/doanime";
 
@@ -17,6 +22,9 @@ const RAW_API_URL = (
 export const API_BASE_URL = RAW_API_URL.endsWith("/api")
   ? RAW_API_URL
   : `${RAW_API_URL}/api`;
+
+export const DEFAULT_YEAR = 2026;
+export const DEFAULT_SEASON: SeasonName = "fall";
 
 export const SEASONS_ORDER: SeasonName[] = ["winter", "spring", "summer", "fall"];
 
@@ -65,7 +73,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 1979,
     highlightYear: 1963,
     highlightSeason: "winter",
-    description: "จุดเริ่มต้นอนิเมะทีวีซีรีส์จาก Tetsuwan Atom (1963) ของโอซามุ เทสึกะ จนถึง Mobile Suit Gundam (1979)",
+    description:
+      "จุดเริ่มต้นอนิเมะทีวีซีรีส์จาก Tetsuwan Atom (1963) ของโอซามุ เทสึกะ จนถึง Mobile Suit Gundam (1979)",
   },
   {
     id: "1980-1989",
@@ -75,7 +84,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 1989,
     highlightYear: 1988,
     highlightSeason: "summer",
-    description: "ยุคแห่งงานภาพอนิเมชันระดับตำนานอย่าง Akira, Dragon Ball และภาพยนตร์ Studio Ghibli ยุคแรก",
+    description:
+      "ยุคแห่งงานภาพอนิเมชันระดับตำนานอย่าง Akira, Dragon Ball และภาพยนตร์ Studio Ghibli ยุคแรก",
   },
   {
     id: "1990-1999",
@@ -85,7 +95,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 1999,
     highlightYear: 1995,
     highlightSeason: "fall",
-    description: "ยุคเปลี่ยนผ่านสู่อนิเมะเชิงลึกและระดับโลก เช่น Neon Genesis Evangelion, Cowboy Bebop และ One Piece",
+    description:
+      "ยุคเปลี่ยนผ่านสู่อนิเมะเชิงลึกและระดับโลก เช่น Neon Genesis Evangelion, Cowboy Bebop และ One Piece",
   },
   {
     id: "2000-2009",
@@ -95,7 +106,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 2009,
     highlightYear: 2006,
     highlightSeason: "fall",
-    description: "การเปลี่ยนผ่านสู่งานภาพดิจิทัลและอนิเมะดึกยอดฮิต เช่น Death Note, Code Geass และ Fullmetal Alchemist: Brotherhood",
+    description:
+      "การเปลี่ยนผ่านสู่งานภาพดิจิทัลและอนิเมะดึกยอดฮิต เช่น Death Note, Code Geass และ Fullmetal Alchemist: Brotherhood",
   },
   {
     id: "2010-2019",
@@ -105,7 +117,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 2019,
     highlightYear: 2013,
     highlightSeason: "spring",
-    description: "ยุคที่อนิเมะขยายฐานผู้ชมทั่วโลกอย่างก้าวกระโดด เช่น Attack on Titan, Steins;Gate และ Demon Slayer",
+    description:
+      "ยุคที่อนิเมะขยายฐานผู้ชมทั่วโลกอย่างก้าวกระโดด เช่น Attack on Titan, Steins;Gate และ Demon Slayer",
   },
   {
     id: "2020-2026",
@@ -115,7 +128,8 @@ export const ANIME_ERAS: AnimeEra[] = [
     endYear: 2026,
     highlightYear: 2026,
     highlightSeason: "fall",
-    description: "ยุคฉายพร้อมญี่ปุ่นแบบ Simulcast ถูกลิขสิทธิ์ เช่น Sousou no Frieren, Kusuriya no Hitorigoto และ Dandadan",
+    description:
+      "ยุคฉายพร้อมญี่ปุ่นแบบ Simulcast ถูกลิขสิทธิ์ เช่น Sousou no Frieren, Kusuriya no Hitorigoto และ Dandadan",
   },
 ];
 
@@ -127,6 +141,52 @@ export const PLATFORM_COLORS: Record<string, string> = {
   Crunchyroll: "border-[#f47521]/50 bg-[#f47521]/15 text-[#fb923c] hover:bg-[#f47521]/30",
   iQIYI: "border-[#00be06]/50 bg-[#00be06]/15 text-[#4ade80] hover:bg-[#00be06]/30",
 };
+
+export function formatCompactNumber(value?: number | null): string {
+  if (!value || value <= 0) return "-";
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
+  return String(value);
+}
+
+function hasThaiText(str?: string | null): boolean {
+  return Boolean(str && /[\u0e00-\u0e7f]/.test(str));
+}
+
+function cleanHtml(raw?: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\[Written by MAL Rewrite\]/gi, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return cleaned || null;
+}
+
+function formatFuzzyDate(d?: { year?: number | null; month?: number | null; day?: number | null } | null): string | null {
+  if (!d?.year) return null;
+  const y = String(d.year).padStart(4, "0");
+  if (d.month && d.day) {
+    return `${y}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+  }
+  if (d.month) {
+    return `${y}-${String(d.month).padStart(2, "0")}`;
+  }
+  return y;
+}
+
+function normalizeStatus(raw?: string | null): string {
+  if (!raw) return "Finished Airing";
+  const u = raw.trim().toUpperCase();
+  if (u === "RELEASING") return "Currently Airing";
+  if (u === "FINISHED") return "Finished Airing";
+  if (u === "NOT_YET_RELEASED") return "Not yet aired";
+  if (u === "CANCELLED") return "Cancelled";
+  if (u === "HIATUS") return "Hiatus";
+  return raw.trim();
+}
 
 function isoFromNow(days = 0, hours = 0, minutes = 0): string {
   return new Date(Date.now() + ((days * 24 + hours) * 60 + minutes) * 60_000).toISOString();
@@ -141,28 +201,69 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 154587,
       title: "Sousou no Frieren",
       title_english: "Frieren: Beyond Journey's End",
+      title_japanese: "葬送のフリーレン",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["Madhouse"],
+      producers: ["Aniplex", "Dentsu", "Shogakukan-Shueisha Productions", "TOHO animation"],
       genres: ["Adventure", "Drama", "Fantasy"],
+      themes: ["Iyashikei", "Magic", "Travel", "Philosophy"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 28,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Sep 29, 2023 to Mar 22, 2024",
+      start_date: "2023-09-29",
+      end_date: "2024-03-22",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "หลังการผจญภัย 10 ปีเพื่อโค่นจอมมาร เอลฟ์นักเวท 'ฟรีเรน' ออกเดินทางครั้งใหม่เพื่อทำความเข้าใจจิตใจของมนุษย์และคำสัญญาที่ทิ้งไว้กับเพื่อนร่วมทาง",
+        "หลังการผจญภัยยาวนานกว่า 10 ปีเพื่อโค่นจอมมาร เอลฟ์นักเวทผู้มีอายุขัยยืนยาว 'ฟรีเรน' และปาร์ตี้ผู้กล้าฮิมเมลได้แยกย้ายกันไปใช้ชีวิต แต่เมื่อเวลาผ่านไป 50 ปีและได้เห็นเพื่อนร่วมทางค่อยๆ จากไปตามกาลเวลา ฟรีเรนจึงตระหนักว่าเธอแทบไม่เคยพยายามทำความเข้าใจจิตใจของมนุษย์เลย เธอจึงออกเดินทางสู่แดนเหนือครั้งใหม่พร้อม 'เฟิร์น' ศิษย์สาวนักเวท และ 'สตาร์ค' นักรบหนุ่ม เพื่อไปยังดินแดนแห่งดวงวิญญาณและทบทวนความหมายของความทรงจำอันแสนสั้นของมนุษย์",
+      background:
+        "ดัดแปลงจากมังงะรางวัล Manga Taisho 2021 และ Tezuka Osamu Cultural Prize ของ Kanehito Yamada และ Tsukasa Abe กำกับโดย Keiichiro Saito และประพันธ์ดนตรีโดย Evan Call ครองคะแนนอันดับ 1 บน MyAnimeList",
       mal_score: 9.31,
       anilist_score: 91,
       verified_score: 9.21,
+      rank: 1,
+      popularity_rank: 135,
       members: 1150000,
+      favorites: 68500,
       broadcast_day_th: "Friday",
       broadcast_time_th: "21:00",
       next_episode_number: 11,
       next_airing_at: isoFromNow(1, 7, 18),
       image_url: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
+      trailer_youtube_id: "Iwr1aLEDpe4",
+      trailer_url: "https://www.youtube.com/watch?v=Iwr1aLEDpe4",
       mal_url: "https://myanimelist.net/anime/52991",
       anilist_url: "https://anilist.co/anime/154587",
+      characters: [
+        { name: "Frieren", role: "Main", voice_actor: "Atsumi Tanezaki" },
+        { name: "Fern", role: "Main", voice_actor: "Kana Ichinose" },
+        { name: "Stark", role: "Main", voice_actor: "Chiaki Kobayashi" },
+        { name: "Himmel", role: "Supporting", voice_actor: "Nobuhiko Okamoto" },
+      ],
+      staff: [
+        { name: "Keiichiro Saito", role: "Director" },
+        { name: "Tomohiro Suzuki", role: "Series Composition" },
+        { name: "Evan Call", role: "Music" },
+        { name: "Reiko Nagasawa", role: "Character Design" },
+      ],
+      theme_songs: {
+        openings: ['"Yuusha (勇者)" by YOASOBI', '"Haru (晴る)" by Yorushika'],
+        endings: ['"Anytime Anywhere" by milet', '"bliss" by milet'],
+      },
+      relations: [
+        {
+          id: 59001,
+          mal_id: 59001,
+          title: "Frieren: Mini Magic Tales (OVA)",
+          relation_type: "Side Story",
+          format: "OVA",
+          image_url: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
+        },
+      ],
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.netflix.com/search?q=Frieren", is_official: true },
         { platform_name: "Muse Thailand", audio_sub_lang: "ซับไทย (YouTube ฟรี)", region: "TH", url: "https://www.youtube.com/@MuseThailand/search?query=Frieren", is_official: true },
@@ -176,28 +277,58 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 161645,
       title: "Kusuriya no Hitorigoto",
       title_english: "The Apothecary Diaries",
+      title_japanese: "薬屋のひとりごと",
       format: "TV",
       season: "fall",
       season_year: 2026,
-      studios: ["OLM"],
+      studios: ["OLM", "TOHO animation STUDIO"],
+      producers: ["Dentsu", "Square Enix", "Nippon Television Network", "TOHO animation"],
       genres: ["Drama", "Mystery"],
+      themes: ["Historical", "Medical", "Imperial Court"],
+      demographics: ["Seinen"],
       source_type: "Light Novel",
       episodes: 24,
       duration_minutes: 23,
       status: "Currently Airing",
+      aired_string: "Oct 22, 2023 to Mar 24, 2024",
+      start_date: "2023-10-22",
+      end_date: "2024-03-24",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "เมาเมา หญิงสาวนักปรุงยาผู้หลงใหลในสมุนไพรและพิษ ถูกจับเข้ามาทำงานในวังหลังและใช้ความรู้ทางการแพทย์ไขคดีปริศนาลึกลับในราชสำนัก",
+        "เมาเมา เด็กสาวนักปรุงยาจากย่านโคมแดงผู้คลั่งไคล้สมุนไพรและพิษทุกชนิด ถูกลักพาตัวไปขายเป็นนางกำนัลรับใช้ในวังหลัง เธอตั้งใจจะทำงานอย่างเงียบๆ จนครบกำหนด แต่กลับอดใจไม่ไหวเมื่อเห็นปริศนาอาการป่วยลึกลับของพระสนมและทารกในวัง เมาเมาจึงใช้ความรู้ทางการแพทย์และไหวพริบอันเฉียบแหลมคลี่คลายคดีจนไปสะดุดตา 'จินชิ' ขันทีหนุ่มรูปงามผู้ทรงอิทธิพลในราชสำนัก",
+      background:
+        "ดัดแปลงจากไลท์โนเวลยอดขายกว่า 38 ล้านเล่มของ Natsu Hyuuga กำกับและเขียนบทโดย Norihiro Naganuma ได้รับคำชมอย่างสูงทั้งด้านการสืบสวนเชิงการแพทย์และงานภาพราชสำนักจีนโบราณ",
       mal_score: 8.88,
       anilist_score: 88,
       verified_score: 8.84,
+      rank: 22,
+      popularity_rank: 295,
       members: 720000,
+      favorites: 31200,
       broadcast_day_th: "Saturday",
       broadcast_time_th: "23:05",
       next_episode_number: 10,
       next_airing_at: isoFromNow(2, 9, 25),
       image_url: "https://cdn.myanimelist.net/images/anime/1708/138033l.jpg",
+      trailer_youtube_id: "XYNGkSvFT8c",
+      trailer_url: "https://www.youtube.com/watch?v=XYNGkSvFT8c",
       mal_url: "https://myanimelist.net/anime/54492",
       anilist_url: "https://anilist.co/anime/161645",
+      characters: [
+        { name: "Maomao", role: "Main", voice_actor: "Aoi Yuuki" },
+        { name: "Jinshi", role: "Main", voice_actor: "Takeo Otsuka" },
+        { name: "Gyokuyou", role: "Supporting", voice_actor: "Atsumi Tanezaki" },
+        { name: "Gaoshun", role: "Supporting", voice_actor: "Katsuyuki Konishi" },
+      ],
+      staff: [
+        { name: "Norihiro Naganuma", role: "Director & Series Composition" },
+        { name: "Yukiko Nakatani", role: "Character Design" },
+        { name: "Satoru Kousaki", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Hana ni Natte (花になって)" by Ryokuoushoku Shakai', '"Ambivalent (アンビバレント)" by Uru'],
+        endings: ['"Aikotoba (アイコトバ)" by Aina the End', '"Ai wa Kusuri (愛は薬)" by wacci'],
+      },
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.netflix.com/search?q=Apothecary+Diaries", is_official: true },
         { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Kusuriya", is_official: true },
@@ -210,28 +341,58 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 171018,
       title: "Dandadan",
       title_english: "DAN DA DAN",
+      title_japanese: "ダンダダン",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["Science SARU"],
+      producers: ["Mainichi Broadcasting System", "Shueisha", "Aniplex"],
       genres: ["Action", "Comedy", "Sci-Fi", "Supernatural"],
+      themes: ["Occult", "Aliens", "Urban Fantasy"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 12,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Oct 4, 2024 to Dec 20, 2024",
+      start_date: "2024-10-04",
+      end_date: "2024-12-20",
+      rating: "R - 17+ (violence & profanity)",
       synopsis:
-        "โมโมะผู้เชื่อเรื่องผีและโอคารุนผู้เชื่อเรื่องมนุษย์ต่างดาวท้าพิสูจน์ความจริงกันจนต้องเข้าไปพัวพันกับศึกเหนือธรรมชาติสุดระห่ำ",
+        "โมโมะ อายาเสะ นักเรียนสาวจากตระกูลร่างทรงที่เชื่อเรื่องผีแต่ไม่เชื่อเรื่องเอเลี่ยน ได้พบกับ 'โอคารุน' หนุ่มเนิร์ดผู้เชื่อมั่นว่ามนุษย์ต่างดาวมีจริงแต่ไม่เชื่อเรื่องวิญญาณ ทั้งสองท้าพนันกันไปพิสูจน์ยังสถานที่ลี้ลับคนละแห่ง จนต้องเผชิญหน้ากับทั้งผีและเอเลี่ยนของจริงพร้อมพลังเหนือธรรมชาติสุดอลหม่านที่เชื่อมชะตาทั้งคู่เข้าไว้ด้วยกัน",
+      background:
+        "ดัดแปลงจากมังงะยอดนิยมบน Shonen Jump+ ของ Yukinobu Tatsu ผลิตโดย Science SARU โดดเด่นด้วยงานภาพสไตล์จัดจ้าน ดนตรีประกอบโดย Kensuke Ushio และเพลงเปิด Otonoke โดย Creepy Nuts",
       mal_score: 8.65,
       anilist_score: 85,
       verified_score: 8.58,
+      rank: 74,
+      popularity_rank: 350,
       members: 640000,
+      favorites: 24800,
       broadcast_day_th: "Thursday",
       broadcast_time_th: "22:26",
       next_episode_number: 11,
       next_airing_at: isoFromNow(0, 8, 42),
       image_url: "https://cdn.myanimelist.net/images/anime/1584/143719l.jpg",
+      trailer_youtube_id: "0XJxfbN36Uw",
+      trailer_url: "https://www.youtube.com/watch?v=0XJxfbN36Uw",
       mal_url: "https://myanimelist.net/anime/57334",
       anilist_url: "https://anilist.co/anime/171018",
+      characters: [
+        { name: "Momo Ayase", role: "Main", voice_actor: "Shion Wakayama" },
+        { name: "Ken Takakura (Okarun)", role: "Main", voice_actor: "Natsuki Hanae" },
+        { name: "Turbo Granny", role: "Supporting", voice_actor: "Mayumi Tanaka" },
+        { name: "Seiko Ayase", role: "Supporting", voice_actor: "Nana Mizuki" },
+      ],
+      staff: [
+        { name: "Fuga Yamashiro", role: "Director" },
+        { name: "Hiroshi Seko", role: "Series Composition" },
+        { name: "Kensuke Ushio", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Otonoke (オトノケ)" by Creepy Nuts'],
+        endings: ['"TAIDADA" by ZUTOMAYO'],
+      },
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.netflix.com/search?q=Dandadan", is_official: true },
         { platform_name: "Muse Thailand", audio_sub_lang: "ซับไทย (YouTube ฟรี)", region: "TH", url: "https://www.youtube.com/@MuseThailand/search?query=Dandadan", is_official: true },
@@ -245,28 +406,58 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 163134,
       title: "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",
       title_english: "Re:ZERO Season 3",
+      title_japanese: "Re:ゼロから始める異世界生活 3rd season",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["White Fox"],
+      producers: ["KADOKAWA", "AT-X", "Memory-Tech"],
       genres: ["Drama", "Fantasy", "Suspense"],
+      themes: ["Isekai", "Psychological", "Time Travel"],
+      demographics: [],
       source_type: "Light Novel",
       episodes: 16,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Oct 2, 2024 to Mar 26, 2025",
+      start_date: "2024-10-02",
+      end_date: "2025-03-26",
+      rating: "R - 17+ (violence & profanity)",
       synopsis:
-        "สุบารุและเอมิเลียได้รับเชิญสู่นครแห่งสายน้ำพรีสเทลล่า ที่ซึ่งเหล่าบิชอปแห่งบาปกำลังเตรียมแผนการครั้งใหญ่",
+        "หนึ่งปีหลังจากเหตุการณ์ที่วิหารศักดิ์สิทธิ์ นัตสึกิ สุบารุ และเอมิเลียได้รับคำเชิญจากอนาสตาเซียให้เดินทางไปยัง 'พรีสเทลล่า' นครแห่งประตูน้ำอันงดงาม เพื่อพบปะกับผู้สมัครชิงบัลลังก์คนอื่นๆ ทว่าความสงบสุขกลับพังทลายลงเมื่อเหล่าบิชอปแห่งบาปของลัทธิแม่มดพร้อมใจกันบุกยึดเมือง บีบให้สุบารุต้องเดิมพันด้วยชีวิตและพลัง 'ตายแล้วกลับ' เพื่อปกป้องทุกคน",
+      background:
+        "ดัดแปลงจากบทที่ 5 (Stars that Engrave History) ของไลท์โนเวล Re:Zero โดย Tappei Nagatsuki เปิดตัวตอนแรกแบบพิเศษความยาว 90 นาที",
       mal_score: 8.58,
       anilist_score: 85,
       verified_score: 8.54,
+      rank: 95,
+      popularity_rank: 410,
       members: 510000,
+      favorites: 14200,
       broadcast_day_th: "Wednesday",
       broadcast_time_th: "20:30",
       next_episode_number: 9,
       next_airing_at: isoFromNow(6, 6, 45),
       image_url: "https://cdn.myanimelist.net/images/anime/1522/128039l.jpg",
+      trailer_youtube_id: "g-lP08K7b8g",
+      trailer_url: "https://www.youtube.com/watch?v=g-lP08K7b8g",
       mal_url: "https://myanimelist.net/anime/54857",
       anilist_url: "https://anilist.co/anime/163134",
+      characters: [
+        { name: "Subaru Natsuki", role: "Main", voice_actor: "Yuusuke Kobayashi" },
+        { name: "Emilia", role: "Main", voice_actor: "Rie Takahashi" },
+        { name: "Beatrice", role: "Main", voice_actor: "Satomi Arai" },
+        { name: "Reinhard van Astrea", role: "Supporting", voice_actor: "Yuuichi Nakamura" },
+      ],
+      staff: [
+        { name: "Masahiro Shinohara", role: "Director" },
+        { name: "Masahiro Yokotani", role: "Series Composition" },
+        { name: "Kenichiro Suehiro", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Reweave" by Konomi Suzuki'],
+        endings: ['"NOX LUX" by MYTH & ROID'],
+      },
       streaming_links: [
         { platform_name: "Muse Thailand", audio_sub_lang: "ซับไทย (YouTube ฟรี)", region: "TH", url: "https://www.youtube.com/@MuseThailand/search?query=Re+Zero", is_official: true },
         { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Re+Zero", is_official: true },
@@ -279,28 +470,57 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 151807,
       title: "Ore dake Level Up na Ken",
       title_english: "Solo Leveling",
+      title_japanese: "俺だけレベルアップな件",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["A-1 Pictures"],
+      producers: ["Aniplex", "Crunchyroll", "D&C Media", "Kakao piccoma"],
       genres: ["Action", "Adventure", "Fantasy"],
+      themes: ["Dungeon", "System", "Urban Fantasy"],
+      demographics: [],
       source_type: "Web Manga",
       episodes: 12,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Jan 7, 2024 to Mar 31, 2024",
+      start_date: "2024-01-07",
+      end_date: "2024-03-31",
+      rating: "R - 17+ (violence & profanity)",
       synopsis:
-        "ซองจินอู ฮันเตอร์แรงก์ E ที่อ่อนแอที่สุดได้รับระบบลึกลับที่เปิดโอกาสให้เขาอัปเลเวลแข็งแกร่งขึ้นได้เพียงคนเดียวในโลก",
+        "กว่าสิบปีหลังจาก 'เกต' ประตูมิติที่เชื่อมโลกมนุษย์กับดินแดนสัตว์ประหลาดปรากฏขึ้น มนุษย์บางส่วนได้ตื่นรู้พลังกลายเป็น 'ฮันเตอร์' ซองจินอู ฮันเตอร์แรงก์ E ที่ได้รับฉายาว่าอ่อนแอที่สุดในมวลมนุษยชาติ เอาชีวิตรอดจากดับเบิลดันเจี้ยนสุดโหดและได้รับสิทธิ์เข้าถึง 'ระบบ' ลึกลับที่เปิดโอกาสให้เขาอัปเลเวลแข็งแกร่งขึ้นได้เพียงคนเดียวในโลก",
+      background:
+        "ดัดแปลงจากเว็บโนเวลและเว็บตูนระดับปรากฏการณ์ของเกาหลีใต้โดย Chugong และ DUBU (REDICE Studio) ประพันธ์ดนตรีโดย Hiroyuki Sawano",
       mal_score: 8.32,
       anilist_score: 83,
       verified_score: 8.31,
+      rank: 255,
+      popularity_rank: 190,
       members: 890000,
+      favorites: 27500,
       broadcast_day_th: "Sunday",
       broadcast_time_th: "22:00",
       next_episode_number: 10,
       next_airing_at: isoFromNow(3, 8, 12),
       image_url: "https://cdn.myanimelist.net/images/anime/1926/140799l.jpg",
+      trailer_youtube_id: "bssSj4cKsrI",
+      trailer_url: "https://www.youtube.com/watch?v=bssSj4cKsrI",
       mal_url: "https://myanimelist.net/anime/55866",
       anilist_url: "https://anilist.co/anime/151807",
+      characters: [
+        { name: "Sung Jin-Woo", role: "Main", voice_actor: "Taito Ban" },
+        { name: "Cha Hae-In", role: "Main", voice_actor: "Reina Ueda" },
+        { name: "Yoo Jin-Ho", role: "Supporting", voice_actor: "Genta Nakamura" },
+      ],
+      staff: [
+        { name: "Shunsuke Nakashige", role: "Director" },
+        { name: "Noboru Kimura", role: "Series Composition" },
+        { name: "Hiroyuki Sawano", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"LEveL" by SawanoHiroyuki[nZk]:TOMORROW X TOGETHER'],
+        endings: ['"request" by krage'],
+      },
       streaming_links: [
         { platform_name: "Ani-One Asia", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.youtube.com/@AniOneAsia/search?query=Solo+Leveling", is_official: true },
         { platform_name: "Bilibili", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Solo+Leveling", is_official: true },
@@ -314,28 +534,58 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 153288,
       title: "Kaijuu 8-gou",
       title_english: "Kaiju No. 8",
+      title_japanese: "怪獣8号",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["Production I.G"],
+      producers: ["TOHO animation", "Shueisha", "TV Tokyo"],
       genres: ["Action", "Sci-Fi"],
+      themes: ["Military", "Monster", "Adult Cast"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 12,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Apr 13, 2024 to Jun 29, 2024",
+      start_date: "2024-04-13",
+      end_date: "2024-06-29",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "ฮิบิโนะ คาฟก้า ชายวัย 32 ผู้มีความฝันเข้ากองกำลังปราบไคจู กลับได้รับพลังแปลงร่างเป็นไคจูหมายเลข 8 อย่างไม่คาดคิด",
+        "ในประเทศญี่ปุ่นที่เผชิญภัยคุกคามจากสัตว์ประหลาดยักษ์ 'ไคจู' เป็นประจำ ฮิบิโนะ คาฟก้า ชายวัย 32 ปีผู้ทำงานในบริษัทเก็บกวาดซากไคจูเคยให้คำสัญญากับเพื่อนสมัยเด็กว่าจะเข้ากองกำลังป้องกันไคจูด้วยกัน วันหนึ่งสิ่งมีชีวิตปรสิตประหลาดได้แทรกซึมเข้าร่างกาย ทำให้คาฟก้าสามารถแปลงร่างเป็น 'ไคจูหมายเลข 8' อันทรงพลัง เขาจึงต้องซ่อนตัวตนขณะไล่ตามความฝันและปกป้องผู้คน",
+      background:
+        "ดัดแปลงจากมังงะขายดีบน Shonen Jump+ โดย Naoya Matsumoto ออกแบบสัตว์ประหลาดโดย Studio Khara และผลิตแอนิเมชันโดย Production I.G",
       mal_score: 8.31,
       anilist_score: 82,
       verified_score: 8.26,
+      rank: 268,
+      popularity_rank: 380,
       members: 580000,
+      favorites: 11400,
       broadcast_day_th: "Monday",
       broadcast_time_th: "21:00",
       next_episode_number: 12,
       next_airing_at: isoFromNow(4, 7, 15),
       image_url: "https://cdn.myanimelist.net/images/anime/1370/140362l.jpg",
+      trailer_youtube_id: "JwF7bhvnCxI",
+      trailer_url: "https://www.youtube.com/watch?v=JwF7bhvnCxI",
       mal_url: "https://myanimelist.net/anime/52588",
       anilist_url: "https://anilist.co/anime/153288",
+      characters: [
+        { name: "Kafka Hibino", role: "Main", voice_actor: "Masaya Fukunishi" },
+        { name: "Reno Ichikawa", role: "Main", voice_actor: "Wataru Katoh" },
+        { name: "Mina Ashiro", role: "Main", voice_actor: "Asami Seto" },
+        { name: "Kikoru Shinomiya", role: "Supporting", voice_actor: "Fairouz Ai" },
+      ],
+      staff: [
+        { name: "Shigeyuki Miya", role: "Director" },
+        { name: "Ichiro Okouchi", role: "Series Composition" },
+        { name: "Yuta Bandoh", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Abyss" by YUNGBLUD'],
+        endings: ['"Nobody" by OneRepublic'],
+      },
       streaming_links: [
         { platform_name: "Ani-One Asia", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.youtube.com/@AniOneAsia/search?query=Kaiju+No+8", is_official: true },
         { platform_name: "Netflix", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.netflix.com/search?q=Kaiju+No+8", is_official: true },
@@ -348,21 +598,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 171457,
       title: "Make Heroine ga Oosugiru!",
       title_english: "Too Many Losing Heroines!",
+      title_japanese: "負けヒロインが多すぎる！",
       format: "TV",
       season: "fall",
       season_year: 2026,
       studios: ["A-1 Pictures"],
+      producers: ["Aniplex", "Shogakukan", "Tokyo MX"],
       genres: ["Comedy", "Romance"],
+      themes: ["School", "Love Polygon", "Literature Club"],
+      demographics: [],
       source_type: "Light Novel",
       episodes: 12,
       duration_minutes: 24,
       status: "Currently Airing",
+      aired_string: "Jul 14, 2024 to Sep 29, 2024",
+      start_date: "2024-07-14",
+      end_date: "2024-09-29",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "นุคุมิซุ เด็กหนุ่มตัวประกอบต้องมาคอยรับฟังเรื่องราวของเหล่าสาวๆ นางเอกสายช้ำรักสุดป่วนในโรงเรียน",
+        "นุคุมิซุ คาซึฮิโกะ เด็กหนุ่มมัธยมปลายผู้พอใจกับการเป็นแค่ตัวประกอบในห้องเรียน ดันไปบังเอิญเห็น 'ยานามิ อันนะ' สาวสวยสุดฮอตถูกเพื่อนสมัยเด็กปฏิเสธรักต่อหน้าต่อตา นับแต่นั้นมาชีวิตอันสงบสุขของเขาก็ต้องมาพัวพันกับเหล่าสาวๆ 'นางเอกผู้พ่ายแพ้' อีกหลายคนที่เข้ามาขอคำปรึกษาและสร้างสีสันสุดป่วนในชมรมวรรณกรรม",
+      background:
+        "ดัดแปลงจากไลท์โนเวลรางวัลชนะเลิศ Shogakukan Light Novel Award ครั้งที่ 15 ของ Takibi Amamori ถ่ายทอดบรรยากาศเมืองโทโยฮาชิ จังหวัดไอจิ ได้อย่างมีชีวิตชีวา",
       mal_score: 8.18,
       anilist_score: 81,
       verified_score: 8.14,
+      rank: 420,
+      popularity_rank: 780,
       members: 310000,
+      favorites: 6900,
       broadcast_day_th: "Tuesday",
       broadcast_time_th: "22:30",
       next_episode_number: 8,
@@ -370,6 +633,21 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1332/143513l.jpg",
       mal_url: "https://myanimelist.net/anime/56242",
       anilist_url: "https://anilist.co/anime/171457",
+      characters: [
+        { name: "Kazuhiko Nukumizu", role: "Main", voice_actor: "Shuichiro Umeda" },
+        { name: "Anna Yanami", role: "Main", voice_actor: "Hikaru Tono" },
+        { name: "Lemon Yakishio", role: "Main", voice_actor: "Shion Wakayama" },
+        { name: "Chika Komari", role: "Main", voice_actor: "Momoka Terasawa" },
+      ],
+      staff: [
+        { name: "Shotaro Kitamura", role: "Director" },
+        { name: "Masahiro Yokotani", role: "Series Composition" },
+        { name: "Kana Utatane", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Tsuyogaru Girl (つよがるガール)" by BotchiBoromaru feat. Mossa'],
+        endings: ['"LOVE 2000" by Anna Yanami (CV: Hikaru Tono)'],
+      },
       streaming_links: [
         { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Makeine", is_official: true },
         { platform_name: "Ani-One Asia", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.youtube.com/@AniOneAsia/search?query=Losing+Heroines", is_official: true },
@@ -382,21 +660,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 176301,
       title: "Look Back",
       title_english: "Look Back (Movie)",
+      title_japanese: "ルックバック",
       format: "Movie",
       season: "fall",
       season_year: 2026,
       studios: ["Studio Durian"],
+      producers: ["Avex Pictures", "Shueisha"],
       genres: ["Drama", "Slice of Life"],
+      themes: ["Art", "Manga Creation", "Coming of Age"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 1,
       duration_minutes: 58,
       status: "Currently Airing",
+      aired_string: "Jun 28, 2024",
+      start_date: "2024-06-28",
+      end_date: "2024-06-28",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "ภาพยนตร์อนิเมะจากวันช็อตระดับมาสเตอร์พีซของ ทัตสึกิ ฟูจิโมโตะ ว่าด้วยมิตรภาพและความหลงใหลในการวาดมังงะของเด็กสาวสองคน",
+        "ฟูจิโนะ เด็กประถมผู้มั่นใจในฝีมือการวาดการ์ตูน 4 ช่องลงหนังสือพิมพ์โรงเรียน ได้พบกับงานวาดอันน่าทึ่งของ 'เคียวโมโตะ' เพื่อนร่วมชั้นที่ไม่ยอมมาโรงเรียน ความอิจฉาและการแข่งขันแปรเปลี่ยนเป็นมิตรภาพและความหลงใหลร่วมกันในการสร้างสรรค์มังงะ ทว่าเส้นทางความฝันของทั้งสองกลับต้องเผชิญบททดสอบที่เปลี่ยนชีวิตไปตลอดกาล",
+      background:
+        "ดัดแปลงจากมังงะวันช็อตระดับมาสเตอร์พีซของ Tatsuki Fujimoto (ผู้แต่ง Chainsaw Man) กำกับ เขียนบท และออกแบบตัวละครโดย Kiyotaka Oshiyama คว้ารางวัลภาพยนตร์แอนิเมชันยอดเยี่ยม Japan Academy Film Prize",
       mal_score: 8.71,
       anilist_score: 87,
       verified_score: 8.71,
+      rank: 58,
+      popularity_rank: 920,
       members: 245000,
+      favorites: 8900,
       broadcast_day_th: "Saturday",
       broadcast_time_th: "18:00",
       next_episode_number: 1,
@@ -404,6 +695,14 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1751/142840l.jpg",
       mal_url: "https://myanimelist.net/anime/58426",
       anilist_url: "https://anilist.co/anime/176301",
+      characters: [
+        { name: "Ayumu Fujino", role: "Main", voice_actor: "Yuumi Kawai" },
+        { name: "Kyomoto", role: "Main", voice_actor: "Mizuki Yoshida" },
+      ],
+      staff: [
+        { name: "Kiyotaka Oshiyama", role: "Director, Script & Character Design" },
+        { name: "haruka nakamura", role: "Music" },
+      ],
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.netflix.com/search?q=Look+Back", is_official: true },
         { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Look+Back", is_official: true },
@@ -415,21 +714,30 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 179100,
       title: "Frieren: Mini Magic Tales (OVA)",
       title_english: "Frieren: Special OVA",
+      title_japanese: "葬送のフリーレン 特別編",
       format: "OVA",
       season: "fall",
       season_year: 2026,
       studios: ["Madhouse"],
+      producers: ["TOHO animation"],
       genres: ["Adventure", "Fantasy", "Slice of Life"],
+      themes: ["Magic", "Comedy"],
+      demographics: ["Shounen"],
       source_type: "Original",
       episodes: 2,
       duration_minutes: 15,
       status: "Currently Airing",
+      aired_string: "Fall 2026",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "ตอนพิเศษ OVA บันทึกเรื่องราวเบาสมองและเวทมนตร์พื้นบ้านระหว่างการเดินทางของฟรีเรน เฟิร์น และสตาร์ค",
+        "ตอนพิเศษ OVA บันทึกเรื่องราวเบาสมองและเวทมนตร์พื้นบ้านสุดแปลกใหม่ระหว่างการเดินทางของฟรีเรน เฟิร์น และสตาร์ค ที่ไม่ได้ปรากฏในเนื้อเรื่องหลัก",
+      background:
+        "ภาคแยกตอนสั้นพิเศษสำหรับแฟนคลับ Sousou no Frieren ที่เน้นมุกตลกอบอุ่นหัวใจเกี่ยวกับเวทมนตร์สะสมของฟรีเรน",
       mal_score: 8.15,
       anilist_score: 80,
       verified_score: 8.08,
       members: 135000,
+      favorites: 2400,
       broadcast_day_th: "Friday",
       broadcast_time_th: "22:00",
       next_episode_number: 2,
@@ -437,6 +745,16 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
       mal_url: "https://myanimelist.net/anime/52991",
       anilist_url: "https://anilist.co/anime/154587",
+      relations: [
+        {
+          id: 52991,
+          mal_id: 52991,
+          title: "Sousou no Frieren",
+          relation_type: "Parent Story",
+          format: "TV",
+          image_url: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
+        },
+      ],
       streaming_links: [
         { platform_name: "Muse Thailand", audio_sub_lang: "ซับไทย (YouTube ฟรี)", region: "TH", url: "https://www.youtube.com/@MuseThailand", is_official: true },
       ],
@@ -449,21 +767,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 2747,
       title: "Tetsuwan Atom (1963)",
       title_english: "Astro Boy",
+      title_japanese: "鉄腕アトム",
       format: "TV",
       season: "winter",
       season_year: 1963,
       studios: ["Mushi Production"],
+      producers: ["Fuji TV"],
       genres: ["Action", "Adventure", "Sci-Fi"],
+      themes: ["Mecha", "Robots", "Classic"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 193,
       duration_minutes: 25,
       status: "Finished Airing",
+      aired_string: "Jan 1, 1963 to Dec 31, 1966",
+      start_date: "1963-01-01",
+      end_date: "1966-12-31",
+      rating: "G - All Ages",
       synopsis:
-        "จุดเริ่มต้นประวัติศาสตร์อนิเมะทีวีซีรีส์สมัยใหม่ของญี่ปุ่นโดยปรมาจารย์ โอซามุ เทสึกะ ออกอากาศตอนแรกวันที่ 1 มกราคม ค.ศ. 1963",
+        "จุดเริ่มต้นประวัติศาสตร์อนิเมะทีวีซีรีส์สมัยใหม่ของญี่ปุ่นโดยปรมาจารย์ โอซามุ เทสึกะ เล่าเรื่องราวของ 'อะตอม' หุ่นยนต์เด็กชายผู้มีจิตใจเมตตาและพลังเจ็ดประการที่ถูกสร้างขึ้นโดย ดร.เท็นมะ และได้รับการดูแลจาก ดร.โอชาโนะมิสึ เพื่อปกป้องความสงบสุขระหว่างมนุษย์และหุ่นยนต์",
+      background:
+        "ออกอากาศตอนแรกวันที่ 1 มกราคม ค.ศ. 1963 ทางช่อง Fuji TV เป็นอนิเมะทีวีซีรีส์ความยาว 30 นาทีเรื่องแรกของญี่ปุ่นที่วางรากฐานอุตสาหกรรมอนิเมะสมัยใหม่",
       mal_score: 7.21,
       anilist_score: 70,
       verified_score: 7.11,
+      rank: 3300,
+      popularity_rank: 3950,
       members: 28500,
+      favorites: 380,
       broadcast_day_th: "Tuesday",
       broadcast_time_th: "19:00",
       next_episode_number: null,
@@ -471,6 +802,11 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/11/55029l.jpg",
       mal_url: "https://myanimelist.net/anime/2747",
       anilist_url: "https://anilist.co/anime/2747",
+      characters: [
+        { name: "Atom (Astro Boy)", role: "Main", voice_actor: "Mari Shimizu" },
+        { name: "Dr. Ochanomizu", role: "Supporting", voice_actor: "Hisashi Katsuta" },
+      ],
+      staff: [{ name: "Osamu Tezuka", role: "Original Creator & Chief Director" }],
       streaming_links: [
         { platform_name: "Crunchyroll", audio_sub_lang: "EN Sub (Classic Archive)", region: "Global", url: "https://www.crunchyroll.com/search?q=Astro+Boy", is_official: true },
       ],
@@ -481,21 +817,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 80,
       title: "Kidou Senshi Gundam (1979)",
       title_english: "Mobile Suit Gundam",
+      title_japanese: "機動戦士ガンダム",
       format: "TV",
       season: "spring",
       season_year: 1979,
       studios: ["Sunrise"],
+      producers: ["Nagoya Broadcasting Network", "Sotsu"],
       genres: ["Action", "Drama", "Sci-Fi"],
+      themes: ["Mecha", "Military", "Space"],
+      demographics: [],
       source_type: "Original",
       episodes: 43,
       duration_minutes: 25,
       status: "Finished Airing",
+      aired_string: "Apr 7, 1979 to Jan 26, 1980",
+      start_date: "1979-04-07",
+      end_date: "1980-01-26",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "ต้นกำเนิดจักรวาล Universal Century และแนว Real Robot ที่พลิกโฉมวงการอนิเมะหุ่นยนต์ญี่ปุ่นตลอดกาล",
+        "ศักราชอวกาศ U.C. 0079 สงครามหนึ่งปีระหว่างสหพันธ์โลกและจักรวรรดิซีออนปะทุขึ้น เด็กหนุ่ม 'อามุโร่ เรย์' ต้องขึ้นขับหุ่นรบรุ่นทดลอง RX-78-2 Gundam โดยบังเอิญเพื่อปกป้องผู้ลี้ภัยบนยานไวท์เบส และเผชิญหน้ากับคู่ปรับตลอดกาล 'ชาร์ อัสนาเบิล' ดาวหางสีแดง",
+      background:
+        "ผลงานกำกับโดย Yoshiyuki Tomino ผู้ให้กำเนิดแนว Real Robot และจักรวาล Universal Century ที่ทรงอิทธิพลที่สุดในวงการอนิเมะหุ่นยนต์",
       mal_score: 7.82,
       anilist_score: 78,
       verified_score: 7.81,
+      rank: 960,
+      popularity_rank: 1120,
       members: 185000,
+      favorites: 5400,
       broadcast_day_th: "Saturday",
       broadcast_time_th: "17:30",
       next_episode_number: null,
@@ -503,6 +852,14 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1184/134787l.jpg",
       mal_url: "https://myanimelist.net/anime/80",
       anilist_url: "https://anilist.co/anime/80",
+      characters: [
+        { name: "Amuro Ray", role: "Main", voice_actor: "Toru Furuya" },
+        { name: "Char Aznable", role: "Main", voice_actor: "Shuichi Ikeda" },
+      ],
+      staff: [
+        { name: "Yoshiyuki Tomino", role: "Director" },
+        { name: "Yoshikazu Yasuhiko", role: "Character Design" },
+      ],
       streaming_links: [
         { platform_name: "Crunchyroll", audio_sub_lang: "EN Sub", region: "Global", url: "https://www.crunchyroll.com/search?q=Mobile+Suit+Gundam", is_official: true },
         { platform_name: "Netflix", audio_sub_lang: "ซับไทย (Movie Trilogy)", region: "TH", url: "https://www.netflix.com/search?q=Gundam", is_official: true },
@@ -514,21 +871,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 47,
       title: "Akira (1988)",
       title_english: "AKIRA",
+      title_japanese: "アキラ",
       format: "Movie",
       season: "summer",
       season_year: 1988,
       studios: ["Tokyo Movie Shinsha"],
+      producers: ["Kodansha", "Bandai", "Toho"],
       genres: ["Action", "Sci-Fi", "Supernatural"],
+      themes: ["Cyberpunk", "Dystopia", "Gore"],
+      demographics: ["Seinen"],
       source_type: "Manga",
       episodes: 1,
       duration_minutes: 124,
       status: "Finished Airing",
+      aired_string: "Jul 16, 1988",
+      start_date: "1988-07-16",
+      end_date: "1988-07-16",
+      rating: "R+ - Mild Nudity",
       synopsis:
-        "ภาพยนตร์ไซเบอร์พังก์ระดับตำนานแห่งปี 1988 ที่สร้างมาตรฐานงานภาพวาดมืออันน่าทึ่งและทำให้อนิเมะเป็นที่รู้จักทั่วโลก",
+        "ปี ค.ศ. 2019 ณ มหานครนีโอ-โตเกียวที่สร้างขึ้นใหม่หลังสงครามโลกครั้งที่ 3 ชิมาตะ เท็ตสึโอะ สมาชิกแก๊งมอเตอร์ไซค์เพื่อนสนิทของคาเนดะ ประสบอุบัติเหตุชนเข้ากับเด็กประหลาดจากการทดลองลับของรัฐบาล ทำให้พลังจิตมหาศาลในตัวเขาตื่นขึ้นและปลุกความลับต้องห้ามชื่อ 'อากิระ'",
+      background:
+        "กำกับโดย Katsuhiro Otomo ใช้ภาพวาดด้วยมือกว่าร้อยหกหมื่นเฟรม สร้างปรากฏการณ์ไซเบอร์พังก์ที่ส่งอิทธิพลต่อภาพยนตร์ฮอลลีวูดและแอนิเมชันทั่วโลก",
       mal_score: 8.16,
       anilist_score: 80,
       verified_score: 8.08,
+      rank: 430,
+      popularity_rank: 270,
       members: 820000,
+      favorites: 17500,
       broadcast_day_th: null,
       broadcast_time_th: null,
       next_episode_number: null,
@@ -536,6 +906,14 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1408/114012l.jpg",
       mal_url: "https://myanimelist.net/anime/47",
       anilist_url: "https://anilist.co/anime/47",
+      characters: [
+        { name: "Shoutarou Kaneda", role: "Main", voice_actor: "Mitsuo Iwata" },
+        { name: "Tetsuo Shima", role: "Main", voice_actor: "Nozomu Sasaki" },
+      ],
+      staff: [
+        { name: "Katsuhiro Otomo", role: "Director & Original Creator" },
+        { name: "Shoji Yamashiro", role: "Music" },
+      ],
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.netflix.com/search?q=Akira", is_official: true },
         { platform_name: "Crunchyroll", audio_sub_lang: "EN Sub", region: "Global", url: "https://www.crunchyroll.com/search?q=Akira", is_official: true },
@@ -547,21 +925,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 30,
       title: "Neon Genesis Evangelion (1995)",
       title_english: "Neon Genesis Evangelion",
+      title_japanese: "新世紀エヴァンゲリオン",
       format: "TV",
       season: "fall",
       season_year: 1995,
       studios: ["Gainax", "Tatsunoko Production"],
+      producers: ["TV Tokyo", "Nihon Ad Systems", "Kadokawa Shoten"],
       genres: ["Action", "Drama", "Sci-Fi", "Suspense"],
+      themes: ["Mecha", "Psychological", "Avant Garde"],
+      demographics: [],
       source_type: "Original",
       episodes: 26,
       duration_minutes: 24,
       status: "Finished Airing",
+      aired_string: "Oct 4, 1995 to Mar 27, 1996",
+      start_date: "1995-10-04",
+      end_date: "1996-03-27",
+      rating: "PG-13 - Teens 13 or older",
       synopsis:
-        "อนิเมะระดับปรากฏการณ์แห่งยุค 90s โดย ฮิเดอากิ อันโนะ ที่ผสมผสานศึกหุ่นยนต์ Evangelion เข้ากับจิตวิทยาเชิงลึก",
+        "15 ปีหลังภัยพิบัติ Second Impact เด็กชายวัย 14 ปี 'อิคาริ ชินจิ' ถูกพ่อผู้ห่างเหินเรียกตัวมายังองค์กร NERV เพื่อขับหุ่นรบชีวภาพ Evangelion หมายเลข 01 ต่อสู้กับสิ่งมีชีวิตปริศนาที่เรียกว่า 'เทวทูต' ท่ามกลางปมทางจิตใจ ความโดดเดี่ยว และความจริงเบื้องหลังแผนพัฒนามนุษยชาติ",
+      background:
+        "อนิเมะออริจินัลระดับปรากฏการณ์แห่งยุค 90s โดย Hideaki Anno ที่เปลี่ยนนิยามของอนิเมะแนวหุ่นยนต์และจิตวิทยาตลอดกาล",
       mal_score: 8.35,
       anilist_score: 83,
       verified_score: 8.33,
+      rank: 230,
+      popularity_rank: 45,
       members: 1950000,
+      favorites: 108000,
       broadcast_day_th: "Wednesday",
       broadcast_time_th: "18:30",
       next_episode_number: null,
@@ -569,6 +960,21 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1314/108941l.jpg",
       mal_url: "https://myanimelist.net/anime/30",
       anilist_url: "https://anilist.co/anime/30",
+      characters: [
+        { name: "Shinji Ikari", role: "Main", voice_actor: "Megumi Ogata" },
+        { name: "Rei Ayanami", role: "Main", voice_actor: "Megumi Hayashibara" },
+        { name: "Asuka Langley Souryuu", role: "Main", voice_actor: "Yuko Miyamura" },
+        { name: "Misato Katsuragi", role: "Main", voice_actor: "Kotono Mitsuishi" },
+      ],
+      staff: [
+        { name: "Hideaki Anno", role: "Director & Script" },
+        { name: "Yoshiyuki Sadamoto", role: "Character Design" },
+        { name: "Shiro Sagisu", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Zankoku na Tenshi no Thesis (残酷な天使のテーゼ)" by Yoko Takahashi'],
+        endings: ['"Fly Me to the Moon" by CLAIRE'],
+      },
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.netflix.com/search?q=Evangelion", is_official: true },
       ],
@@ -579,21 +985,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 1535,
       title: "Death Note (2006)",
       title_english: "Death Note",
+      title_japanese: "デスノート",
       format: "TV",
       season: "fall",
       season_year: 2006,
       studios: ["Madhouse"],
+      producers: ["VAP", "Nippon Television Network", "Shueisha", "D.N. Dream Partners"],
       genres: ["Mystery", "Supernatural", "Suspense"],
+      themes: ["Psychological", "Detective", "Mind Games"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 37,
       duration_minutes: 23,
       status: "Finished Airing",
+      aired_string: "Oct 4, 2006 to Jun 27, 2007",
+      start_date: "2006-10-04",
+      end_date: "2007-06-27",
+      rating: "R - 17+ (violence & profanity)",
       synopsis:
-        "ศึกชิงไหวชิงพริบระดับตำนานระหว่าง ยางามิ ไลท์ ผู้ครอบครองสมุดมรณะ และยอดนักสืบ L",
+        "ยางามิ ไลท์ นักเรียนมัธยมปลายอัจฉริยะเก็บ 'เดธโน้ต' สมุดบันทึกของยมทูตที่สามารถปลิดชีพใครก็ได้เพียงเขียนชื่อลงไป เขาตัดสินใจใช้สมุดเล่มนี้กวาดล้างอาชญากรทั่วโลกในนาม 'คิระ' จนนำไปสู่การดวลไหวพริบอันดุเดือดกับยอดนักสืบนิรนามระดับโลกผู้มีนามว่า 'L'",
+      background:
+        "ดัดแปลงจากมังงะของ Tsugumi Ohba และ Takeshi Obata กำกับโดย Tetsuro Araki เป็นหนึ่งในอนิเมะที่มีผู้ชมและสมาชิกมากที่สุดตลอดกาลบน MyAnimeList",
       mal_score: 8.62,
       anilist_score: 84,
       verified_score: 8.51,
+      rank: 85,
+      popularity_rank: 2,
       members: 3980000,
+      favorites: 176000,
       broadcast_day_th: "Wednesday",
       broadcast_time_th: "00:56",
       next_episode_number: null,
@@ -601,6 +1020,20 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/1079/138100l.jpg",
       mal_url: "https://myanimelist.net/anime/1535",
       anilist_url: "https://anilist.co/anime/1535",
+      characters: [
+        { name: "Light Yagami", role: "Main", voice_actor: "Mamoru Miyano" },
+        { name: "L Lawliet", role: "Main", voice_actor: "Kappei Yamaguchi" },
+        { name: "Ryuk", role: "Main", voice_actor: "Shidou Nakamura" },
+      ],
+      staff: [
+        { name: "Tetsuro Araki", role: "Director" },
+        { name: "Toshiki Inoue", role: "Series Composition" },
+        { name: "Yoshihisa Hirano & Hideki Taniuchi", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"the WORLD" by Nightmare', '"What\'s up, people?!" by Maximum the Hormone'],
+        endings: ['"Alumina" by Nightmare', '"Zetsubou Billy" by Maximum the Hormone'],
+      },
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.netflix.com/search?q=Death+Note", is_official: true },
         { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: "https://www.bilibili.tv/th/search-result?q=Death+Note", is_official: true },
@@ -612,21 +1045,34 @@ export function getSeedCatalog(): AnimeItem[] {
       anilist_id: 16498,
       title: "Shingeki no Kyojin (2013)",
       title_english: "Attack on Titan",
+      title_japanese: "進撃の巨人",
       format: "TV",
       season: "spring",
       season_year: 2013,
       studios: ["Wit Studio"],
+      producers: ["Production I.G", "Dentsu", "Mainichi Broadcasting System", "Pony Canyon", "Kodansha"],
       genres: ["Action", "Drama", "Suspense"],
+      themes: ["Gore", "Military", "Survival"],
+      demographics: ["Shounen"],
       source_type: "Manga",
       episodes: 25,
       duration_minutes: 24,
       status: "Finished Airing",
+      aired_string: "Apr 7, 2013 to Sep 29, 2013",
+      start_date: "2013-04-07",
+      end_date: "2013-09-29",
+      rating: "R - 17+ (violence & profanity)",
       synopsis:
-        "มนุษยชาติที่อาศัยหลังกำแพงสูงตระหง่านต้องลุกขึ้นต่อสู้กับไททันยักษ์ที่บุกทำลายเมืองและเปลี่ยนโลกไปตลอดกาล",
+        "กว่าหนึ่งศตวรรษที่มนุษยชาติต้องอาศัยอยู่หลังกำแพงสูงสามชั้นเพื่อหลบหนีจากสิ่งมีชีวิตกินคนขนาดมหึมาที่เรียกว่า 'ไททัน' ทว่าวันหนึ่งไททันมหึมาได้ปรากฏตัวและพังกำแพงลง ทำลายบ้านเกิดของ 'เอเรน เยเกอร์' เขาจึงสาบานจะเข้าร่วมทีมสำรวจพร้อมมิคาสะและอาร์มินเพื่อกำจัดไททันให้สิ้นซากและไขความลับของโลกภายนอก",
+      background:
+        "ดัดแปลงจากมังงะของ Hajime Isayama สร้างปรากฏการณ์ระดับโลกที่ผลักดันวงการอนิเมะเข้าสู่กระแสหลักในยุค 2010s ครองอันดับ 1 ยอดสมาชิกบน MyAnimeList",
       mal_score: 8.55,
       anilist_score: 84,
       verified_score: 8.48,
+      rank: 112,
+      popularity_rank: 1,
       members: 4050000,
+      favorites: 175000,
       broadcast_day_th: "Sunday",
       broadcast_time_th: "01:58",
       next_episode_number: null,
@@ -634,6 +1080,21 @@ export function getSeedCatalog(): AnimeItem[] {
       image_url: "https://cdn.myanimelist.net/images/anime/10/47347l.jpg",
       mal_url: "https://myanimelist.net/anime/16498",
       anilist_url: "https://anilist.co/anime/16498",
+      characters: [
+        { name: "Eren Yeager", role: "Main", voice_actor: "Yuki Kaji" },
+        { name: "Mikasa Ackerman", role: "Main", voice_actor: "Yui Ishikawa" },
+        { name: "Armin Arlert", role: "Main", voice_actor: "Marina Inoue" },
+        { name: "Levi", role: "Supporting", voice_actor: "Hiroshi Kamiya" },
+      ],
+      staff: [
+        { name: "Tetsuro Araki", role: "Director" },
+        { name: "Yasuko Kobayashi", role: "Series Composition" },
+        { name: "Hiroyuki Sawano", role: "Music" },
+      ],
+      theme_songs: {
+        openings: ['"Guren no Yumiya (紅蓮の弓矢)" by Linked Horizon', '"Jiyuu no Tsubasa" by Linked Horizon'],
+        endings: ['"Utsukushiki Zankoku na Sekai" by Yoko Hikasa'],
+      },
       streaming_links: [
         { platform_name: "Netflix", audio_sub_lang: "พากย์ไทย & ซับไทย", region: "TH", url: "https://www.netflix.com/search?q=Attack+on+Titan", is_official: true },
         { platform_name: "Muse Thailand", audio_sub_lang: "ซับไทย (YouTube)", region: "TH", url: "https://www.youtube.com/@MuseThailand/search?query=Attack+on+Titan", is_official: true },
@@ -683,7 +1144,7 @@ export function getSeedHeadlines(): HeadlineItem[] {
 }
 
 // ---------------------------------------------------------------------------
-// Direct Verified Live Sync (FastAPI -> Fallback directly to Jikan v4 + AniList GraphQL)
+// Helpers & Direct Verified Live Fetchers
 // ---------------------------------------------------------------------------
 function normalizeFormat(raw?: string | null): AnimeFormat {
   const u = (raw || "TV").toUpperCase();
@@ -694,7 +1155,10 @@ function normalizeFormat(raw?: string | null): AnimeFormat {
   return "TV";
 }
 
-function buildStreamingForTitle(title: string, externalLinks?: { site?: string; url?: string }[]): StreamingLink[] {
+function buildStreamingForTitle(
+  title: string,
+  externalLinks?: { site?: string; name?: string; url?: string }[]
+): StreamingLink[] {
   const map: Record<string, { name: string; lang: string; region: string }> = {
     netflix: { name: "Netflix", lang: "พากย์ไทย & ซับไทย", region: "TH" },
     bilibili: { name: "Bilibili", lang: "ซับไทย (TH Sub)", region: "TH" },
@@ -705,7 +1169,7 @@ function buildStreamingForTitle(title: string, externalLinks?: { site?: string; 
   };
   const found: Record<string, StreamingLink> = {};
   for (const l of externalLinks ?? []) {
-    const s = (l.site || "").toLowerCase();
+    const s = (l.site || l.name || "").toLowerCase();
     for (const [k, meta] of Object.entries(map)) {
       if (s.includes(k) && l.url && !found[meta.name]) {
         found[meta.name] = {
@@ -722,41 +1186,125 @@ function buildStreamingForTitle(title: string, externalLinks?: { site?: string; 
   if (list.length > 0) return list;
   const q = encodeURIComponent(title);
   return [
-    { platform_name: "Bilibili", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url: `https://www.bilibili.tv/th/search-result?q=${q}`, is_official: true },
-    { platform_name: "Crunchyroll", audio_sub_lang: "EN / TH Sub", region: "Global", url: `https://www.crunchyroll.com/search?q=${q}`, is_official: true },
+    {
+      platform_name: "Bilibili",
+      audio_sub_lang: "ซับไทย (TH Sub)",
+      region: "TH",
+      url: `https://www.bilibili.tv/th/search-result?q=${q}`,
+      is_official: true,
+    },
+    {
+      platform_name: "Crunchyroll",
+      audio_sub_lang: "EN / TH Sub",
+      region: "Global",
+      url: `https://www.crunchyroll.com/search?q=${q}`,
+      is_official: true,
+    },
   ];
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit & { next?: { revalidate?: number } } = {},
+  timeoutMs = 7000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function mergeWithSeedPreservingThai(liveItems: AnimeItem[], year: number, season: SeasonName): AnimeItem[] {
+  const seedById = new Map<number, AnimeItem>();
+  for (const s of getSeedCatalog()) {
+    seedById.set(s.id, s);
+  }
+
+  const byId = new Map<number, AnimeItem>();
+  for (const item of liveItems) {
+    const seed = seedById.get(item.id);
+    if (seed) {
+      byId.set(item.id, {
+        ...seed,
+        ...item,
+        synopsis: hasThaiText(seed.synopsis) ? seed.synopsis : item.synopsis ?? seed.synopsis,
+        background: hasThaiText(seed.background) ? seed.background : item.background ?? seed.background,
+        streaming_links:
+          item.streaming_links && item.streaming_links.length >= seed.streaming_links.length
+            ? item.streaming_links
+            : seed.streaming_links,
+        characters: item.characters?.length ? item.characters : seed.characters,
+        staff: item.staff?.length ? item.staff : seed.staff,
+        theme_songs: item.theme_songs ?? seed.theme_songs,
+        relations: item.relations?.length ? item.relations : seed.relations,
+      });
+    } else {
+      byId.set(item.id, item);
+    }
+  }
+
+  // Ensure curated featured items for the default season remain available alongside live results
+  if (year === DEFAULT_YEAR && season === DEFAULT_SEASON) {
+    for (const s of getSeedCatalog()) {
+      if (s.season_year === year && s.season === season && !byId.has(s.id)) {
+        byId.set(s.id, s);
+      }
+    }
+  }
+
+  return Array.from(byId.values()).sort((a, b) => (b.members || 0) - (a.members || 0));
 }
 
 export async function fetchVerifiedSeasonLive(
   year: number,
-  season: SeasonName
-): Promise<{ items: AnimeItem[]; sourceLabel: string }> {
+  season: SeasonName,
+  options?: { timeoutMs?: number; revalidate?: number }
+): Promise<{ items: AnimeItem[]; sourceLabel: string; isLive: boolean }> {
+  const timeoutMs = options?.timeoutMs ?? 8000;
+  const fetchOpts =
+    options?.revalidate !== undefined
+      ? { next: { revalidate: options.revalidate } }
+      : { cache: "no-store" as RequestCache };
+
   // 1) Try FastAPI backend first
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `${API_BASE_URL}/anime/season?year=${year}&season=${season}&auto_fetch=true`,
-      { cache: "no-store" }
+      fetchOpts,
+      Math.min(timeoutMs, 3500)
     );
     if (res.ok) {
       const data: AnimeItem[] = await res.json();
       if (data.length > 0) {
-        return { items: data, sourceLabel: "FastAPI Verified DB (MAL + AniList)" };
+        return {
+          items: mergeWithSeedPreservingThai(data, year, season),
+          sourceLabel: "FastAPI Verified DB (MAL + AniList)",
+          isLive: true,
+        };
       }
     }
   } catch {
     // Backend offline -> query Jikan v4 & AniList GraphQL directly (CORS-enabled)
   }
 
-  // 2) Direct CORS fetch from AniList GraphQL + Jikan v4 for any year (1963 - present)
+  // 2) Direct fetch from AniList GraphQL + Jikan v4 for any year (1963 - present)
   try {
     const alQuery = `
       query ($season: MediaSeason, $seasonYear: Int) {
-        Page(page: 1, perPage: 24) {
+        Page(page: 1, perPage: 36) {
           media(season: $season, seasonYear: $seasonYear, type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
-            id idMal format status episodes duration source averageScore popularity genres
+            id idMal format status episodes duration source averageScore popularity favourites genres
+            tags { name rank isMediaSpoiler }
+            startDate { year month day }
+            endDate { year month day }
             description(asHtml: false)
             title { romaji english native }
-            coverImage { large }
+            coverImage { extraLarge large }
+            bannerImage
+            trailer { id site }
             siteUrl
             studios(isMain: true) { nodes { name } }
             nextAiringEpisode { episode airingAt }
@@ -766,15 +1314,24 @@ export async function fetchVerifiedSeasonLive(
       }
     `;
     const [alRes, jkRes] = await Promise.allSettled([
-      fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          query: alQuery,
-          variables: { season: season.toUpperCase(), seasonYear: year },
-        }),
-      }),
-      fetch(`https://api.jikan.moe/v4/seasons/${year}/${season}?sfw=true&limit=24`),
+      fetchWithTimeout(
+        "https://graphql.anilist.co",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            query: alQuery,
+            variables: { season: season.toUpperCase(), seasonYear: year },
+          }),
+          ...fetchOpts,
+        },
+        timeoutMs
+      ),
+      fetchWithTimeout(
+        `https://api.jikan.moe/v4/seasons/${year}/${season}?sfw=true&limit=25`,
+        fetchOpts,
+        timeoutMs
+      ),
     ]);
 
     const alMedia: any[] =
@@ -810,41 +1367,136 @@ export async function fetchVerifiedSeasonLive(
           : malScore ?? (alScore ? Number((alScore / 10).toFixed(2)) : null);
 
       const title = al.title?.romaji || jk?.title || "Untitled";
+      const trailerId =
+        al.trailer?.site?.toLowerCase() === "youtube" && al.trailer?.id
+          ? String(al.trailer.id)
+          : jk?.trailer?.youtube_id
+          ? String(jk.trailer.youtube_id)
+          : null;
+
+      const themes: string[] = [];
+      for (const t of jk?.themes ?? []) {
+        if (t?.name && !themes.includes(t.name)) themes.push(t.name);
+      }
+      for (const tag of al.tags ?? []) {
+        if (!tag.isMediaSpoiler && (tag.rank ?? 0) >= 65 && tag.name && !themes.includes(tag.name)) {
+          themes.push(tag.name);
+        }
+      }
+
       merged.push({
         id: itemId,
         mal_id: malId,
         anilist_id: Number(al.id),
         title,
         title_english: al.title?.english || jk?.title_english || null,
+        title_japanese: al.title?.native || jk?.title_japanese || null,
         format: normalizeFormat(al.format || jk?.type),
         season,
         season_year: year,
-        studios: (al.studios?.nodes ?? []).map((s: any) => s.name).filter(Boolean),
-        genres: al.genres ?? [],
+        studios:
+          (al.studios?.nodes ?? []).map((s: any) => s.name).filter(Boolean).length > 0
+            ? (al.studios?.nodes ?? []).map((s: any) => s.name).filter(Boolean)
+            : (jk?.studios ?? []).map((s: any) => s.name).filter(Boolean),
+        producers: (jk?.producers ?? []).map((p: any) => p.name).filter(Boolean),
+        genres: (al.genres?.length ? al.genres : (jk?.genres ?? []).map((g: any) => g.name)) ?? [],
+        themes: themes.slice(0, 6),
+        demographics: (jk?.demographics ?? []).map((d: any) => d.name).filter(Boolean),
         source_type: (al.source || jk?.source || "Original").replace(/_/g, " "),
         episodes: al.episodes ?? jk?.episodes ?? null,
         duration_minutes: al.duration ?? 24,
-        status: jk?.status || al.status || "Finished Airing",
-        synopsis: (al.description || jk?.synopsis || "").replace(/<[^>]+>/g, "").trim() || null,
+        status: normalizeStatus(jk?.status || al.status),
+        aired_string: jk?.aired?.string ?? null,
+        start_date: formatFuzzyDate(al.startDate),
+        end_date: formatFuzzyDate(al.endDate),
+        rating: jk?.rating ?? null,
+        synopsis: cleanHtml(al.description || jk?.synopsis),
+        background: cleanHtml(jk?.background),
         mal_score: malScore,
         anilist_score: alScore,
         verified_score: verifiedScore,
+        rank: jk?.rank ?? null,
+        popularity_rank: jk?.popularity ?? null,
         members: Number(jk?.members || al.popularity || 0),
+        favorites: jk?.favorites ?? al.favourites ?? null,
         broadcast_day_th: jk?.broadcast?.day ? jk.broadcast.day.replace(/s$/i, "") : null,
         broadcast_time_th: jk?.broadcast?.time ?? null,
         next_episode_number: al.nextAiringEpisode?.episode ?? null,
         next_airing_at: al.nextAiringEpisode?.airingAt
           ? new Date(al.nextAiringEpisode.airingAt * 1000).toISOString()
           : null,
-        image_url: al.coverImage?.large || jk?.images?.jpg?.large_image_url || null,
+        image_url:
+          al.coverImage?.extraLarge ||
+          al.coverImage?.large ||
+          jk?.images?.webp?.large_image_url ||
+          jk?.images?.jpg?.large_image_url ||
+          null,
+        banner_image: al.bannerImage ?? null,
+        trailer_youtube_id: trailerId,
+        trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
         mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
         anilist_url: al.siteUrl || null,
         streaming_links: buildStreamingForTitle(title, al.externalLinks),
       });
     }
 
+    // Also include Jikan-only items if AniList didn't return them
+    for (const jk of jkMedia) {
+      const malId = jk?.mal_id ? Number(jk.mal_id) : null;
+      if (!malId || seen.has(malId)) continue;
+      seen.add(malId);
+      const malScore = jk.score ? Number(jk.score) : null;
+      const title = jk.title || "Untitled";
+      const trailerId = jk.trailer?.youtube_id ? String(jk.trailer.youtube_id) : null;
+      merged.push({
+        id: malId,
+        mal_id: malId,
+        anilist_id: null,
+        title,
+        title_english: jk.title_english || null,
+        title_japanese: jk.title_japanese || null,
+        format: normalizeFormat(jk.type),
+        season,
+        season_year: year,
+        studios: (jk.studios ?? []).map((s: any) => s.name).filter(Boolean),
+        producers: (jk.producers ?? []).map((p: any) => p.name).filter(Boolean),
+        genres: (jk.genres ?? []).map((g: any) => g.name).filter(Boolean),
+        themes: (jk.themes ?? []).map((t: any) => t.name).filter(Boolean),
+        demographics: (jk.demographics ?? []).map((d: any) => d.name).filter(Boolean),
+        source_type: jk.source || "Original",
+        episodes: jk.episodes ?? null,
+        duration_minutes: 24,
+        status: normalizeStatus(jk.status),
+        aired_string: jk.aired?.string ?? null,
+        rating: jk.rating ?? null,
+        synopsis: cleanHtml(jk.synopsis),
+        background: cleanHtml(jk.background),
+        mal_score: malScore,
+        anilist_score: null,
+        verified_score: malScore,
+        rank: jk.rank ?? null,
+        popularity_rank: jk.popularity ?? null,
+        members: Number(jk.members || 0),
+        favorites: jk.favorites ?? null,
+        broadcast_day_th: jk.broadcast?.day ? jk.broadcast.day.replace(/s$/i, "") : null,
+        broadcast_time_th: jk.broadcast?.time ?? null,
+        next_episode_number: null,
+        next_airing_at: null,
+        image_url: jk.images?.webp?.large_image_url || jk.images?.jpg?.large_image_url || null,
+        trailer_youtube_id: trailerId,
+        trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
+        mal_url: jk.url || `https://myanimelist.net/anime/${malId}`,
+        anilist_url: null,
+        streaming_links: buildStreamingForTitle(title),
+      });
+    }
+
     if (merged.length > 0) {
-      return { items: merged, sourceLabel: "Live Sync: AniList GraphQL + Jikan v4" };
+      return {
+        items: mergeWithSeedPreservingThai(merged, year, season),
+        sourceLabel: "Live Auto-Sync: AniList GraphQL + Jikan v4",
+        isLive: true,
+      };
     }
   } catch {
     // Offline fallback below
@@ -856,17 +1508,455 @@ export async function fetchVerifiedSeasonLive(
   );
   return {
     items: seed,
-    sourceLabel: "Verified Local Cache (กด Sync Live API เพื่อดึงข้อมูลสด)",
+    sourceLabel: "Verified Local Catalog (MAL & AniList)",
+    isLive: false,
   };
+}
+
+export async function fetchLiveHeadlines(options?: {
+  timeoutMs?: number;
+  revalidate?: number;
+}): Promise<HeadlineItem[]> {
+  const timeoutMs = options?.timeoutMs ?? 6000;
+  const fetchOpts =
+    options?.revalidate !== undefined
+      ? { next: { revalidate: options.revalidate } }
+      : { cache: "no-store" as RequestCache };
+
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/headlines`, fetchOpts, Math.min(timeoutMs, 3000));
+    if (res.ok) {
+      const data: HeadlineItem[] = await res.json();
+      if (data.length > 0) return data;
+    }
+  } catch {
+    // Fallback to AniList upcoming
+  }
+
+  try {
+    const query = `
+      query {
+        Page(page: 1, perPage: 9) {
+          media(status: NOT_YET_RELEASED, type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
+            id
+            title { romaji english }
+            season
+            seasonYear
+            source
+            coverImage { large }
+            siteUrl
+            description(asHtml: false)
+          }
+        }
+      }
+    `;
+    const res = await fetchWithTimeout(
+      "https://graphql.anilist.co",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ query }),
+        ...fetchOpts,
+      },
+      timeoutMs
+    );
+    if (res.ok) {
+      const mediaList: any[] = (await res.json())?.data?.Page?.media ?? [];
+      if (mediaList.length > 0) {
+        const nowIso = new Date().toISOString();
+        const liveHeadlines: HeadlineItem[] = mediaList.map((m) => {
+          const title = m.title?.romaji || m.title?.english || "New Anime";
+          const sched = m.seasonYear
+            ? `${m.season ? `${String(m.season).charAt(0)}${String(m.season).slice(1).toLowerCase()} ` : ""}${m.seasonYear}`
+            : "เร็วๆ นี้";
+          return {
+            id: Number(m.id),
+            title: `ประกาศอนิเมะใหม่: ${title} (กำหนดฉาย ${sched})`,
+            summary:
+              cleanHtml(m.description)?.slice(0, 220) ||
+              `ดัดแปลงจาก ${(m.source || "Original").replace(/_/g, " ")}`,
+            category: "New Announcement",
+            source_name: "AniList Verified",
+            source_url: m.siteUrl || null,
+            image_url: m.coverImage?.large || null,
+            published_at: nowIso,
+          };
+        });
+        return [...getSeedHeadlines(), ...liveHeadlines];
+      }
+    }
+  } catch {
+    // Offline fallback
+  }
+
+  return getSeedHeadlines();
+}
+
+export async function fetchAnimeDetail(
+  animeId: number,
+  existing?: AnimeItem | null,
+  options?: { timeoutMs?: number; revalidate?: number }
+): Promise<AnimeItem | null> {
+  const timeoutMs = options?.timeoutMs ?? 8000;
+  const fetchOpts =
+    options?.revalidate !== undefined
+      ? { next: { revalidate: options.revalidate } }
+      : { cache: "no-store" as RequestCache };
+
+  const seedMatch = getSeedCatalog().find((a) => a.id === animeId) ?? null;
+  const base = existing ?? seedMatch;
+
+  // 1) Try FastAPI detail endpoint first
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/anime/${animeId}`,
+      fetchOpts,
+      Math.min(timeoutMs, 3500)
+    );
+    if (res.ok) {
+      const data: AnimeItem = await res.json();
+      return {
+        ...(base ?? {}),
+        ...data,
+        synopsis: hasThaiText(base?.synopsis) ? base!.synopsis : data.synopsis ?? base?.synopsis ?? null,
+        background: hasThaiText(base?.background) ? base!.background : data.background ?? base?.background ?? null,
+        details_loaded: true,
+      };
+    }
+  } catch {
+    // Fallback to direct AniList GraphQL + Jikan full API
+  }
+
+  // 2) Direct AniList GraphQL detail + Jikan /anime/{mal_id}/full in parallel
+  const isAnilistOffset = animeId >= 1_000_000;
+  const malId = base?.mal_id ?? (isAnilistOffset ? null : animeId);
+  const anilistId = base?.anilist_id ?? (isAnilistOffset ? animeId - 1_000_000 : null);
+
+  const alDetailQuery = `
+    query ($id: Int, $idMal: Int) {
+      Media(id: $id, idMal: $idMal, type: ANIME) {
+        id idMal format season seasonYear status episodes duration source
+        averageScore popularity favourites genres
+        tags { name rank isMediaSpoiler }
+        startDate { year month day }
+        endDate { year month day }
+        description(asHtml: false)
+        title { romaji english native }
+        coverImage { extraLarge large }
+        bannerImage
+        trailer { id site }
+        siteUrl
+        studios {
+          edges {
+            isMain
+            node { name }
+          }
+        }
+        nextAiringEpisode { episode airingAt }
+        externalLinks { site url type }
+        characters(sort: [ROLE, RELEVANCE], perPage: 10) {
+          edges {
+            role
+            node {
+              name { full }
+              image { large }
+            }
+            voiceActors(language: JAPANESE, sort: [RELEVANCE]) {
+              name { full }
+              image { large }
+            }
+          }
+        }
+        staff(sort: [RELEVANCE], perPage: 8) {
+          edges {
+            role
+            node {
+              name { full }
+              image { large }
+            }
+          }
+        }
+        relations {
+          edges {
+            relationType
+            node {
+              id idMal type format
+              title { romaji english }
+              coverImage { large }
+            }
+          }
+        }
+        recommendations(sort: [RATING_DESC], perPage: 6) {
+          nodes {
+            mediaRecommendation {
+              id idMal
+              title { romaji english }
+              averageScore
+              coverImage { large }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const alVars: Record<string, number> = {};
+    if (anilistId) alVars.id = anilistId;
+    else if (malId) alVars.idMal = malId;
+
+    const [alRes, jkRes] = await Promise.allSettled([
+      Object.keys(alVars).length > 0
+        ? fetchWithTimeout(
+            "https://graphql.anilist.co",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ query: alDetailQuery, variables: alVars }),
+              ...fetchOpts,
+            },
+            timeoutMs
+          )
+        : Promise.reject(new Error("no id")),
+      malId
+        ? fetchWithTimeout(`https://api.jikan.moe/v4/anime/${malId}/full`, fetchOpts, timeoutMs)
+        : Promise.reject(new Error("no mal id")),
+    ]);
+
+    const al: any =
+      alRes.status === "fulfilled" && alRes.value.ok
+        ? (await alRes.value.json())?.data?.Media ?? null
+        : null;
+    const jk: any =
+      jkRes.status === "fulfilled" && jkRes.value.ok
+        ? (await jkRes.value.json())?.data ?? null
+        : null;
+
+    if (!al && !jk) {
+      return base ? { ...base, details_loaded: true } : null;
+    }
+
+    const resolvedMal = jk?.mal_id ?? al?.idMal ?? malId ?? null;
+    const resolvedAl = al?.id ?? anilistId ?? null;
+    const title = base?.title || jk?.title || al?.title?.romaji || al?.title?.english || "Untitled";
+
+    const malScore = jk?.score ? Number(jk.score) : base?.mal_score ?? null;
+    const alScore = al?.averageScore ? Number(al.averageScore) : base?.anilist_score ?? null;
+    const verifiedScore =
+      malScore && alScore
+        ? Number(((malScore + alScore / 10) / 2).toFixed(2))
+        : malScore ?? (alScore ? Number((alScore / 10).toFixed(2)) : base?.verified_score ?? null);
+
+    const studios: string[] = [];
+    const producers: string[] = [];
+    for (const edge of al?.studios?.edges ?? []) {
+      const name = edge?.node?.name;
+      if (!name) continue;
+      if (edge.isMain) {
+        if (!studios.includes(name)) studios.push(name);
+      } else if (!producers.includes(name)) {
+        producers.push(name);
+      }
+    }
+    for (const s of jk?.studios ?? []) {
+      if (s?.name && !studios.includes(s.name)) studios.push(s.name);
+    }
+    for (const p of jk?.producers ?? []) {
+      if (p?.name && !producers.includes(p.name)) producers.push(p.name);
+    }
+
+    const characters: CharacterCredit[] = (al?.characters?.edges ?? [])
+      .map((edge: any) => {
+        const va = (edge.voiceActors ?? [])[0];
+        return {
+          name: edge?.node?.name?.full || "",
+          role: (edge?.role || "SUPPORTING").replace(/_/g, " "),
+          image_url: edge?.node?.image?.large || null,
+          voice_actor: va?.name?.full || null,
+          voice_actor_image: va?.image?.large || null,
+        };
+      })
+      .filter((c: CharacterCredit) => Boolean(c.name));
+
+    const staff: StaffCredit[] = (al?.staff?.edges ?? [])
+      .map((edge: any) => ({
+        name: edge?.node?.name?.full || "",
+        role: edge?.role || "Staff",
+        image_url: edge?.node?.image?.large || null,
+      }))
+      .filter((s: StaffCredit) => Boolean(s.name));
+
+    const seenRel = new Set<number>();
+    const relations: RelatedAnime[] = [];
+    for (const edge of al?.relations?.edges ?? []) {
+      const node = edge?.node;
+      if (!node || node.type !== "ANIME") continue;
+      const relId = node.idMal ? Number(node.idMal) : node.id ? Number(node.id) + 1_000_000 : null;
+      if (!relId || seenRel.has(relId)) continue;
+      seenRel.add(relId);
+      const relTitle = node.title?.romaji || node.title?.english;
+      if (!relTitle) continue;
+      relations.push({
+        id: relId,
+        mal_id: node.idMal ? Number(node.idMal) : null,
+        anilist_id: node.id ? Number(node.id) : null,
+        title: relTitle,
+        relation_type: String(edge.relationType || "RELATED")
+          .replace(/_/g, " ")
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase()),
+        format: normalizeFormat(node.format),
+        image_url: node.coverImage?.large || null,
+      });
+    }
+
+    const seenRec = new Set<number>();
+    const recommendations: RecommendedAnime[] = [];
+    for (const rec of al?.recommendations?.nodes ?? []) {
+      const media = rec?.mediaRecommendation;
+      if (!media) continue;
+      const recId = media.idMal ? Number(media.idMal) : media.id ? Number(media.id) + 1_000_000 : null;
+      if (!recId || seenRec.has(recId)) continue;
+      seenRec.add(recId);
+      const recTitle = media.title?.romaji || media.title?.english;
+      if (!recTitle) continue;
+      recommendations.push({
+        id: recId,
+        mal_id: media.idMal ? Number(media.idMal) : null,
+        anilist_id: media.id ? Number(media.id) : null,
+        title: recTitle,
+        score: media.averageScore ? Number((media.averageScore / 10).toFixed(2)) : null,
+        image_url: media.coverImage?.large || null,
+      });
+    }
+
+    const openings: string[] = jk?.theme?.openings ?? [];
+    const endings: string[] = jk?.theme?.endings ?? [];
+    const theme_songs: ThemeSongs | null =
+      openings.length > 0 || endings.length > 0
+        ? { openings, endings }
+        : base?.theme_songs ?? null;
+
+    const themes: string[] = [];
+    for (const t of jk?.themes ?? []) {
+      if (t?.name && !themes.includes(t.name)) themes.push(t.name);
+    }
+    for (const tag of al?.tags ?? []) {
+      if (!tag.isMediaSpoiler && (tag.rank ?? 0) >= 60 && tag.name && !themes.includes(tag.name)) {
+        themes.push(tag.name);
+      }
+    }
+
+    const trailerId =
+      al?.trailer?.site?.toLowerCase() === "youtube" && al?.trailer?.id
+        ? String(al.trailer.id)
+        : jk?.trailer?.youtube_id
+        ? String(jk.trailer.youtube_id)
+        : base?.trailer_youtube_id ?? null;
+
+    const rawSeason = String(al?.season || jk?.season || base?.season || "").toLowerCase();
+    const normSeason: SeasonName | null = ["winter", "spring", "summer", "fall"].includes(rawSeason)
+      ? (rawSeason as SeasonName)
+      : null;
+
+    const seasonYear = Math.max(
+      1963,
+      Number(base?.season_year || al?.seasonYear || jk?.year || al?.startDate?.year || DEFAULT_YEAR)
+    );
+
+    return {
+      ...(base ?? {}),
+      id: resolvedMal ? Number(resolvedMal) : animeId,
+      mal_id: resolvedMal ? Number(resolvedMal) : null,
+      anilist_id: resolvedAl ? Number(resolvedAl) : null,
+      title,
+      title_english: base?.title_english || jk?.title_english || al?.title?.english || null,
+      title_japanese: base?.title_japanese || jk?.title_japanese || al?.title?.native || null,
+      format: base?.format || normalizeFormat(jk?.type || al?.format),
+      season: normSeason,
+      season_year: seasonYear,
+      studios: studios.length > 0 ? studios : base?.studios ?? [],
+      producers: producers.length > 0 ? producers : base?.producers ?? [],
+      genres:
+        (jk?.genres ?? []).map((g: any) => g.name).filter(Boolean).length > 0
+          ? (jk?.genres ?? []).map((g: any) => g.name).filter(Boolean)
+          : al?.genres?.length
+          ? al.genres
+          : base?.genres ?? [],
+      themes: themes.length > 0 ? themes.slice(0, 8) : base?.themes ?? [],
+      demographics:
+        (jk?.demographics ?? []).map((d: any) => d.name).filter(Boolean).length > 0
+          ? (jk?.demographics ?? []).map((d: any) => d.name).filter(Boolean)
+          : base?.demographics ?? [],
+      source_type: base?.source_type || (jk?.source || al?.source || "Original").replace(/_/g, " "),
+      episodes: jk?.episodes ?? al?.episodes ?? base?.episodes ?? null,
+      duration_minutes: al?.duration ?? base?.duration_minutes ?? 24,
+      status: normalizeStatus(jk?.status || al?.status || base?.status),
+      aired_string: jk?.aired?.string ?? base?.aired_string ?? null,
+      start_date: formatFuzzyDate(al?.startDate) ?? base?.start_date ?? null,
+      end_date: formatFuzzyDate(al?.endDate) ?? base?.end_date ?? null,
+      rating: jk?.rating ?? base?.rating ?? null,
+      synopsis: hasThaiText(base?.synopsis)
+        ? base!.synopsis
+        : cleanHtml(jk?.synopsis || al?.description) ?? base?.synopsis ?? null,
+      background: hasThaiText(base?.background)
+        ? base!.background
+        : cleanHtml(jk?.background) ?? base?.background ?? null,
+      mal_score: malScore,
+      anilist_score: alScore,
+      verified_score: verifiedScore,
+      rank: jk?.rank ?? base?.rank ?? null,
+      popularity_rank: jk?.popularity ?? base?.popularity_rank ?? null,
+      members: Number(jk?.members || al?.popularity || base?.members || 0),
+      favorites: jk?.favorites ?? al?.favourites ?? base?.favorites ?? null,
+      broadcast_day_th:
+        base?.broadcast_day_th || (jk?.broadcast?.day ? jk.broadcast.day.replace(/s$/i, "") : null),
+      broadcast_time_th: base?.broadcast_time_th || jk?.broadcast?.time || null,
+      next_episode_number: al?.nextAiringEpisode?.episode ?? base?.next_episode_number ?? null,
+      next_airing_at: al?.nextAiringEpisode?.airingAt
+        ? new Date(al.nextAiringEpisode.airingAt * 1000).toISOString()
+        : base?.next_airing_at ?? null,
+      image_url:
+        base?.image_url ||
+        al?.coverImage?.extraLarge ||
+        al?.coverImage?.large ||
+        jk?.images?.webp?.large_image_url ||
+        jk?.images?.jpg?.large_image_url ||
+        null,
+      banner_image: al?.bannerImage ?? base?.banner_image ?? null,
+      trailer_youtube_id: trailerId,
+      trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : base?.trailer_url ?? null,
+      mal_url:
+        jk?.url ||
+        (resolvedMal ? `https://myanimelist.net/anime/${resolvedMal}` : base?.mal_url ?? null),
+      anilist_url: al?.siteUrl || base?.anilist_url || null,
+      streaming_links:
+        base?.streaming_links && base.streaming_links.length > 0
+          ? base.streaming_links
+          : buildStreamingForTitle(title, [...(al?.externalLinks ?? []), ...(jk?.streaming ?? [])]),
+      characters: characters.length > 0 ? characters : base?.characters ?? [],
+      staff: staff.length > 0 ? staff : base?.staff ?? [],
+      relations: relations.length > 0 ? relations : base?.relations ?? [],
+      recommendations: recommendations.length > 0 ? recommendations : base?.recommendations ?? [],
+      theme_songs,
+      details_loaded: true,
+    };
+  } catch {
+    return base ? { ...base, details_loaded: true } : null;
+  }
 }
 
 export async function triggerBackendSync(year: number, season: SeasonName) {
   try {
-    await fetch(`${API_BASE_URL}/sync`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ year, season }),
-    });
+    await fetchWithTimeout(
+      `${API_BASE_URL}/sync`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year, season }),
+      },
+      4000
+    );
   } catch {
     // Handled via direct live fetch
   }
@@ -875,16 +1965,20 @@ export async function triggerBackendSync(year: number, season: SeasonName) {
 
 export async function syncWatchlistBackend(entry: WatchlistEntry): Promise<void> {
   try {
-    await fetch(`${API_BASE_URL}/watchlist`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        anime_id: entry.anime_id,
-        status: entry.status,
-        episodes_watched: entry.episodes_watched,
-        user_score: entry.user_score,
-      }),
-    });
+    await fetchWithTimeout(
+      `${API_BASE_URL}/watchlist`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          anime_id: entry.anime_id,
+          status: entry.status,
+          episodes_watched: entry.episodes_watched,
+          user_score: entry.user_score,
+        }),
+      },
+      3000
+    );
   } catch {
     // Stored in localStorage
   }

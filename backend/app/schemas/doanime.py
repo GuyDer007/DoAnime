@@ -15,6 +15,44 @@ class StreamingLink(BaseModel):
     is_official: bool = True
 
 
+class CharacterCredit(BaseModel):
+    name: str
+    role: str = "MAIN"
+    image_url: str | None = None
+    voice_actor: str | None = None
+    voice_actor_image: str | None = None
+
+
+class StaffCredit(BaseModel):
+    name: str
+    role: str
+    image_url: str | None = None
+
+
+class RelatedAnime(BaseModel):
+    id: int
+    mal_id: int | None = None
+    anilist_id: int | None = None
+    title: str
+    relation_type: str
+    format: str = "TV"
+    image_url: str | None = None
+
+
+class RecommendedAnime(BaseModel):
+    id: int
+    mal_id: int | None = None
+    anilist_id: int | None = None
+    title: str
+    score: float | None = None
+    image_url: str | None = None
+
+
+class ThemeSongs(BaseModel):
+    openings: list[str] = Field(default_factory=list)
+    endings: list[str] = Field(default_factory=list)
+
+
 class AnimeItem(BaseModel):
     id: int
     mal_id: int | None = None
@@ -26,24 +64,44 @@ class AnimeItem(BaseModel):
     season: Literal["winter", "spring", "summer", "fall"] | None = None
     season_year: int = Field(..., ge=1963)
     studios: list[str] = Field(default_factory=list)
+    producers: list[str] = Field(default_factory=list)
     genres: list[str] = Field(default_factory=list)
+    themes: list[str] = Field(default_factory=list)
+    demographics: list[str] = Field(default_factory=list)
     source_type: str = "Original"
     episodes: int | None = None
     duration_minutes: int | None = None
     status: str = "Currently Airing"
+    aired_string: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+    rating: str | None = None
     synopsis: str | None = None
+    background: str | None = None
     mal_score: float | None = None
     anilist_score: int | None = None
     verified_score: float | None = None
+    rank: int | None = None
+    popularity_rank: int | None = None
     members: int = 0
+    favorites: int | None = None
     broadcast_day_th: str | None = None
     broadcast_time_th: str | None = None
     next_episode_number: int | None = None
     next_airing_at: str | None = None  # ISO-8601 UTC timestamp for live countdown
     image_url: str | None = None
+    banner_image: str | None = None
+    trailer_youtube_id: str | None = None
+    trailer_url: str | None = None
     mal_url: str | None = None
     anilist_url: str | None = None
     streaming_links: list[StreamingLink] = Field(default_factory=list)
+    characters: list[CharacterCredit] = Field(default_factory=list)
+    staff: list[StaffCredit] = Field(default_factory=list)
+    relations: list[RelatedAnime] = Field(default_factory=list)
+    recommendations: list[RecommendedAnime] = Field(default_factory=list)
+    theme_songs: ThemeSongs | None = None
+    details_loaded: bool = False
 
 
 class HeadlineItem(BaseModel):

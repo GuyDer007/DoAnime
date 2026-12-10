@@ -1,7 +1,10 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
+  DEFAULT_SEASON,
+  DEFAULT_YEAR,
+  fetchLiveHeadlines,
   fetchVerifiedSeasonLive,
   getSeedCatalog,
   getSeedHeadlines,
@@ -18,6 +21,14 @@ import type {
   WatchlistEntry,
   WatchlistStatus,
 } from "@/types/doanime";
+
+interface DoAnimeProviderProps {
+  children: React.ReactNode;
+  initialSeasonAnime?: AnimeItem[];
+  initialHeadlines?: HeadlineItem[];
+  initialSourceLabel?: string;
+  initialIsLive?: boolean;
+}
 
 interface DoAnimeContextValue {
   view: NavView;
@@ -41,6 +52,8 @@ interface DoAnimeContextValue {
   sourceLabel: string;
   lastSyncedAt: string | null;
   syncLiveApi: () => Promise<void>;
+  getAnimeById: (id: number) => AnimeItem | undefined;
+  upsertArchiveAnime: (anime: AnimeItem) => void;
 
   watchlist: Record<number, WatchlistEntry>;
   upsertWatchlist: (anime: AnimeItem, patch?: Partial<WatchlistEntry>) => void;
@@ -49,25 +62,57 @@ interface DoAnimeContextValue {
 
 const DoAnimeContext = createContext<DoAnimeContextValue | null>(null);
 const WATCHLIST_KEY = "doanime_watchlist_v1";
+const SEASON_CACHE_PREFIX = "doanime_season_cache_v2_";
+const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes
 
-export function DoAnimeProvider({ children }: { children: React.ReactNode }) {
+function buildInitialArchive(initialSeasonAnime?: AnimeItem[]): AnimeItem[] {
+  const map = new Map<number, AnimeItem>();
+  for (const s of getSeedCatalog()) map.set(s.id, s);
+  for (const item of initialSeasonAnime ?? []) map.set(item.id, item);
+  return Array.from(map.values());
+}
+
+export function DoAnimeProvider({
+  children,
+  initialSeasonAnime,
+  initialHeadlines,
+  initialSourceLabel,
+  initialIsLive = false,
+}: DoAnimeProviderProps) {
   const [view, setView] = useState<NavView>("chart");
-  const [year, setYear] = useState<number>(2026);
-  const [season, setSeason] = useState<SeasonName>("fall");
+  const [year, setYear] = useState<number>(DEFAULT_YEAR);
+  const [season, setSeason] = useState<SeasonName>(DEFAULT_SEASON);
   const [activeTab, setActiveTab] = useState<ChartTab>("TV");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const [allArchiveAnime, setAllArchiveAnime] = useState<AnimeItem[]>(() => getSeedCatalog());
-  const [seasonAnime, setSeasonAnime] = useState<AnimeItem[]>(() =>
-    getSeedCatalog().filter((a) => a.season_year === 2026 && a.season === "fall")
+  const [allArchiveAnime, setAllArchiveAnime] = useState<AnimeItem[]>(() =>
+    buildInitialArchive(initialSeasonAnime)
   );
-  const [headlines] = useState<HeadlineItem[]>(() => getSeedHeadlines());
+  const [seasonAnime, setSeasonAnime] = useState<AnimeItem[]>(() =>
+    initialSeasonAnime && initialSeasonAnime.length > 0
+      ? initialSeasonAnime
+      : getSeedCatalog().filter(
+          (a) => a.season_year === DEFAULT_YEAR && a.season === DEFAULT_SEASON
+        )
+  );
+  const [headlines, setHeadlines] = useState<HeadlineItem[]>(() =>
+    initialHeadlines && initialHeadlines.length > 0 ? initialHeadlines : getSeedHeadlines()
+  );
   const [loading, setLoading] = useState<boolean>(false);
   const [syncing, setSyncing] = useState<boolean>(false);
-  const [sourceLabel, setSourceLabel] = useState<string>("Verified DB (MAL & AniList)");
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [sourceLabel, setSourceLabel] = useState<string>(
+    initialSourceLabel || "Verified DB (MAL & AniList)"
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(
+    initialIsLive ? "อัปเดตอัตโนมัติแล้ว" : null
+  );
+
   const activeReqRef = useRef<number>(0);
+  const syncedSeasonsRef = useRef<Set<string>>(
+    new Set(initialIsLive ? [`${DEFAULT_YEAR}-${DEFAULT_SEASON}`] : [])
+  );
+
   const [watchlist, setWatchlist] = useState<Record<number, WatchlistEntry>>({
     52991: {
       anime_id: 52991,
@@ -91,43 +136,146 @@ export function DoAnimeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const mergeIntoArchive = (items: AnimeItem[]) => {
+  const mergeIntoArchive = useCallback((items: AnimeItem[]) => {
     setAllArchiveAnime((prev) => {
       const map = new Map<number, AnimeItem>();
       for (const p of prev) map.set(p.id, p);
-      for (const n of items) map.set(n.id, n);
+      for (const n of items) {
+        const existing = map.get(n.id);
+        map.set(n.id, existing ? { ...existing, ...n } : n);
+      }
       return Array.from(map.values());
     });
-  };
+  }, []);
 
-  const loadSeason = async (targetYear: number, targetSeason: SeasonName, forceLive = false) => {
-    const reqId = ++activeReqRef.current;
-    const localMatches = allArchiveAnime.filter(
-      (a) => a.season_year === targetYear && a.season === targetSeason
-    );
-    if (localMatches.length > 0 && !forceLive) {
-      setSeasonAnime(localMatches);
+  const upsertArchiveAnime = useCallback((anime: AnimeItem) => {
+    mergeIntoArchive([anime]);
+  }, [mergeIntoArchive]);
+
+  const getAnimeById = useCallback(
+    (id: number) => allArchiveAnime.find((a) => a.id === id),
+    [allArchiveAnime]
+  );
+
+  const loadSeason = useCallback(
+    async (
+      targetYear: number,
+      targetSeason: SeasonName,
+      options?: { forceLive?: boolean; silent?: boolean }
+    ) => {
+      const forceLive = options?.forceLive ?? false;
+      const silent = options?.silent ?? false;
+      const seasonKey = `${targetYear}-${targetSeason}`;
+      const reqId = ++activeReqRef.current;
+
+      // 1) Check sessionStorage cache first if not forcing a fresh live sync
+      if (!forceLive && syncedSeasonsRef.current.has(seasonKey)) {
+        setSeasonAnime((prev) => {
+          const fromArchive = allArchiveAnime.filter(
+            (a) => a.season_year === targetYear && a.season === targetSeason
+          );
+          return fromArchive.length > 0 ? fromArchive : prev;
+        });
+        setLoading(false);
+        return;
+      }
+
+      if (!forceLive && typeof window !== "undefined") {
+        try {
+          const cachedRaw = sessionStorage.getItem(`${SEASON_CACHE_PREFIX}${seasonKey}`);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw) as {
+              ts: number;
+              items: AnimeItem[];
+              sourceLabel: string;
+            };
+            if (Date.now() - cached.ts < CACHE_TTL_MS && cached.items.length > 0) {
+              syncedSeasonsRef.current.add(seasonKey);
+              setSeasonAnime(cached.items);
+              mergeIntoArchive(cached.items);
+              setSourceLabel(cached.sourceLabel);
+              setLoading(false);
+              return;
+            }
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      // Show any local matches immediately while fetching full live season
+      const localMatches = allArchiveAnime.filter(
+        (a) => a.season_year === targetYear && a.season === targetSeason
+      );
+      if (localMatches.length > 0) {
+        setSeasonAnime(localMatches);
+      }
+
+      if (silent || localMatches.length > 0) {
+        setSyncing(true);
+      } else {
+        setLoading(true);
+      }
+
+      const { items, sourceLabel: label, isLive } = forceLive
+        ? await triggerBackendSync(targetYear, targetSeason)
+        : await fetchVerifiedSeasonLive(targetYear, targetSeason);
+
+      if (reqId !== activeReqRef.current) return;
+
+      if (items.length > 0) {
+        setSeasonAnime(items);
+        mergeIntoArchive(items);
+        if (isLive) {
+          syncedSeasonsRef.current.add(seasonKey);
+          if (typeof window !== "undefined") {
+            try {
+              sessionStorage.setItem(
+                `${SEASON_CACHE_PREFIX}${seasonKey}`,
+                JSON.stringify({ ts: Date.now(), items, sourceLabel: label })
+              );
+            } catch {
+              // ignore quota errors
+            }
+          }
+        }
+      } else if (localMatches.length === 0) {
+        setSeasonAnime([]);
+      }
+
+      setSourceLabel(label);
+      setLastSyncedAt(
+        new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
+      );
       setLoading(false);
-      return;
-    }
+      setSyncing(false);
+    },
+    [allArchiveAnime, mergeIntoArchive]
+  );
 
-    setLoading(true);
-    const { items, sourceLabel: label } = forceLive
-      ? await triggerBackendSync(targetYear, targetSeason)
-      : await fetchVerifiedSeasonLive(targetYear, targetSeason);
-    if (reqId !== activeReqRef.current) return; // Ignore stale async response
-    setSeasonAnime(items);
-    if (items.length > 0) mergeIntoArchive(items);
-    setSourceLabel(label);
-    setLastSyncedAt(new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }));
-    setLoading(false);
-  };
+  // Automatic background pre-fetch on initial mount if SSR didn't already hydrate live data
+  useEffect(() => {
+    let cancelled = false;
+    if (!initialIsLive) {
+      void loadSeason(DEFAULT_YEAR, DEFAULT_SEASON, { silent: true });
+      void fetchLiveHeadlines().then((fresh) => {
+        if (!cancelled && fresh.length > 0) {
+          setHeadlines(fresh);
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+    // Run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const setSeasonYear = (newYear: number, newSeason: SeasonName) => {
     const clampedYear = Math.max(1963, Math.min(2026, newYear));
     setYear(clampedYear);
     setSeason(newSeason);
-    void loadSeason(clampedYear, newSeason, false);
+    void loadSeason(clampedYear, newSeason, { forceLive: false });
   };
 
   const stepSeason = (delta: -1 | 1) => {
@@ -146,7 +294,9 @@ export function DoAnimeProvider({ children }: { children: React.ReactNode }) {
 
   const syncLiveApi = async () => {
     setSyncing(true);
-    await loadSeason(year, season, true);
+    await loadSeason(year, season, { forceLive: true, silent: true });
+    const freshHeadlines = await fetchLiveHeadlines();
+    if (freshHeadlines.length > 0) setHeadlines(freshHeadlines);
     setSyncing(false);
   };
 
@@ -207,6 +357,8 @@ export function DoAnimeProvider({ children }: { children: React.ReactNode }) {
         sourceLabel,
         lastSyncedAt,
         syncLiveApi,
+        getAnimeById,
+        upsertArchiveAnime,
         watchlist,
         upsertWatchlist,
         removeWatchlist,

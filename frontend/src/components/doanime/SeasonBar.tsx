@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
 import { SEASON_LABELS, SEASONS_ORDER } from "@/lib/doanimeApi";
@@ -9,6 +10,8 @@ const YEARS_1963_TO_2026 = Array.from({ length: 2026 - 1963 + 1 }, (_, i) => 202
 const CHART_TABS: ChartTab[] = ["TV", "Movies", "OVAs", "All", "Streams", "Static"];
 
 export function SeasonBar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const {
     year,
     season,
@@ -20,6 +23,16 @@ export function SeasonBar() {
     setView,
   } = useDoAnime();
 
+  // Hide the seasonal toolbar on dedicated anime detail pages for a clean cinematic header
+  if (pathname?.startsWith("/anime/")) {
+    return null;
+  }
+
+  const ensureChart = () => {
+    if (view !== "chart") setView("chart");
+    if (pathname !== "/") router.push("/");
+  };
+
   return (
     <div className="border-b border-[#292929] bg-[#1c1c1c]">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-3 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
@@ -29,7 +42,7 @@ export function SeasonBar() {
             type="button"
             aria-label="Previous Season"
             onClick={() => {
-              if (view !== "chart") setView("chart");
+              ensureChart();
               stepSeason(-1);
             }}
             disabled={year === 1963 && season === "winter"}
@@ -42,7 +55,7 @@ export function SeasonBar() {
             aria-label="Select Season"
             value={season}
             onChange={(e) => {
-              if (view !== "chart") setView("chart");
+              ensureChart();
               setSeasonYear(year, e.target.value as SeasonName);
             }}
             className="h-8 rounded border border-[#303030] bg-[#141414] px-2.5 text-xs font-bold text-white focus:border-[#3db4f2] focus:outline-none"
@@ -58,7 +71,7 @@ export function SeasonBar() {
             aria-label="Select Year (1963 to Present)"
             value={year}
             onChange={(e) => {
-              if (view !== "chart") setView("chart");
+              ensureChart();
               setSeasonYear(Number(e.target.value), season);
             }}
             className="h-8 rounded border border-[#303030] bg-[#141414] px-2.5 text-xs font-bold text-[#3db4f2] focus:border-[#3db4f2] focus:outline-none"
@@ -74,7 +87,7 @@ export function SeasonBar() {
             type="button"
             aria-label="Next Season"
             onClick={() => {
-              if (view !== "chart") setView("chart");
+              ensureChart();
               stepSeason(1);
             }}
             disabled={year === 2026 && season === "fall"}
@@ -97,7 +110,7 @@ export function SeasonBar() {
                 key={tab}
                 type="button"
                 onClick={() => {
-                  if (view !== "chart") setView("chart");
+                  ensureChart();
                   setActiveTab(tab);
                 }}
                 className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${

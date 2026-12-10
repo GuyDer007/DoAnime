@@ -1,27 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   Bookmark,
   CalendarDays,
-  Clock,
   Compass,
   ExternalLink,
   History,
   Loader2,
   Newspaper,
   PlayCircle,
-  RefreshCw,
   ShieldCheck,
   Tv,
 } from "lucide-react";
-import { AnimeDetailModal } from "@/components/doanime/AnimeDetailModal";
 import { AnimeLiveCard } from "@/components/doanime/AnimeLiveCard";
 import { useDoAnime } from "@/context/DoAnimeContext";
 import {
   ANIME_ERAS,
   DAY_LABELS_TH,
   DAYS_ORDER,
+  DEFAULT_SEASON,
+  DEFAULT_YEAR,
   PLATFORM_COLORS,
   SEASON_LABELS,
   STREAMING_PLATFORMS,
@@ -36,21 +36,22 @@ export default function DoAnimeHomePage() {
     season,
     setSeasonYear,
     activeTab,
+    setActiveTab,
     selectedPlatform,
     setSelectedPlatform,
     searchQuery,
+    setSearchQuery,
     seasonAnime,
     allArchiveAnime,
     headlines,
     loading,
+    syncing,
     sourceLabel,
     lastSyncedAt,
-    syncLiveApi,
     watchlist,
     removeWatchlist,
   } = useDoAnime();
 
-  const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
   const [selectedEraId, setSelectedEraId] = useState<string>("1963-1979");
   const [selectedScheduleDay, setSelectedScheduleDay] = useState<string>("All");
 
@@ -78,8 +79,10 @@ export default function DoAnimeHomePage() {
         (a) =>
           a.title.toLowerCase().includes(q) ||
           (a.title_english?.toLowerCase().includes(q) ?? false) ||
+          (a.title_japanese?.toLowerCase().includes(q) ?? false) ||
           a.studios.some((s) => s.toLowerCase().includes(q)) ||
-          a.genres.some((g) => g.toLowerCase().includes(q))
+          a.genres.some((g) => g.toLowerCase().includes(q)) ||
+          (a.themes?.some((t) => t.toLowerCase().includes(q)) ?? false)
       );
     }
 
@@ -105,7 +108,7 @@ export default function DoAnimeHomePage() {
     const map: Record<string, AnimeItem[]> = {};
     for (const d of DAYS_ORDER) map[d] = [];
     for (const a of allArchiveAnime) {
-      if (a.season_year === 2026 && a.broadcast_day_th && map[a.broadcast_day_th]) {
+      if (a.season_year === DEFAULT_YEAR && a.broadcast_day_th && map[a.broadcast_day_th]) {
         if (
           selectedPlatform === "All" ||
           a.streaming_links.some(
@@ -130,12 +133,20 @@ export default function DoAnimeHomePage() {
             <ShieldCheck className="h-4 w-4" />
             {sourceLabel}
           </span>
-          {lastSyncedAt && (
-            <span className="text-[#8e8e96]">• ซิงค์ล่าสุด {lastSyncedAt} น.</span>
+          {syncing ? (
+            <span className="inline-flex items-center gap-1 text-[#7dd3fc]">
+              • <Loader2 className="h-3 w-3 animate-spin" /> กำลังอัปเดตข้อมูลล่าสุดอัตโนมัติ...
+            </span>
+          ) : (
+            lastSyncedAt && (
+              <span className="text-[#8e8e96]">
+                • {lastSyncedAt.includes(":") ? `อัปเดตล่าสุด ${lastSyncedAt} น.` : lastSyncedAt}
+              </span>
+            )
           )}
         </div>
         <span className="text-[11px] text-[#8e8e96]">
-          Auto-Sync ทุกชั่วโมง (APScheduler • MAL + AniList)
+          ดึงข้อมูลอัตโนมัติพร้อมใช้งานทันที • คลิกที่เรื่องเพื่อเปิดหน้ารายละเอียดฉบับเต็ม
         </span>
       </div>
 
@@ -207,7 +218,7 @@ export default function DoAnimeHomePage() {
               }}
               className="rounded-md bg-[#3db4f2] px-3 py-1.5 text-xs font-bold text-[#0b1924] hover:bg-[#5cc3f7]"
             >
-              เปิดซีซั่น {SEASON_LABELS[activeEra.highlightSeason]} {activeEra.highlightYear} แบบเต็ม (Live API) →
+              เปิดซีซั่น {SEASON_LABELS[activeEra.highlightSeason]} {activeEra.highlightYear} แบบเต็ม →
             </button>
           </div>
 
@@ -216,8 +227,7 @@ export default function DoAnimeHomePage() {
               <AnimeLiveCard
                 key={anime.id}
                 anime={anime}
-                staticMode={anime.season_year < 2026}
-                onSelect={setSelectedAnime}
+                staticMode={anime.season_year < DEFAULT_YEAR}
               />
             ))}
           </div>
@@ -275,11 +285,7 @@ export default function DoAnimeHomePage() {
                   ) : (
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {items.map((anime) => (
-                        <AnimeLiveCard
-                          key={anime.id}
-                          anime={anime}
-                          onSelect={setSelectedAnime}
-                        />
+                        <AnimeLiveCard key={anime.id} anime={anime} />
                       ))}
                     </div>
                   )}
@@ -300,7 +306,7 @@ export default function DoAnimeHomePage() {
                 Headlines — ฟีดอัปเดตเรื่องใหม่และกำหนดฉาย
               </h1>
               <p className="mt-0.5 text-xs text-[#9e9e9e]">
-                อัปเดตข่าวประกาศเรื่องใหม่และลิขสิทธิ์สตรีมมิงจากแหล่งฐานข้อมูลรับรองอัตโนมัติทุกชั่วโมง
+                อัปเดตข่าวประกาศเรื่องใหม่และลิขสิทธิ์สตรีมมิงจากแหล่งฐานข้อมูลรับรองอัตโนมัติ
               </p>
             </div>
           </div>
@@ -369,62 +375,57 @@ export default function DoAnimeHomePage() {
 
           {savedWatchlist.length === 0 ? (
             <div className="rounded-lg border border-dashed border-[#333] bg-[#181818] py-14 text-center text-sm text-[#8e8e96]">
-              ยังไม่มีอนิเมะใน My List — กดไอคอนบุ๊กมาร์กบนการ์ดเพื่อเพิ่มได้เลย
+              ยังไม่มีอนิเมะใน My List — กดไอคอนบุ๊กมาร์กบนการ์ดหรือในหน้ารายละเอียดเพื่อเพิ่มได้เลย
             </div>
           ) : (
             <div className="divide-y divide-[#282828] overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e]">
-              {savedWatchlist.map((entry) => {
-                const full = allArchiveAnime.find((a) => a.id === entry.anime_id);
-                return (
-                  <div
-                    key={entry.anime_id}
-                    className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#232323]"
-                  >
-                    <div className="flex items-center gap-3">
-                      {entry.image_url && (
+              {savedWatchlist.map((entry) => (
+                <div
+                  key={entry.anime_id}
+                  className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#232323]"
+                >
+                  <div className="flex items-center gap-3">
+                    {entry.image_url && (
+                      <Link href={`/anime/${entry.anime_id}`}>
                         <img
                           src={entry.image_url}
                           alt={entry.title}
                           className="h-14 w-10 rounded border border-[#333] object-cover"
                         />
-                      )}
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => full && setSelectedAnime(full)}
-                          className="text-left text-sm font-bold text-[#3db4f2] hover:underline"
-                        >
-                          {entry.title}
-                        </button>
-                        <p className="mt-0.5 text-xs text-[#a1a1aa]">
-                          {entry.format} ({entry.season_year}) • สถานะ:{" "}
-                          <strong className="text-white">{entry.status}</strong> • ตอนที่ดู:{" "}
-                          {entry.episodes_watched}/{entry.total_episodes ?? "?"} • คะแนน:{" "}
-                          {entry.user_score > 0 ? `★ ${entry.user_score}/10` : "-"}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {full && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedAnime(full)}
-                          className="rounded border border-[#3db4f2]/40 bg-[#3db4f2]/15 px-2.5 py-1 text-xs font-bold text-[#3db4f2] hover:bg-[#3db4f2] hover:text-[#0a1924]"
-                        >
-                          แก้ไข
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeWatchlist(entry.anime_id)}
-                        className="rounded border border-[#333] bg-[#141414] px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/15"
+                      </Link>
+                    )}
+                    <div>
+                      <Link
+                        href={`/anime/${entry.anime_id}`}
+                        className="text-left text-sm font-bold text-[#3db4f2] hover:underline"
                       >
-                        ลบ
-                      </button>
+                        {entry.title}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-[#a1a1aa]">
+                        {entry.format} ({entry.season_year}) • สถานะ:{" "}
+                        <strong className="text-white">{entry.status}</strong> • ตอนที่ดู:{" "}
+                        {entry.episodes_watched}/{entry.total_episodes ?? "?"} • คะแนน:{" "}
+                        {entry.user_score > 0 ? `★ ${entry.user_score}/10` : "-"}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/anime/${entry.anime_id}#watchlist-section`}
+                      className="rounded border border-[#3db4f2]/40 bg-[#3db4f2]/15 px-2.5 py-1 text-xs font-bold text-[#3db4f2] hover:bg-[#3db4f2] hover:text-[#0a1924]"
+                    >
+                      ดูรายละเอียด / แก้ไข
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => removeWatchlist(entry.anime_id)}
+                      className="rounded border border-[#333] bg-[#141414] px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/15"
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </section>
@@ -445,7 +446,7 @@ export default function DoAnimeHomePage() {
               <p className="text-xs text-[#9e9e9e]">
                 {activeTab === "Static"
                   ? "โหมด Static: แสดงข้อมูลแบบคงที่ (ซ่อนตัวนับเวลาถอยหลัง)"
-                  : "ตัวนับถอยหลังรายตอนแบบเรียลไทม์ พร้อมคะแนนรับรอง MyAnimeList & AniList"}
+                  : "ข้อมูลโหลดไว้พร้อมใช้งานอัตโนมัติ พร้อมคะแนนรับรอง MyAnimeList & AniList"}
               </p>
             </div>
 
@@ -489,35 +490,39 @@ export default function DoAnimeHomePage() {
           {loading ? (
             <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border border-[#2a2a2a] bg-[#181818] text-sm text-[#a1a1aa]">
               <Loader2 className="h-6 w-6 animate-spin text-[#3db4f2]" />
-              กำลังซิงค์ข้อมูลซีซั่น {SEASON_LABELS[season]} {year} จาก MyAnimeList & AniList...
+              กำลังโหลดข้อมูลซีซั่น {SEASON_LABELS[season]} {year} อัตโนมัติจาก MyAnimeList & AniList...
             </div>
           ) : filteredSeasonal.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#303030] bg-[#181818] py-16 text-center">
               <Tv className="h-9 w-9 text-[#555]" />
               <p className="mt-3 text-sm font-bold text-white">
-                ยังไม่มีข้อมูลในแคชสำหรับ {SEASON_LABELS[season]} {year} ({activeTab})
+                ไม่พบอนิเมะที่ตรงกับตัวกรองใน {SEASON_LABELS[season]} {year} ({activeTab})
               </p>
               <p className="mt-1 text-xs text-[#8e8e96]">
-                กดปุ่ม Sync Live API เพื่อดึงข้อมูลจริงจาก Jikan API v4 และ AniList GraphQL ทันที
+                ลองเปลี่ยนแท็บเป็น All หรือล้างคำค้นหา/ตัวกรองแพลตฟอร์ม
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => void syncLiveApi()}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#3db4f2] px-3.5 py-1.5 text-xs font-bold text-[#0a1924] hover:bg-[#5cc3f7]"
+                  onClick={() => {
+                    setActiveTab("All");
+                    setSelectedPlatform("All");
+                    setSearchQuery("");
+                  }}
+                  className="rounded-md bg-[#3db4f2] px-3.5 py-1.5 text-xs font-bold text-[#0a1924] hover:bg-[#5cc3f7]"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Sync Live API ({SEASON_LABELS[season]} {year})
+                  แสดงทั้งหมดในซีซั่นนี้
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedPlatform("All");
-                    setSeasonYear(2026, "fall");
+                    setSearchQuery("");
+                    setSeasonYear(DEFAULT_YEAR, DEFAULT_SEASON);
                   }}
                   className="rounded-md border border-[#333] bg-[#1e1e1e] px-3.5 py-1.5 text-xs font-semibold text-[#d4d4d8] hover:text-white"
                 >
-                  กลับสู่ Fall 2026
+                  กลับสู่ {SEASON_LABELS[DEFAULT_SEASON]} {DEFAULT_YEAR}
                 </button>
               </div>
             </div>
@@ -528,19 +533,12 @@ export default function DoAnimeHomePage() {
                   key={anime.id}
                   anime={anime}
                   staticMode={activeTab === "Static"}
-                  onSelect={setSelectedAnime}
                 />
               ))}
             </div>
           )}
         </section>
       )}
-
-      {/* Detail Modal */}
-      <AnimeDetailModal
-        anime={selectedAnime}
-        onClose={() => setSelectedAnime(null)}
-      />
     </div>
   );
 }

@@ -7,6 +7,7 @@ Run from `/backend`:
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
@@ -32,9 +33,12 @@ store = DoAnimeStoreAndScheduler()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     store.start_scheduler()
+    warmup_task = asyncio.create_task(store.warmup_initial_data())
     try:
         yield
     finally:
+        if not warmup_task.done():
+            warmup_task.cancel()
         store.stop_scheduler()
 
 
@@ -44,7 +48,7 @@ app = FastAPI(
         "DoAnime Verified Seasonal Anime API — ข้อมูลรับรองจาก MyAnimeList (Jikan v4) "
         "และ AniList GraphQL ตั้งแต่ปี 1963 ถึงปัจจุบัน พร้อมระบบ Cron Job อัปเดตอัตโนมัติทุกชั่วโมง"
     ),
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -66,6 +70,7 @@ async def health_check() -> dict[str, Any]:
         "next_hourly_sync_utc": store.next_sync_iso(),
         "last_sync_at": store.last_sync_at,
         "cached_anime_count": len(store.anime_by_id),
+        "synced_seasons_count": len(store.synced_seasons),
     }
 
 
@@ -76,21 +81,18 @@ async def get_seasonal_anime(
     format: str = Query(default="All", description="TV, Movie, OVA, All, Streams, Static"),
     platform: str | None = Query(default=None),
     q: str | None = Query(default=None),
-    auto_fetch: bool = Query(default=True, description="ดึงจาก Jikan + AniList อัตโนมัติหากยังไม่มีในแคช"),
+    auto_fetch: bool = Query(default=True, description="ดึงจาก Jikan + AniList อัตโนมัติหากยังไม่ได้ซิงค์"),
 ) -> list[AnimeItem]:
+    season_low = season.lower()
+
+    if auto_fetch and (year, season_low) not in store.synced_seasons:
+        await store.sync_season(year=year, season=season_low, include_headlines=False)
+
     items = [
         a
         for a in store.anime_by_id.values()
-        if a.get("season_year") == year and (a.get("season") or "").lower() == season.lower()
+        if a.get("season_year") == year and (a.get("season") or "").lower() == season_low
     ]
-
-    if not items and auto_fetch:
-        await store.sync_season(year=year, season=season, include_headlines=False)
-        items = [
-            a
-            for a in store.anime_by_id.values()
-            if a.get("season_year") == year and (a.get("season") or "").lower() == season.lower()
-        ]
 
     fmt_low = format.lower()
     if fmt_low == "tv":
@@ -142,6 +144,15 @@ async def browse_by_era(
     return [AnimeItem(**a) for a in items]
 
 
+@app.get("/api/anime/{anime_id}", response_model=AnimeItem, tags=["Anime Detail"])
+async def get_anime_detail(anime_id: int) -> AnimeItem:
+    """Return full enriched anime details including characters, staff, trailer, theme songs & relations."""
+    anime = await store.get_anime_detail(anime_id)
+    if not anime:
+        raise HTTPException(status_code=404, detail="Anime not found")
+    return AnimeItem(**anime)
+
+
 @app.get("/api/schedule", response_model=dict[str, list[AnimeItem]], tags=["Schedule"])
 async def get_weekly_schedule(
     platform: str | None = Query(default=None),
@@ -165,6 +176,15 @@ async def get_weekly_schedule(
 
 @app.get("/api/headlines", response_model=list[HeadlineItem], tags=["Headlines"])
 async def get_headlines() -> list[HeadlineItem]:
+    if not store.headlines_synced:
+        new_headlines = await store.fetcher.fetch_upcoming_headlines(per_page=10)
+        if new_headlines:
+            existing_titles = {h["title"] for h in store.headlines}
+            for h in new_headlines:
+                if h["title"] not in existing_titles:
+                    store.headlines.insert(0, h)
+            store.headlines = store.headlines[:30]
+            store.headlines_synced = True
     return [HeadlineItem(**h) for h in store.headlines]
 
 
@@ -200,7 +220,7 @@ async def delete_watchlist(anime_id: int) -> dict[str, bool]:
 
 @app.post("/api/sync", response_model=SyncResponse, tags=["Live Sync"])
 async def trigger_live_sync(payload: SyncRequest | None = None) -> SyncResponse:
-    """Manual trigger ('Sync Live API' button) syncing Jikan v4 + AniList GraphQL immediately."""
+    """Manual trigger syncing Jikan v4 + AniList GraphQL immediately."""
     now = datetime.now(timezone.utc)
     month = now.month
     default_season = "winter" if month <= 3 else "spring" if month <= 6 else "summer" if month <= 9 else "fall"

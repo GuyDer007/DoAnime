@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   Bookmark,
   BookmarkCheck,
   Clock,
@@ -9,15 +11,19 @@ import {
   ShieldCheck,
   Star,
   Tv,
+  Users,
 } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
-import { DAY_LABELS_TH, PLATFORM_COLORS } from "@/lib/doanimeApi";
+import {
+  DAY_LABELS_TH,
+  formatCompactNumber,
+  PLATFORM_COLORS,
+} from "@/lib/doanimeApi";
 import type { AnimeItem } from "@/types/doanime";
 
 interface AnimeLiveCardProps {
   anime: AnimeItem;
   staticMode?: boolean;
-  onSelect: (anime: AnimeItem) => void;
 }
 
 function formatCountdown(targetIso: string | null, nowMs: number): string | null {
@@ -32,12 +38,14 @@ function formatCountdown(targetIso: string | null, nowMs: number): string | null
   return d > 0 ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
 
-export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLiveCardProps) {
-  const { watchlist, upsertWatchlist } = useDoAnime();
+export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps) {
+  const { watchlist, upsertWatchlist, removeWatchlist } = useDoAnime();
   const [imgErr, setImgErr] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const saved = watchlist[anime.id];
+  const detailHref = `/anime/${anime.id}`;
+  const isAiring = anime.status.toLowerCase().includes("airing");
 
   useEffect(() => {
     if (staticMode || !anime.next_airing_at) return;
@@ -48,24 +56,30 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
   const countdown = !staticMode ? formatCountdown(anime.next_airing_at, nowMs) : null;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e] shadow-md shadow-black/30 transition-colors hover:border-[#3db4f2]/70">
-      {/* LiveChart-style Header: Title + Genres + Bookmark */}
-      <div className="border-b border-[#2a2a2a] bg-[#181818] px-3 py-2">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e] shadow-md shadow-black/30 transition-all hover:border-[#3db4f2]/75">
+      {/* Header: Title + Subtitle + Genres + Bookmark */}
+      <div className="border-b border-[#2a2a2a] bg-[#181818] px-3 py-2.5">
         <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <Link
+              href={detailHref}
+              className="line-clamp-1 block text-sm font-bold text-[#3db4f2] transition-colors hover:text-[#66c7f7] hover:underline"
+            >
+              {anime.title}
+            </Link>
+            {anime.title_english && anime.title_english !== anime.title && (
+              <p className="line-clamp-1 text-[10px] text-[#8e8e96]">
+                {anime.title_english}
+              </p>
+            )}
+          </div>
           <button
             type="button"
-            onClick={() => onSelect(anime)}
-            className="line-clamp-1 text-left text-sm font-bold text-[#3db4f2] hover:underline"
-          >
-            {anime.title}
-          </button>
-          <button
-            type="button"
-            onClick={() => (saved ? onSelect(anime) : upsertWatchlist(anime))}
-            title={saved ? `In My List (${saved.status})` : "เพิ่มเข้า My List"}
+            onClick={() => (saved ? removeWatchlist(anime.id) : upsertWatchlist(anime))}
+            title={saved ? `อยู่ใน My List (${saved.status}) — กดเพื่อนำออก` : "เพิ่มเข้า My List"}
             className={`shrink-0 rounded p-1 transition-colors ${
               saved
-                ? "bg-[#3db4f2]/20 text-[#3db4f2]"
+                ? "bg-[#3db4f2]/20 text-[#3db4f2] hover:bg-rose-500/20 hover:text-rose-300"
                 : "text-[#8e8e96] hover:bg-[#2a2a2a] hover:text-white"
             }`}
           >
@@ -73,33 +87,40 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
           </button>
         </div>
 
-        <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-[#a1a1aa]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] text-[#a1a1aa]">
           <span className="rounded bg-[#282828] px-1.5 py-0.5 font-bold text-white">
             {anime.format}
           </span>
+          {isAiring && (
+            <span className="inline-flex items-center gap-1 rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Airing
+            </span>
+          )}
           {anime.genres.slice(0, 3).map((g) => (
             <span key={g} className="rounded border border-[#2f2f2f] px-1.5 py-0.5">
               {g}
             </span>
           ))}
+          {anime.rating && (
+            <span className="rounded border border-[#2f2f2f] bg-[#141414] px-1.5 py-0.5 text-[#8e8e96]">
+              {anime.rating.split(" - ")[0]}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* LiveChart-style Split Body: Poster Left + Metadata/Synopsis Right */}
+      {/* Split Body: Poster Left + Rich Metadata/Synopsis Right */}
       <div className="flex flex-1 gap-3 p-3">
         {/* Poster Column with Live Countdown & Verified Scores */}
-        <div className="relative h-[200px] w-[134px] shrink-0 overflow-hidden rounded border border-[#2f2f2f] bg-[#121212]">
-          <button
-            type="button"
-            onClick={() => onSelect(anime)}
-            className="h-full w-full focus:outline-none"
-          >
+        <div className="relative h-[212px] w-[140px] shrink-0 overflow-hidden rounded border border-[#2f2f2f] bg-[#121212]">
+          <Link href={detailHref} className="block h-full w-full focus:outline-none">
             {anime.image_url && !imgErr ? (
               <img
                 src={anime.image_url}
                 alt={anime.title}
                 onError={() => setImgErr(true)}
-                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
               />
             ) : (
@@ -108,11 +129,11 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
                 <span className="line-clamp-2 text-[10px]">{anime.title}</span>
               </div>
             )}
-          </button>
+          </Link>
 
           {/* Top Live Countdown Overlay */}
           {countdown && (
-            <div className="absolute inset-x-0 top-0 flex items-center justify-center gap-1 bg-black/85 px-1.5 py-1 text-[10px] font-bold tracking-tight text-[#3db4f2] backdrop-blur-sm">
+            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center gap-1 bg-black/85 px-1.5 py-1 text-[10px] font-bold tracking-tight text-[#3db4f2] backdrop-blur-sm">
               <Clock className="h-2.5 w-2.5 shrink-0" />
               <span className="truncate">
                 EP {anime.next_episode_number ?? "?"} • {countdown}
@@ -121,7 +142,7 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
           )}
 
           {/* Bottom Verified MAL & AniList Score Bar */}
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold backdrop-blur-sm">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold backdrop-blur-sm">
             <span className="inline-flex items-center gap-0.5 text-[#fbbf24]" title="Verified MyAnimeList Score">
               <Star className="h-2.5 w-2.5 fill-[#fbbf24]" />
               MAL {anime.mal_score ? anime.mal_score.toFixed(2) : "-"}
@@ -137,9 +158,9 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
           <div className="space-y-1 border-b border-[#2a2a2a] pb-2 text-[11px]">
             <div className="flex items-center justify-between gap-1">
               <span className="truncate font-semibold text-[#3db4f2]">
-                {anime.studios[0] || "Unknown Studio"}
+                {anime.studios.join(", ") || "Unknown Studio"}
               </span>
-              <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-emerald-400">
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-emerald-400">
                 <ShieldCheck className="h-3 w-3" />
                 {anime.verified_score?.toFixed(2) ?? "-"}
               </span>
@@ -151,26 +172,47 @@ export function AnimeLiveCard({ anime, staticMode = false, onSelect }: AnimeLive
               </span>
               <span>•</span>
               <span>
-                {anime.episodes ? `${anime.episodes} eps` : "? eps"}
+                {anime.episodes ? `${anime.episodes} ตอน` : "? ตอน"}
                 {anime.duration_minutes ? ` × ${anime.duration_minutes}m` : ""}
               </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-[#9e9e9e]">
+              {anime.members > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Users className="h-3 w-3 text-[#3db4f2]" />
+                  {formatCompactNumber(anime.members)}
+                </span>
+              )}
+              {anime.rank && <span>• อันดับ #{anime.rank}</span>}
+              {anime.aired_string && (
+                <span className="truncate">• {anime.aired_string}</span>
+              )}
             </div>
 
             {anime.broadcast_day_th && (
               <p className="text-[11px] font-medium text-[#d4e7f7]">
                 ออกอากาศ: วัน{DAY_LABELS_TH[anime.broadcast_day_th] ?? anime.broadcast_day_th}{" "}
-                {anime.broadcast_time_th ?? ""} น. (GMT+7)
+                {anime.broadcast_time_th ? `${anime.broadcast_time_th} น. ` : ""}(GMT+7)
               </p>
             )}
           </div>
 
-          <p className="mt-2 line-clamp-5 text-[11px] leading-relaxed text-[#bdbdc5]">
+          <p className="mt-2 line-clamp-4 flex-1 text-[11px] leading-relaxed text-[#c4c4cc]">
             {anime.synopsis || "ยังไม่มีเรื่องย่อสำหรับอนิเมะเรื่องนี้"}
           </p>
+
+          <Link
+            href={detailHref}
+            className="mt-2 inline-flex items-center gap-1 self-start text-[11px] font-bold text-[#3db4f2] transition-colors hover:text-[#66c7f7] hover:underline"
+          >
+            ดูรายละเอียดครบถ้วน
+            <ArrowRight className="h-3 w-3" />
+          </Link>
         </div>
       </div>
 
-      {/* Card Footer: Legal Streaming Platform Links (target="_blank") */}
+      {/* Card Footer: Legal Streaming Platform Links */}
       <div className="flex flex-wrap items-center gap-1.5 border-t border-[#292929] bg-[#171717] px-3 py-2">
         {anime.streaming_links.length === 0 ? (
           <span className="text-[11px] text-[#777]">ไม่มีลิงก์สตรีมมิง</span>
