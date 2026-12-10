@@ -1,0 +1,22 @@
+# Render Blueprint for DoAnime Backend (FastAPI + Hourly APScheduler)
+services:
+  - type: web
+    name: doanime-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: DATABASE_URL
+        sync: false
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: JIKAN_API_BASE_URL
+        value: https://api.jikan.moe/v4
+      - key: ANILIST_GRAPHQL_URL
+        value: https://graphql.anilist.co
+      - key: SYNC_INTERVAL_HOURS
+        value: "1"

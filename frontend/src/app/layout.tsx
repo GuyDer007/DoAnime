@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { DoAnimeProvider } from "@/context/DoAnimeContext";
+import { TopNavbar } from "@/components/doanime/TopNavbar";
+import { SeasonBar } from "@/components/doanime/SeasonBar";
+
+export const metadata: Metadata = {
+  title: "DoAnime — ตารางออกอากาศอนิเมะรายซีซั่น (1963 – ปัจจุบัน) | Verified DB",
+  description:
+    "เว็บแอปพลิเคชันตารางออกอากาศอนิเมะรายซีซั่นสไตล์ LiveChart.me เชื่อมต่อฐานข้อมูลรับรองระดับสากลจาก MyAnimeList (Jikan v4) และ AniList GraphQL ตั้งแต่ปี 1963 ถึงปัจจุบัน",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="th" className="dark">
+      <body className="min-h-screen bg-[#121212] font-sans text-[#e4e4e7]">
+        <DoAnimeProvider>
+          <TopNavbar />
+          <SeasonBar />
+          <main className="mx-auto max-w-[1360px] px-3 py-5 sm:px-5">
+            {children}
+          </main>
+          <footer className="mt-12 border-t border-[#242424] bg-[#141414] py-5 text-center text-xs text-[#7c7c85]">
+            DoAnime • Verified Seasonal Anime Schedule (1963 – Present) • Data from MyAnimeList (Jikan API v4) & AniList GraphQL
+          </footer>
+        </DoAnimeProvider>
+      </body>
+    </html>
+  );
+}
