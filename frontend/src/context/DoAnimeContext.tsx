@@ -1,13 +1,15 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
-  DEFAULT_SEASON,
-  DEFAULT_YEAR,
   fetchLiveHeadlines,
+  fetchLiveWeeklySchedule,
   fetchVerifiedSeasonLive,
+  getCurrentSeasonYear,
   getSeedCatalog,
   getSeedHeadlines,
+  isCurrentlyAiring,
   SEASONS_ORDER,
   syncWatchlistBackend,
   triggerBackendSync,
@@ -24,6 +26,8 @@ import type {
 
 interface DoAnimeProviderProps {
   children: React.ReactNode;
+  initialYear?: number;
+  initialSeason?: SeasonName;
   initialSeasonAnime?: AnimeItem[];
   initialHeadlines?: HeadlineItem[];
   initialSourceLabel?: string;
@@ -45,6 +49,8 @@ interface DoAnimeContextValue {
   setSearchQuery: (q: string) => void;
 
   seasonAnime: AnimeItem[];
+  scheduleAnime: AnimeItem[];
+  scheduleLoading: boolean;
   allArchiveAnime: AnimeItem[];
   headlines: HeadlineItem[];
   loading: boolean;
@@ -54,6 +60,7 @@ interface DoAnimeContextValue {
   syncLiveApi: () => Promise<void>;
   getAnimeById: (id: number) => AnimeItem | undefined;
   upsertArchiveAnime: (anime: AnimeItem) => void;
+  canGoBack: boolean;
 
   watchlist: Record<number, WatchlistEntry>;
   upsertWatchlist: (anime: AnimeItem, patch?: Partial<WatchlistEntry>) => void;
@@ -62,8 +69,11 @@ interface DoAnimeContextValue {
 
 const DoAnimeContext = createContext<DoAnimeContextValue | null>(null);
 const WATCHLIST_KEY = "doanime_watchlist_v1";
-const SEASON_CACHE_PREFIX = "doanime_season_cache_v2_";
-const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes
+const SEASON_CACHE_PREFIX = "doanime_season_cache_v3_";
+const SCHEDULE_CACHE_KEY = "doanime_live_schedule_v1";
+const CACHE_TTL_MS = 20 * 60 * 1000;
+const VALID_VIEWS: NavView[] = ["chart", "browse", "schedule", "headlines", "mylist"];
+const VALID_SEASONS: SeasonName[] = ["winter", "spring", "summer", "fall"];
 
 function buildInitialArchive(initialSeasonAnime?: AnimeItem[]): AnimeItem[] {
   const map = new Map<number, AnimeItem>();
@@ -74,14 +84,25 @@ function buildInitialArchive(initialSeasonAnime?: AnimeItem[]): AnimeItem[] {
 
 export function DoAnimeProvider({
   children,
+  initialYear,
+  initialSeason,
   initialSeasonAnime,
   initialHeadlines,
   initialSourceLabel,
   initialIsLive = false,
 }: DoAnimeProviderProps) {
-  const [view, setView] = useState<NavView>("chart");
-  const [year, setYear] = useState<number>(DEFAULT_YEAR);
-  const [season, setSeason] = useState<SeasonName>(DEFAULT_SEASON);
+  const pathname = usePathname();
+  const visitedCountRef = useRef<number>(0);
+  const [canGoBack, setCanGoBack] = useState<boolean>(false);
+
+  const fallback = getCurrentSeasonYear();
+  const startYear = initialYear ?? fallback.year;
+  const startSeason = initialSeason ?? fallback.season;
+  const maxYear = Math.max(2026, fallback.year);
+
+  const [view, setViewState] = useState<NavView>("chart");
+  const [year, setYear] = useState<number>(startYear);
+  const [season, setSeason] = useState<SeasonName>(startSeason);
   const [activeTab, setActiveTab] = useState<ChartTab>("TV");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -89,20 +110,32 @@ export function DoAnimeProvider({
   const [allArchiveAnime, setAllArchiveAnime] = useState<AnimeItem[]>(() =>
     buildInitialArchive(initialSeasonAnime)
   );
+  const archiveRef = useRef<AnimeItem[]>(allArchiveAnime);
+  archiveRef.current = allArchiveAnime;
+
   const [seasonAnime, setSeasonAnime] = useState<AnimeItem[]>(() =>
     initialSeasonAnime && initialSeasonAnime.length > 0
       ? initialSeasonAnime
       : getSeedCatalog().filter(
-          (a) => a.season_year === DEFAULT_YEAR && a.season === DEFAULT_SEASON
+          (a) => a.season_year === startYear && a.season === startSeason
         )
   );
+
+  const [scheduleAnime, setScheduleAnime] = useState<AnimeItem[]>(() =>
+    (initialSeasonAnime ?? []).filter((a) => isCurrentlyAiring(a) && Boolean(a.broadcast_day_th))
+  );
+  const [scheduleLoading, setScheduleLoading] = useState<boolean>(false);
+  const scheduleLoadedRef = useRef<boolean>(false);
+
   const [headlines, setHeadlines] = useState<HeadlineItem[]>(() =>
     initialHeadlines && initialHeadlines.length > 0 ? initialHeadlines : getSeedHeadlines()
   );
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(
+    !initialIsLive && (!initialSeasonAnime || initialSeasonAnime.length === 0)
+  );
   const [syncing, setSyncing] = useState<boolean>(false);
   const [sourceLabel, setSourceLabel] = useState<string>(
-    initialSourceLabel || "Verified DB (MAL & AniList)"
+    initialSourceLabel || "Verified DB (MAL + AniList + Kitsu)"
   );
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(
     initialIsLive ? "อัปเดตอัตโนมัติแล้ว" : null
@@ -110,22 +143,10 @@ export function DoAnimeProvider({
 
   const activeReqRef = useRef<number>(0);
   const syncedSeasonsRef = useRef<Set<string>>(
-    new Set(initialIsLive ? [`${DEFAULT_YEAR}-${DEFAULT_SEASON}`] : [])
+    new Set(initialIsLive ? [`${startYear}-${startSeason}`] : [])
   );
 
-  const [watchlist, setWatchlist] = useState<Record<number, WatchlistEntry>>({
-    52991: {
-      anime_id: 52991,
-      title: "Sousou no Frieren",
-      image_url: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg",
-      season_year: 2026,
-      format: "TV",
-      status: "Watching",
-      episodes_watched: 10,
-      total_episodes: 28,
-      user_score: 10,
-    },
-  });
+  const [watchlist, setWatchlist] = useState<Record<number, WatchlistEntry>>({});
 
   useEffect(() => {
     try {
@@ -137,6 +158,7 @@ export function DoAnimeProvider({
   }, []);
 
   const mergeIntoArchive = useCallback((items: AnimeItem[]) => {
+    if (!items.length) return;
     setAllArchiveAnime((prev) => {
       const map = new Map<number, AnimeItem>();
       for (const p of prev) map.set(p.id, p);
@@ -144,17 +166,91 @@ export function DoAnimeProvider({
         const existing = map.get(n.id);
         map.set(n.id, existing ? { ...existing, ...n } : n);
       }
-      return Array.from(map.values());
+      const next = Array.from(map.values());
+      archiveRef.current = next;
+      return next;
     });
   }, []);
 
-  const upsertArchiveAnime = useCallback((anime: AnimeItem) => {
-    mergeIntoArchive([anime]);
-  }, [mergeIntoArchive]);
+  // Stable reference (never causes infinite loops in detail page useEffect!)
+  const upsertArchiveAnime = useCallback(
+    (anime: AnimeItem) => {
+      const existing = archiveRef.current.find((a) => a.id === anime.id);
+      if (existing && existing.details_loaded && anime.details_loaded && existing === anime) {
+        return;
+      }
+      mergeIntoArchive([anime]);
+    },
+    [mergeIntoArchive]
+  );
 
-  const getAnimeById = useCallback(
-    (id: number) => allArchiveAnime.find((a) => a.id === id),
-    [allArchiveAnime]
+  // Stable reference (reads from archiveRef so it never invalidates memoized effects!)
+  const getAnimeById = useCallback((id: number) => {
+    return archiveRef.current.find((a) => a.id === id);
+  }, []);
+
+  const pushHomeUrl = useCallback(
+    (nextView: NavView, nextYear: number, nextSeason: SeasonName) => {
+      if (typeof window === "undefined" || window.location.pathname !== "/") return;
+      const params = new URLSearchParams();
+      if (nextView !== "chart") params.set("view", nextView);
+      if (nextView === "chart" && (nextYear !== startYear || nextSeason !== startSeason)) {
+        params.set("year", String(nextYear));
+        params.set("season", nextSeason);
+      }
+      const qs = params.toString();
+      const targetUrl = qs ? `/?${qs}` : "/";
+      const currentUrl = window.location.pathname + window.location.search;
+      if (targetUrl !== currentUrl) {
+        window.history.pushState({ view: nextView, year: nextYear, season: nextSeason }, "", targetUrl);
+      }
+    },
+    [startYear, startSeason]
+  );
+
+  const loadSchedule = useCallback(
+    async (force = false) => {
+      if (!force && scheduleLoadedRef.current) return;
+
+      if (!force && typeof window !== "undefined") {
+        try {
+          const cachedRaw = sessionStorage.getItem(SCHEDULE_CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw) as { ts: number; items: AnimeItem[] };
+            if (Date.now() - cached.ts < CACHE_TTL_MS && cached.items.length > 0) {
+              const airingOnly = cached.items.filter((a) => isCurrentlyAiring(a));
+              setScheduleAnime(airingOnly);
+              mergeIntoArchive(airingOnly);
+              scheduleLoadedRef.current = true;
+              return;
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      setScheduleLoading(true);
+      const live = await fetchLiveWeeklySchedule();
+      const airingOnly = live.filter((a) => isCurrentlyAiring(a));
+      if (airingOnly.length > 0) {
+        setScheduleAnime(airingOnly);
+        mergeIntoArchive(airingOnly);
+        scheduleLoadedRef.current = true;
+        if (typeof window !== "undefined") {
+          try {
+            sessionStorage.setItem(
+              SCHEDULE_CACHE_KEY,
+              JSON.stringify({ ts: Date.now(), items: airingOnly })
+            );
+          } catch {
+            // ignore
+          }
+        }
+      }
+      setScheduleLoading(false);
+    },
+    [mergeIntoArchive]
   );
 
   const loadSeason = useCallback(
@@ -168,16 +264,15 @@ export function DoAnimeProvider({
       const seasonKey = `${targetYear}-${targetSeason}`;
       const reqId = ++activeReqRef.current;
 
-      // 1) Check sessionStorage cache first if not forcing a fresh live sync
       if (!forceLive && syncedSeasonsRef.current.has(seasonKey)) {
-        setSeasonAnime((prev) => {
-          const fromArchive = allArchiveAnime.filter(
-            (a) => a.season_year === targetYear && a.season === targetSeason
-          );
-          return fromArchive.length > 0 ? fromArchive : prev;
-        });
-        setLoading(false);
-        return;
+        const fromArchive = archiveRef.current.filter(
+          (a) => a.season_year === targetYear && a.season === targetSeason
+        );
+        if (fromArchive.length > 0) {
+          setSeasonAnime(fromArchive);
+          setLoading(false);
+          return;
+        }
       }
 
       if (!forceLive && typeof window !== "undefined") {
@@ -199,12 +294,11 @@ export function DoAnimeProvider({
             }
           }
         } catch {
-          // ignore storage errors
+          // ignore
         }
       }
 
-      // Show any local matches immediately while fetching full live season
-      const localMatches = allArchiveAnime.filter(
+      const localMatches = archiveRef.current.filter(
         (a) => a.season_year === targetYear && a.season === targetSeason
       );
       if (localMatches.length > 0) {
@@ -235,7 +329,7 @@ export function DoAnimeProvider({
                 JSON.stringify({ ts: Date.now(), items, sourceLabel: label })
               );
             } catch {
-              // ignore quota errors
+              // ignore
             }
           }
         }
@@ -250,20 +344,64 @@ export function DoAnimeProvider({
       setLoading(false);
       setSyncing(false);
     },
-    [allArchiveAnime, mergeIntoArchive]
+    [mergeIntoArchive]
   );
 
-  // Automatic background pre-fetch on initial mount if SSR didn't already hydrate live data
+  // Track in-app navigations and sync URL query params whenever returning to "/"
+  useEffect(() => {
+    visitedCountRef.current += 1;
+    if (visitedCountRef.current > 1) {
+      setCanGoBack(true);
+    }
+  }, [pathname]);
+
+  // Sync URL query parameters <-> React state so browser Back/Forward works seamlessly!
+  useEffect(() => {
+    const syncFromLocation = () => {
+      if (typeof window === "undefined" || window.location.pathname !== "/") return;
+      const params = new URLSearchParams(window.location.search);
+      const qView = params.get("view") as NavView | null;
+      const qYear = Number(params.get("year"));
+      const qSeason = params.get("season") as SeasonName | null;
+
+      if (qView && VALID_VIEWS.includes(qView)) {
+        setViewState(qView);
+        if (qView === "schedule") void loadSchedule(false);
+      } else {
+        setViewState("chart");
+      }
+
+      if (
+        Number.isFinite(qYear) &&
+        qYear >= 1963 &&
+        qYear <= maxYear &&
+        qSeason &&
+        VALID_SEASONS.includes(qSeason)
+      ) {
+        setYear(qYear);
+        setSeason(qSeason);
+        void loadSeason(qYear, qSeason, { forceLive: false });
+      }
+    };
+
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
+  }, [pathname, loadSchedule, loadSeason, maxYear]);
+
+  // Automatic background pre-fetch on initial mount (current season + headlines + live schedule)
   useEffect(() => {
     let cancelled = false;
     if (!initialIsLive) {
-      void loadSeason(DEFAULT_YEAR, DEFAULT_SEASON, { silent: true });
+      void loadSeason(startYear, startSeason, {
+        silent: seasonAnime.length > 0,
+      });
       void fetchLiveHeadlines().then((fresh) => {
-        if (!cancelled && fresh.length > 0) {
-          setHeadlines(fresh);
-        }
+        if (!cancelled && fresh.length > 0) setHeadlines(fresh);
       });
     }
+    // Pre-warm real live airing schedule in the background so Schedule tab opens instantly
+    void loadSchedule(false);
     return () => {
       cancelled = true;
     };
@@ -271,68 +409,97 @@ export function DoAnimeProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setSeasonYear = (newYear: number, newSeason: SeasonName) => {
-    const clampedYear = Math.max(1963, Math.min(2026, newYear));
-    setYear(clampedYear);
-    setSeason(newSeason);
-    void loadSeason(clampedYear, newSeason, { forceLive: false });
-  };
+  const setView = useCallback(
+    (nextView: NavView) => {
+      setViewState(nextView);
+      pushHomeUrl(nextView, year, season);
+      if (nextView === "schedule") {
+        void loadSchedule(false);
+      }
+    },
+    [loadSchedule, pushHomeUrl, season, year]
+  );
 
-  const stepSeason = (delta: -1 | 1) => {
-    const idx = SEASONS_ORDER.indexOf(season);
-    let nextIdx = idx + delta;
-    let nextYear = year;
-    if (nextIdx < 0) {
-      nextIdx = 3;
-      nextYear = Math.max(1963, year - 1);
-    } else if (nextIdx > 3) {
-      nextIdx = 0;
-      nextYear = Math.min(2026, year + 1);
-    }
-    setSeasonYear(nextYear, SEASONS_ORDER[nextIdx]);
-  };
+  const setSeasonYear = useCallback(
+    (newYear: number, newSeason: SeasonName) => {
+      const clampedYear = Math.max(1963, Math.min(maxYear, newYear));
+      setYear(clampedYear);
+      setSeason(newSeason);
+      pushHomeUrl("chart", clampedYear, newSeason);
+      void loadSeason(clampedYear, newSeason, { forceLive: false });
+    },
+    [loadSeason, maxYear, pushHomeUrl]
+  );
 
-  const syncLiveApi = async () => {
+  const stepSeason = useCallback(
+    (delta: -1 | 1) => {
+      const idx = SEASONS_ORDER.indexOf(season);
+      let nextIdx = idx + delta;
+      let nextYear = year;
+      if (nextIdx < 0) {
+        nextIdx = 3;
+        nextYear = Math.max(1963, year - 1);
+      } else if (nextIdx > 3) {
+        nextIdx = 0;
+        nextYear = Math.min(maxYear, year + 1);
+      }
+      setSeasonYear(nextYear, SEASONS_ORDER[nextIdx]);
+    },
+    [maxYear, season, setSeasonYear, year]
+  );
+
+  const syncLiveApi = useCallback(async () => {
     setSyncing(true);
-    await loadSeason(year, season, { forceLive: true, silent: true });
-    const freshHeadlines = await fetchLiveHeadlines();
-    if (freshHeadlines.length > 0) setHeadlines(freshHeadlines);
+    await Promise.all([
+      loadSeason(year, season, { forceLive: true, silent: true }),
+      loadSchedule(true),
+      fetchLiveHeadlines().then((fresh) => {
+        if (fresh.length > 0) setHeadlines(fresh);
+      }),
+    ]);
     setSyncing(false);
-  };
+  }, [loadSchedule, loadSeason, season, year]);
 
-  const upsertWatchlist = (anime: AnimeItem, patch?: Partial<WatchlistEntry>) => {
-    const existing = watchlist[anime.id];
-    const entry: WatchlistEntry = {
-      anime_id: anime.id,
-      title: anime.title,
-      image_url: anime.image_url,
-      season_year: anime.season_year,
-      format: anime.format,
-      status: (patch?.status ?? existing?.status ?? "Watching") as WatchlistStatus,
-      episodes_watched: patch?.episodes_watched ?? existing?.episodes_watched ?? 0,
-      total_episodes: anime.episodes,
-      user_score: patch?.user_score ?? existing?.user_score ?? 0,
-    };
-    const next = { ...watchlist, [anime.id]: entry };
-    setWatchlist(next);
-    try {
-      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    void syncWatchlistBackend(entry);
-  };
+  const upsertWatchlist = useCallback(
+    (anime: AnimeItem, patch?: Partial<WatchlistEntry>) => {
+      setWatchlist((prev) => {
+        const existing = prev[anime.id];
+        const entry: WatchlistEntry = {
+          anime_id: anime.id,
+          title: anime.title,
+          image_url: anime.image_url,
+          season_year: anime.season_year,
+          format: anime.format,
+          status: (patch?.status ?? existing?.status ?? "Watching") as WatchlistStatus,
+          episodes_watched: patch?.episodes_watched ?? existing?.episodes_watched ?? 0,
+          total_episodes: anime.episodes,
+          user_score: patch?.user_score ?? existing?.user_score ?? 0,
+        };
+        const next = { ...prev, [anime.id]: entry };
+        try {
+          localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        void syncWatchlistBackend(entry);
+        return next;
+      });
+    },
+    []
+  );
 
-  const removeWatchlist = (animeId: number) => {
-    const next = { ...watchlist };
-    delete next[animeId];
-    setWatchlist(next);
-    try {
-      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  };
+  const removeWatchlist = useCallback((animeId: number) => {
+    setWatchlist((prev) => {
+      const next = { ...prev };
+      delete next[animeId];
+      try {
+        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <DoAnimeContext.Provider
@@ -350,6 +517,8 @@ export function DoAnimeProvider({
         searchQuery,
         setSearchQuery,
         seasonAnime,
+        scheduleAnime,
+        scheduleLoading,
         allArchiveAnime,
         headlines,
         loading,
@@ -359,6 +528,7 @@ export function DoAnimeProvider({
         syncLiveApi,
         getAnimeById,
         upsertArchiveAnime,
+        canGoBack,
         watchlist,
         upsertWatchlist,
         removeWatchlist,

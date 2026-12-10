@@ -32,7 +32,7 @@ export function TopNavbar() {
   const navigateToView = (targetView: NavView) => {
     setView(targetView);
     if (!isHome) {
-      router.push("/");
+      router.push(targetView === "chart" ? "/" : `/?view=${targetView}`);
     }
   };
 
@@ -41,10 +41,10 @@ export function TopNavbar() {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: "browse", label: "Browse", icon: Compass },
-    { id: "schedule", label: "Schedule", icon: CalendarDays },
-    { id: "headlines", label: "Headlines", icon: Newspaper },
-    { id: "mylist", label: `My List (${watchlistCount})`, icon: Bookmark },
+    { id: "browse", label: "สำรวจยุคสมัย", icon: Compass },
+    { id: "schedule", label: "ตารางฉายรายวัน", icon: CalendarDays },
+    { id: "headlines", label: "ข่าวประกาศ", icon: Newspaper },
+    { id: "mylist", label: `รายการของฉัน (${watchlistCount})`, icon: Bookmark },
   ];
 
   return (
@@ -89,7 +89,7 @@ export function TopNavbar() {
           </nav>
         </div>
 
-        {/* Right: Search + Subtle Auto-Sync / Refresh */}
+        {/* Right: Search + Subtle Refresh Icon */}
         <div className="flex items-center gap-2">
           <div className="relative hidden sm:block">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#777]" />
@@ -112,13 +112,11 @@ export function TopNavbar() {
             type="button"
             onClick={() => void syncLiveApi()}
             disabled={syncing}
-            title="ระบบดึงข้อมูลอัตโนมัติให้แล้ว กดหากต้องการรีเฟรชข้อมูลล่าสุดทันที"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#303030] bg-[#1c1c1c] px-2.5 text-xs font-semibold text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2] disabled:opacity-60"
+            aria-label="รีเฟรชข้อมูลล่าสุด"
+            title="รีเฟรชข้อมูลล่าสุด"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#303030] bg-[#1c1c1c] text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2] disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-[#3db4f2] ${syncing ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">
-              {syncing ? "กำลังอัปเดต..." : "อัปเดตล่าสุด"}
-            </span>
           </button>
         </div>
 
@@ -134,7 +132,7 @@ export function TopNavbar() {
                   : "text-[#bdbdbd]"
               }`}
             >
-              Seasonal
+              ตารางซีซั่น
             </button>
             {navItems.map((item) => {
               const Icon = item.icon;

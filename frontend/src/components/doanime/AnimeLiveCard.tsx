@@ -17,8 +17,21 @@ import { useDoAnime } from "@/context/DoAnimeContext";
 import {
   DAY_LABELS_TH,
   formatCompactNumber,
+  isCurrentlyAiring,
   PLATFORM_COLORS,
 } from "@/lib/doanimeApi";
+import {
+  hasThaiCharacters,
+  translateGenre,
+  translateRatingBadge,
+  translateSource,
+  translateStatus,
+  WATCHLIST_STATUS_TH,
+} from "@/lib/thaiLabels";
+import {
+  getCachedThaiTranslation,
+  translateTextsToThai,
+} from "@/lib/translateClient";
 import type { AnimeItem } from "@/types/doanime";
 
 interface AnimeLiveCardProps {
@@ -27,9 +40,9 @@ interface AnimeLiveCardProps {
 }
 
 function formatCountdown(targetIso: string | null, nowMs: number): string | null {
-  if (!targetIso) return null;
+  if (!targetIso || nowMs <= 0) return null;
   const diffSec = Math.floor((new Date(targetIso).getTime() - nowMs) / 1000);
-  if (diffSec <= 0) return "Airing Now!";
+  if (diffSec <= 0) return "กำลังออกอากาศ!";
   const d = Math.floor(diffSec / 86400);
   const h = Math.floor((diffSec % 86400) / 3600);
   const m = Math.floor((diffSec % 3600) / 60);
@@ -41,19 +54,48 @@ function formatCountdown(targetIso: string | null, nowMs: number): string | null
 export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps) {
   const { watchlist, upsertWatchlist, removeWatchlist } = useDoAnime();
   const [imgErr, setImgErr] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(0);
+  const [translatedSynopsis, setTranslatedSynopsis] = useState<string | null>(() =>
+    getCachedThaiTranslation(anime.synopsis)
+  );
 
   const saved = watchlist[anime.id];
   const detailHref = `/anime/${anime.id}`;
-  const isAiring = anime.status.toLowerCase().includes("airing");
+  const airingNow = isCurrentlyAiring(anime);
 
+  // Hydration-safe countdown ticker (ONLY for genuinely airing anime)
   useEffect(() => {
-    if (staticMode || !anime.next_airing_at) return;
+    if (staticMode || !airingNow || !anime.next_airing_at) return;
+    setNowMs(Date.now());
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [staticMode, anime.next_airing_at]);
+  }, [staticMode, airingNow, anime.next_airing_at]);
 
-  const countdown = !staticMode ? formatCountdown(anime.next_airing_at, nowMs) : null;
+  // Translate short English synopsis to Thai lazily in background
+  useEffect(() => {
+    const raw = anime.synopsis?.trim();
+    if (!raw || hasThaiCharacters(raw)) {
+      setTranslatedSynopsis(raw || null);
+      return;
+    }
+    const cached = getCachedThaiTranslation(raw);
+    if (cached) {
+      setTranslatedSynopsis(cached);
+      return;
+    }
+    let cancelled = false;
+    const snippet = raw.slice(0, 340);
+    void translateTextsToThai([snippet]).then((res) => {
+      if (!cancelled && res[0]) setTranslatedSynopsis(res[0]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [anime.id, anime.synopsis]);
+
+  const countdown =
+    !staticMode && airingNow ? formatCountdown(anime.next_airing_at, nowMs) : null;
+  const displaySynopsis = translatedSynopsis || anime.synopsis;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e] shadow-md shadow-black/30 transition-all hover:border-[#3db4f2]/75">
@@ -68,15 +110,17 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
               {anime.title}
             </Link>
             {anime.title_english && anime.title_english !== anime.title && (
-              <p className="line-clamp-1 text-[10px] text-[#8e8e96]">
-                {anime.title_english}
-              </p>
+              <p className="line-clamp-1 text-[10px] text-[#8e8e96]">{anime.title_english}</p>
             )}
           </div>
           <button
             type="button"
             onClick={() => (saved ? removeWatchlist(anime.id) : upsertWatchlist(anime))}
-            title={saved ? `อยู่ใน My List (${saved.status}) — กดเพื่อนำออก` : "เพิ่มเข้า My List"}
+            title={
+              saved
+                ? `อยู่ในรายการของฉัน (${WATCHLIST_STATUS_TH[saved.status]}) — กดเพื่อนำออก`
+                : "เพิ่มเข้ารายการของฉัน"
+            }
             className={`shrink-0 rounded p-1 transition-colors ${
               saved
                 ? "bg-[#3db4f2]/20 text-[#3db4f2] hover:bg-rose-500/20 hover:text-rose-300"
@@ -91,20 +135,24 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
           <span className="rounded bg-[#282828] px-1.5 py-0.5 font-bold text-white">
             {anime.format}
           </span>
-          {isAiring && (
+          {airingNow ? (
             <span className="inline-flex items-center gap-1 rounded border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Airing
+              กำลังฉาย
+            </span>
+          ) : (
+            <span className="rounded border border-[#2f2f2f] bg-[#161616] px-1.5 py-0.5 text-[#8e8e96]">
+              {translateStatus(anime.status)}
             </span>
           )}
           {anime.genres.slice(0, 3).map((g) => (
             <span key={g} className="rounded border border-[#2f2f2f] px-1.5 py-0.5">
-              {g}
+              {translateGenre(g)}
             </span>
           ))}
           {anime.rating && (
             <span className="rounded border border-[#2f2f2f] bg-[#141414] px-1.5 py-0.5 text-[#8e8e96]">
-              {anime.rating.split(" - ")[0]}
+              {translateRatingBadge(anime.rating)}
             </span>
           )}
         </div>
@@ -112,7 +160,6 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
 
       {/* Split Body: Poster Left + Rich Metadata/Synopsis Right */}
       <div className="flex flex-1 gap-3 p-3">
-        {/* Poster Column with Live Countdown & Verified Scores */}
         <div className="relative h-[212px] w-[140px] shrink-0 overflow-hidden rounded border border-[#2f2f2f] bg-[#121212]">
           <Link href={detailHref} className="block h-full w-full focus:outline-none">
             {anime.image_url && !imgErr ? (
@@ -131,7 +178,6 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
             )}
           </Link>
 
-          {/* Top Live Countdown Overlay */}
           {countdown && (
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center gap-1 bg-black/85 px-1.5 py-1 text-[10px] font-bold tracking-tight text-[#3db4f2] backdrop-blur-sm">
               <Clock className="h-2.5 w-2.5 shrink-0" />
@@ -141,13 +187,12 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
             </div>
           )}
 
-          {/* Bottom Verified MAL & AniList Score Bar */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/85 px-2 py-1 text-[10px] font-bold backdrop-blur-sm">
-            <span className="inline-flex items-center gap-0.5 text-[#fbbf24]" title="Verified MyAnimeList Score">
+            <span className="inline-flex items-center gap-0.5 text-[#fbbf24]" title="MyAnimeList">
               <Star className="h-2.5 w-2.5 fill-[#fbbf24]" />
               MAL {anime.mal_score ? anime.mal_score.toFixed(2) : "-"}
             </span>
-            <span className="text-[#3db4f2]" title="Verified AniList Score">
+            <span className="text-[#3db4f2]" title="AniList">
               AL {anime.anilist_score ? `${anime.anilist_score}%` : "-"}
             </span>
           </div>
@@ -158,7 +203,7 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
           <div className="space-y-1 border-b border-[#2a2a2a] pb-2 text-[11px]">
             <div className="flex items-center justify-between gap-1">
               <span className="truncate font-semibold text-[#3db4f2]">
-                {anime.studios.join(", ") || "Unknown Studio"}
+                {anime.studios.join(", ") || "ไม่ระบุสตูดิโอ"}
               </span>
               <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-emerald-400">
                 <ShieldCheck className="h-3 w-3" />
@@ -168,12 +213,12 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#a1a1aa]">
               <span>
-                Source: <strong className="text-[#e4e4e7]">{anime.source_type}</strong>
+                ต้นฉบับ: <strong className="text-[#e4e4e7]">{translateSource(anime.source_type)}</strong>
               </span>
               <span>•</span>
               <span>
                 {anime.episodes ? `${anime.episodes} ตอน` : "? ตอน"}
-                {anime.duration_minutes ? ` × ${anime.duration_minutes}m` : ""}
+                {anime.duration_minutes ? ` × ${anime.duration_minutes} นาที` : ""}
               </span>
             </div>
 
@@ -190,7 +235,7 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
               )}
             </div>
 
-            {anime.broadcast_day_th && (
+            {airingNow && anime.broadcast_day_th && (
               <p className="text-[11px] font-medium text-[#d4e7f7]">
                 ออกอากาศ: วัน{DAY_LABELS_TH[anime.broadcast_day_th] ?? anime.broadcast_day_th}{" "}
                 {anime.broadcast_time_th ? `${anime.broadcast_time_th} น. ` : ""}(GMT+7)
@@ -199,7 +244,7 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
           </div>
 
           <p className="mt-2 line-clamp-4 flex-1 text-[11px] leading-relaxed text-[#c4c4cc]">
-            {anime.synopsis || "ยังไม่มีเรื่องย่อสำหรับอนิเมะเรื่องนี้"}
+            {displaySynopsis || "ยังไม่มีเรื่องย่อสำหรับอนิเมะเรื่องนี้"}
           </p>
 
           <Link

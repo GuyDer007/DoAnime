@@ -3,11 +3,21 @@
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
-import { SEASON_LABELS, SEASONS_ORDER } from "@/lib/doanimeApi";
+import { SEASONS_ORDER } from "@/lib/doanimeApi";
+import { SEASON_LABELS_TH } from "@/lib/thaiLabels";
 import type { ChartTab, SeasonName } from "@/types/doanime";
 
-const YEARS_1963_TO_2026 = Array.from({ length: 2026 - 1963 + 1 }, (_, i) => 2026 - i);
-const CHART_TABS: ChartTab[] = ["TV", "Movies", "OVAs", "All", "Streams", "Static"];
+const MAX_YEAR = Math.max(2026, new Date().getFullYear());
+const YEARS_1963_TO_NOW = Array.from({ length: MAX_YEAR - 1963 + 1 }, (_, i) => MAX_YEAR - i);
+
+const CHART_TABS: { id: ChartTab; label: string }[] = [
+  { id: "TV", label: "ทีวี (TV)" },
+  { id: "Movies", label: "ภาพยนตร์" },
+  { id: "OVAs", label: "OVA / พิเศษ" },
+  { id: "All", label: "ทั้งหมด" },
+  { id: "Streams", label: "มีสตรีมมิง" },
+  { id: "Static", label: "มุมมองนิ่ง" },
+];
 
 export function SeasonBar() {
   const pathname = usePathname();
@@ -23,7 +33,6 @@ export function SeasonBar() {
     setView,
   } = useDoAnime();
 
-  // Hide the seasonal toolbar on dedicated anime detail pages for a clean cinematic header
   if (pathname?.startsWith("/anime/")) {
     return null;
   }
@@ -36,11 +45,11 @@ export function SeasonBar() {
   return (
     <div className="border-b border-[#292929] bg-[#1c1c1c]">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-3 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: < Season Dropdown | Year Dropdown (1963 - 2026) > */}
+        {/* Left: < Season Dropdown | Year Dropdown (1963 - Present) > */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            aria-label="Previous Season"
+            aria-label="ซีซั่นก่อนหน้า"
             onClick={() => {
               ensureChart();
               stepSeason(-1);
@@ -52,7 +61,7 @@ export function SeasonBar() {
           </button>
 
           <select
-            aria-label="Select Season"
+            aria-label="เลือกซีซั่น"
             value={season}
             onChange={(e) => {
               ensureChart();
@@ -62,13 +71,13 @@ export function SeasonBar() {
           >
             {SEASONS_ORDER.map((s) => (
               <option key={s} value={s}>
-                {SEASON_LABELS[s]}
+                {SEASON_LABELS_TH[s]}
               </option>
             ))}
           </select>
 
           <select
-            aria-label="Select Year (1963 to Present)"
+            aria-label="เลือกปี ค.ศ."
             value={year}
             onChange={(e) => {
               ensureChart();
@@ -76,42 +85,38 @@ export function SeasonBar() {
             }}
             className="h-8 rounded border border-[#303030] bg-[#141414] px-2.5 text-xs font-bold text-[#3db4f2] focus:border-[#3db4f2] focus:outline-none"
           >
-            {YEARS_1963_TO_2026.map((y) => (
+            {YEARS_1963_TO_NOW.map((y) => (
               <option key={y} value={y}>
-                {y === 1963 ? "1963 (Tetsuwan Atom Era)" : y}
+                {y === 1963 ? "1963 (ยุคบุกเบิก Tetsuwan Atom)" : y}
               </option>
             ))}
           </select>
 
           <button
             type="button"
-            aria-label="Next Season"
+            aria-label="ซีซั่นถัดไป"
             onClick={() => {
               ensureChart();
               stepSeason(1);
             }}
-            disabled={year === 2026 && season === "fall"}
+            disabled={year === MAX_YEAR && season === "fall"}
             className="flex h-8 w-8 items-center justify-center rounded border border-[#303030] bg-[#141414] text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2] disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-
-          <span className="ml-1 hidden text-xs font-semibold text-[#9e9e9e] sm:inline">
-            {SEASON_LABELS[season]} {year} Anime
-          </span>
         </div>
 
-        {/* Right: Filter Tabs (TV, Movies, OVAs, All, Streams, Static) */}
+        {/* Right: Filter Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto">
           {CHART_TABS.map((tab) => {
-            const active = view === "chart" && activeTab === tab;
+            const active = view === "chart" && activeTab === tab.id;
             return (
               <button
-                key={tab}
+                key={tab.id}
                 type="button"
                 onClick={() => {
                   ensureChart();
-                  setActiveTab(tab);
+                  setActiveTab(tab.id);
                 }}
                 className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
                   active
@@ -119,7 +124,7 @@ export function SeasonBar() {
                     : "bg-[#141414] text-[#b4b4bc] hover:bg-[#262626] hover:text-white"
                 }`}
               >
-                {tab}
+                {tab.label}
               </button>
             );
           })}

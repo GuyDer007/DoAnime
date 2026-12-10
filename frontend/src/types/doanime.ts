@@ -17,6 +17,39 @@ export interface StreamingLink {
   is_official: boolean;
 }
 
+export interface ExternalResourceLink {
+  name: string;
+  url: string;
+}
+
+export interface DetailedTag {
+  name: string;
+  rank: number;
+  is_spoiler: boolean;
+  description?: string | null;
+}
+
+export interface ScoreBucket {
+  score: number;
+  votes: number;
+  percentage: number;
+}
+
+export interface StatusBucket {
+  status: string;
+  amount: number;
+}
+
+export interface EpisodeSummary {
+  number: number;
+  title: string;
+  title_japanese?: string | null;
+  aired?: string | null;
+  filler: boolean;
+  recap: boolean;
+  score?: number | null;
+}
+
 export interface CharacterCredit {
   name: string;
   role: string;
@@ -62,14 +95,17 @@ export interface AnimeItem {
   title: string;
   title_english: string | null;
   title_japanese?: string | null;
+  synonyms?: string[];
   format: AnimeFormat;
   season: SeasonName | null;
   season_year: number;
   studios: string[];
   producers?: string[];
+  licensors?: string[];
   genres: string[];
   themes?: string[];
   demographics?: string[];
+  tags_detailed?: DetailedTag[];
   source_type: string;
   episodes: number | null;
   duration_minutes: number | null;
@@ -81,28 +117,42 @@ export interface AnimeItem {
   synopsis: string | null;
   background?: string | null;
   mal_score: number | null;
+  scored_by?: number | null;
   anilist_score: number | null;
+  anilist_mean_score?: number | null;
+  kitsu_score?: number | null;
+  kitsu_rank?: number | null;
+  kitsu_popularity?: number | null;
+  kitsu_url?: string | null;
+  kitsu_age_guide?: string | null;
   verified_score: number | null;
   rank?: number | null;
   popularity_rank?: number | null;
   members: number;
   favorites?: number | null;
+  hashtag?: string | null;
+  broadcast_jst?: string | null;
   broadcast_day_th: string | null;
   broadcast_time_th: string | null;
   next_episode_number: number | null;
-  next_airing_at: string | null; // ISO UTC timestamp for live countdown
+  next_airing_at: string | null;
   image_url: string | null;
   banner_image?: string | null;
   trailer_youtube_id?: string | null;
   trailer_url?: string | null;
   mal_url: string | null;
   anilist_url: string | null;
+  external_links?: ExternalResourceLink[];
   streaming_links: StreamingLink[];
   characters?: CharacterCredit[];
   staff?: StaffCredit[];
   relations?: RelatedAnime[];
   recommendations?: RecommendedAnime[];
   theme_songs?: ThemeSongs | null;
+  score_distribution?: ScoreBucket[];
+  status_distribution?: StatusBucket[];
+  episode_list?: EpisodeSummary[];
+  pictures?: string[];
   details_loaded?: boolean;
 }
 

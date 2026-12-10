@@ -22,26 +22,18 @@ export async function generateMetadata({
     };
   }
 
-  const detail = await fetchAnimeDetail(animeId, null, {
-    timeoutMs: 2500,
-    revalidate: 1800,
-  });
-
-  if (!detail) {
-    return { title: `Anime #${animeId} | DoAnime` };
-  }
-
   return {
-    title: `${detail.title} | DoAnime`,
-    description: detail.synopsis?.slice(0, 160) || `ข้อมูลอนิเมะ ${detail.title} บน DoAnime`,
+    title: `รายละเอียดอนิเมะ #${animeId} | DoAnime`,
+    description: "ข้อมูลอนิเมะฉบับเต็มจาก MyAnimeList, AniList และ Kitsu บน DoAnime",
   };
 }
 
 export default async function AnimeDetailPage({ params }: AnimeDetailPageProps) {
   const animeId = Number(params.id);
+  // Fast server check (1.6s max) so navigation never feels stuck; client hydrates instantly from cache or live API
   const initialAnime =
     Number.isFinite(animeId) && animeId > 0
-      ? await fetchAnimeDetail(animeId, null, { timeoutMs: 3500, revalidate: 1800 })
+      ? await fetchAnimeDetail(animeId, null, { timeoutMs: 1600, revalidate: 1800 })
       : null;
 
   return <AnimeDetailView animeId={animeId} initialAnime={initialAnime} />;

@@ -1,38 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Award,
+  BarChart3,
   BookmarkCheck,
   BookOpen,
   Calendar,
+  ChevronDown,
+  ChevronUp,
   Clock,
   ExternalLink,
+  Eye,
+  EyeOff,
   Film,
+  Globe,
+  Hash,
   Heart,
+  Home,
+  Images,
   Info,
-  Loader2,
+  Languages,
+  ListVideo,
   Music,
   PlayCircle,
   Plus,
   ShieldCheck,
   Sparkles,
   Star,
+  Tag,
   Trash2,
   Tv,
   Users,
   Youtube,
 } from "lucide-react";
+import { AnimeDetailSkeleton } from "@/components/doanime/Skeletons";
 import { useDoAnime } from "@/context/DoAnimeContext";
 import {
   DAY_LABELS_TH,
   fetchAnimeDetail,
   formatCompactNumber,
+  getCachedAnimeDetail,
+  isCurrentlyAiring,
   PLATFORM_COLORS,
-  SEASON_LABELS,
 } from "@/lib/doanimeApi";
+import {
+  FORMAT_LABELS_TH,
+  hasThaiCharacters,
+  SEASON_LABELS_TH,
+  translateCommunityStatus,
+  translateGenre,
+  translateRating,
+  translateRatingBadge,
+  translateRelation,
+  translateRole,
+  translateSource,
+  translateStaffRole,
+  translateStatus,
+  WATCHLIST_STATUS_TH,
+} from "@/lib/thaiLabels";
+import {
+  getCachedThaiTranslation,
+  translateTextsToThai,
+} from "@/lib/translateClient";
 import type { AnimeItem, WatchlistStatus } from "@/types/doanime";
 
 interface AnimeDetailViewProps {
@@ -49,9 +82,9 @@ const STATUSES: WatchlistStatus[] = [
 ];
 
 function formatCountdown(targetIso: string | null, nowMs: number): string | null {
-  if (!targetIso) return null;
+  if (!targetIso || nowMs <= 0) return null;
   const diffSec = Math.floor((new Date(targetIso).getTime() - nowMs) / 1000);
-  if (diffSec <= 0) return "Airing Now!";
+  if (diffSec <= 0) return "กำลังออกอากาศ!";
   const d = Math.floor(diffSec / 86400);
   const h = Math.floor((diffSec % 86400) / 3600);
   const m = Math.floor((diffSec % 3600) / 60);
@@ -61,22 +94,33 @@ function formatCountdown(targetIso: string | null, nowMs: number): string | null
 }
 
 export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps) {
+  const router = useRouter();
   const {
     getAnimeById,
     upsertArchiveAnime,
+    canGoBack,
     watchlist,
     upsertWatchlist,
     removeWatchlist,
   } = useDoAnime();
 
-  const cachedAnime = getAnimeById(animeId);
-  const [anime, setAnime] = useState<AnimeItem | null>(initialAnime ?? cachedAnime ?? null);
-  const [loadingDetail, setLoadingDetail] = useState<boolean>(
-    !(initialAnime?.details_loaded || cachedAnime?.details_loaded)
+  const [anime, setAnime] = useState<AnimeItem | null>(
+    () => initialAnime ?? getCachedAnimeDetail(animeId) ?? getAnimeById(animeId) ?? null
   );
   const [notFound, setNotFound] = useState<boolean>(false);
   const [imgErr, setImgErr] = useState<boolean>(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(0);
+
+  // Thai auto-translation states for English synopsis & background
+  const [synopsisTh, setSynopsisTh] = useState<string | null>(null);
+  const [backgroundTh, setBackgroundTh] = useState<string | null>(null);
+  const [showOriginalEn, setShowOriginalEn] = useState<boolean>(false);
+
+  // Interactive toggles for granular sections
+  const [showSpoilerTags, setShowSpoilerTags] = useState<boolean>(false);
+  const [showAllEpisodes, setShowAllEpisodes] = useState<boolean>(false);
+
+  const fetchedIdRef = useRef<number | null>(null);
 
   const existingWatchlist = anime ? watchlist[anime.id] : undefined;
   const [status, setStatus] = useState<WatchlistStatus>(
@@ -86,21 +130,26 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
   const [score, setScore] = useState<number>(existingWatchlist?.user_score ?? 8);
   const [savedToast, setSavedToast] = useState<boolean>(false);
 
-  // Sync local anime state if route param changes
+  // Fetch complete detail ONCE per animeId (no infinite loop!)
   useEffect(() => {
-    const startItem = initialAnime ?? getAnimeById(animeId) ?? null;
+    const startItem = initialAnime ?? getCachedAnimeDetail(animeId) ?? getAnimeById(animeId) ?? null;
     setAnime(startItem);
     setImgErr(false);
     setNotFound(false);
+    setShowOriginalEn(false);
+    setShowAllEpisodes(false);
+    setShowSpoilerTags(false);
 
     if (startItem?.details_loaded) {
+      fetchedIdRef.current = animeId;
       upsertArchiveAnime(startItem);
-      setLoadingDetail(false);
       return;
     }
 
+    if (fetchedIdRef.current === animeId) return;
+    fetchedIdRef.current = animeId;
+
     let cancelled = false;
-    setLoadingDetail(true);
     void fetchAnimeDetail(animeId, startItem).then((detailed) => {
       if (cancelled) return;
       if (detailed) {
@@ -109,7 +158,6 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
       } else if (!startItem) {
         setNotFound(true);
       }
-      setLoadingDetail(false);
     });
 
     return () => {
@@ -117,7 +165,43 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
     };
   }, [animeId, initialAnime, getAnimeById, upsertArchiveAnime]);
 
-  // Sync watchlist form when anime or watchlist changes
+  // Auto-translate English synopsis & background into Thai
+  useEffect(() => {
+    if (!anime) return;
+    const rawSyn = anime.synopsis || "";
+    const rawBg = anime.background || "";
+
+    const cachedSyn = rawSyn ? getCachedThaiTranslation(rawSyn) : null;
+    const cachedBg = rawBg ? getCachedThaiTranslation(rawBg) : null;
+    setSynopsisTh(cachedSyn);
+    setBackgroundTh(cachedBg);
+
+    const needsSyn = Boolean(rawSyn && !hasThaiCharacters(rawSyn) && !cachedSyn);
+    const needsBg = Boolean(rawBg && !hasThaiCharacters(rawBg) && !cachedBg);
+    if (!needsSyn && !needsBg) return;
+
+    let cancelled = false;
+    const toTranslate: string[] = [];
+    if (needsSyn) toTranslate.push(rawSyn);
+    if (needsBg) toTranslate.push(rawBg);
+
+    void translateTextsToThai(toTranslate).then((translated) => {
+      if (cancelled) return;
+      let cursor = 0;
+      if (needsSyn) {
+        setSynopsisTh(translated[cursor++] || rawSyn);
+      }
+      if (needsBg) {
+        setBackgroundTh(translated[cursor++] || rawBg);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [anime?.id, anime?.synopsis, anime?.background]);
+
+  // Sync watchlist form when anime changes
   useEffect(() => {
     if (!anime) return;
     const entry = watchlist[anime.id];
@@ -127,12 +211,22 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
     setSavedToast(false);
   }, [anime?.id, watchlist]);
 
-  // Live countdown ticker
+  // Hydration-safe live countdown ticker (ONLY for genuinely airing anime)
   useEffect(() => {
-    if (!anime?.next_airing_at) return;
+    if (!anime?.next_airing_at || !isCurrentlyAiring(anime)) return;
+    setNowMs(Date.now());
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [anime?.next_airing_at]);
+  }, [anime?.next_airing_at, anime?.status]);
+
+  // Reliable Back navigation (uses browser history when navigated within app, falls back to "/")
+  const handleGoBack = () => {
+    if (canGoBack && typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/");
+  };
 
   if (notFound) {
     return (
@@ -140,30 +234,42 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
         <Tv className="mx-auto h-10 w-10 text-[#555]" />
         <h1 className="mt-3 text-lg font-extrabold text-white">ไม่พบข้อมูลอนิเมะเรื่องนี้</h1>
         <p className="mt-1 text-xs text-[#9e9e9e]">
-          รหัสอนิเมะ #{animeId} อาจไม่อยู่ในระบบหรือยังไม่สามารถเชื่อมต่อฐานข้อมูลได้ในขณะนี้
+          รหัสอนิเมะ #{animeId} ไม่พบในฐานข้อมูลขณะนี้
         </p>
-        <Link
-          href="/"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-[#3db4f2] px-4 py-2 text-xs font-bold text-[#0a1924] hover:bg-[#5cc3f7]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          กลับสู่หน้าตารางอนิเมะ
-        </Link>
+        <div className="mt-5 flex justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#3db4f2] px-4 py-2 text-xs font-bold text-[#0a1924] hover:bg-[#5cc3f7]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            ย้อนกลับ
+          </button>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#333] bg-[#1e1e1e] px-4 py-2 text-xs font-semibold text-white hover:border-[#3db4f2]"
+          >
+            <Home className="h-3.5 w-3.5" />
+            หน้าหลัก
+          </Link>
+        </div>
       </div>
     );
   }
 
+  // Silent text-free skeleton while initial data arrives
   if (!anime) {
-    return (
-      <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 rounded-xl border border-[#2a2a2a] bg-[#181818] p-8 text-sm text-[#a1a1aa]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#3db4f2]" />
-        กำลังโหลดข้อมูลอนิเมะฉบับเต็มจาก MyAnimeList & AniList...
-      </div>
-    );
+    return <AnimeDetailSkeleton />;
   }
 
-  const countdown = formatCountdown(anime.next_airing_at, nowMs);
-  const isAiring = anime.status.toLowerCase().includes("airing");
+  const airingNow = isCurrentlyAiring(anime);
+  const countdown = airingNow ? formatCountdown(anime.next_airing_at, nowMs) : null;
+
+  const hasEnglishSynopsis = Boolean(anime.synopsis && !hasThaiCharacters(anime.synopsis));
+  const displayedSynopsis =
+    showOriginalEn || !synopsisTh ? anime.synopsis : synopsisTh;
+  const displayedBackground =
+    showOriginalEn || !backgroundTh ? anime.background : backgroundTh;
 
   const handleSaveWatchlist = (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,35 +294,56 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
     setTimeout(() => setSavedToast(false), 1800);
   };
 
+  const visibleTags = (anime.tags_detailed ?? []).filter(
+    (t) => showSpoilerTags || !t.is_spoiler
+  );
+  const spoilerTagCount = (anime.tags_detailed ?? []).filter((t) => t.is_spoiler).length;
+
+  const episodesList = anime.episode_list ?? [];
+  const displayedEpisodes = showAllEpisodes ? episodesList : episodesList.slice(0, 12);
+
+  const sortedScoreDist = [...(anime.score_distribution ?? [])].sort(
+    (a, b) => b.score - a.score
+  );
+  const maxScorePct = Math.max(
+    1,
+    ...sortedScoreDist.map((s) => s.percentage || 0)
+  );
+  const totalStatusAmount = (anime.status_distribution ?? []).reduce(
+    (sum, item) => sum + item.amount,
+    0
+  );
+
   return (
     <div className="space-y-6">
-      {/* Top Breadcrumb Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#2f2f2f] bg-[#1a1a1a] px-3 py-1.5 text-xs font-semibold text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          กลับหน้าตารางอนิเมะ
-        </Link>
-
-        <div className="flex items-center gap-2 text-xs text-[#8e8e96]">
-          {loadingDetail && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3db4f2]/30 bg-[#3db4f2]/10 px-2.5 py-1 text-[11px] font-medium text-[#3db4f2]">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              กำลังเติมข้อมูลตัวละคร ทีมงาน และเพลงประกอบ...
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Verified DB (MAL + AniList)
-          </span>
+      {/* Top Navigation Bar: Back + Home + Verified Source Badge */}
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#323232] bg-[#1c1c1c] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            ย้อนกลับ
+          </button>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2a2a] bg-[#161616] px-3 py-1.5 text-xs font-semibold text-[#b4b4bc] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2]"
+          >
+            <Home className="h-3.5 w-3.5" />
+            หน้าหลัก
+          </Link>
         </div>
+
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          ฐานข้อมูลรับรอง: MyAnimeList • AniList • Kitsu
+        </span>
       </div>
 
       {/* ================= HERO BANNER SECTION ================= */}
       <section className="relative overflow-hidden rounded-2xl border border-[#2c2c2c] bg-[#181818] shadow-2xl shadow-black/40">
-        {/* Background Banner */}
         <div className="relative h-48 w-full overflow-hidden bg-[#101820] sm:h-64">
           {anime.banner_image ? (
             <img
@@ -235,7 +362,6 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
           <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/65 to-transparent" />
         </div>
 
-        {/* Hero Foreground Content */}
         <div className="relative -mt-28 px-4 pb-6 sm:-mt-32 sm:px-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             {/* Poster */}
@@ -259,27 +385,27 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             <div className="flex-1 space-y-3 text-center sm:pb-1 sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:justify-start">
                 <span className="rounded bg-[#3db4f2] px-2.5 py-0.5 font-extrabold text-[#0a1924]">
-                  {anime.format}
+                  {FORMAT_LABELS_TH[anime.format] ?? anime.format}
                 </span>
                 <span className="rounded border border-[#353535] bg-[#121212]/90 px-2.5 py-0.5 font-semibold text-[#e4e4e7]">
-                  {anime.season ? `${SEASON_LABELS[anime.season]} ` : ""}
+                  {anime.season ? `${SEASON_LABELS_TH[anime.season]} ` : ""}
                   {anime.season_year}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-semibold ${
-                    isAiring
+                    airingNow
                       ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                       : "border-[#353535] bg-[#1c1c1c] text-[#bdbdc5]"
                   }`}
                 >
-                  {isAiring && (
+                  {airingNow && (
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   )}
-                  {anime.status}
+                  {translateStatus(anime.status)}
                 </span>
                 {anime.rating && (
                   <span className="rounded border border-[#353535] bg-[#161616] px-2 py-0.5 text-[#a1a1aa]">
-                    {anime.rating.split(" - ")[0]}
+                    {translateRatingBadge(anime.rating)}
                   </span>
                 )}
               </div>
@@ -296,14 +422,14 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 )}
               </div>
 
-              {/* Genres Pills */}
+              {/* Translated Genres Pills */}
               <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
                 {anime.genres.map((g) => (
                   <span
                     key={g}
                     className="rounded-full border border-[#3db4f2]/30 bg-[#3db4f2]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#7dd3fc]"
                   >
-                    {g}
+                    {translateGenre(g)}
                   </span>
                 ))}
                 {(anime.themes ?? []).slice(0, 4).map((t) => (
@@ -331,8 +457,8 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 >
                   <BookmarkCheck className="h-3.5 w-3.5" />
                   {existingWatchlist
-                    ? `อยู่ใน My List (${existingWatchlist.status})`
-                    : "เพิ่มเข้า My List"}
+                    ? `อยู่ในรายการของฉัน (${WATCHLIST_STATUS_TH[existingWatchlist.status]})`
+                    : "เพิ่มเข้ารายการของฉัน"}
                 </a>
 
                 {anime.trailer_youtube_id && (
@@ -365,48 +491,65 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                     AniList <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
+                {anime.kitsu_url && (
+                  <a
+                    href={anime.kitsu_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#333] bg-[#141414] px-3 py-1.5 text-xs font-semibold text-[#fb923c] hover:border-[#fb923c]"
+                  >
+                    Kitsu <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Key Stats Strip */}
+          {/* Multi-Source Verified Stats Strip */}
           <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-[#292929] pt-5 sm:grid-cols-3 lg:grid-cols-6">
             <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                Verified Score
-              </p>
+              <p className="text-[10px] font-semibold text-[#8e8e96]">คะแนนเฉลี่ยรวม</p>
               <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
-                {anime.verified_score ? anime.verified_score.toFixed(2) : "N/A"}
+                {anime.verified_score ? anime.verified_score.toFixed(2) : "-"}
+              </p>
+              <p className="text-[10px] text-[#8e8e96]">MAL + AniList + Kitsu</p>
+            </div>
+
+            <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
+              <p className="text-[10px] font-semibold text-[#8e8e96]">MyAnimeList</p>
+              <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-[#fbbf24]">
+                <Star className="h-4 w-4 fill-[#fbbf24]" />
+                {anime.mal_score ? anime.mal_score.toFixed(2) : "-"}
+              </p>
+              <p className="text-[10px] text-[#8e8e96]">
+                {anime.rank ? `อันดับ #${anime.rank}` : ""}
+                {anime.scored_by ? ` • ${formatCompactNumber(anime.scored_by)} โหวต` : ""}
               </p>
             </div>
 
             <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                MyAnimeList
+              <p className="text-[10px] font-semibold text-[#8e8e96]">AniList</p>
+              <p className="mt-1 text-lg font-extrabold text-[#3db4f2]">
+                {anime.anilist_score ? `${anime.anilist_score}%` : "-"}
               </p>
-              <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-[#fbbf24]">
-                <Star className="h-4 w-4 fill-[#fbbf24]" />
-                {anime.mal_score ? anime.mal_score.toFixed(2) : "N/A"}
-              </p>
-              {anime.rank && (
-                <p className="text-[10px] text-[#8e8e96]">อันดับคะแนน #{anime.rank}</p>
+              {anime.anilist_mean_score && (
+                <p className="text-[10px] text-[#8e8e96]">ค่าเฉลี่ย {anime.anilist_mean_score}%</p>
               )}
             </div>
 
             <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                AniList Score
+              <p className="text-[10px] font-semibold text-[#8e8e96]">Kitsu Rating</p>
+              <p className="mt-1 text-lg font-extrabold text-[#fb923c]">
+                {anime.kitsu_score ? `${anime.kitsu_score.toFixed(1)}%` : "-"}
               </p>
-              <p className="mt-1 text-lg font-extrabold text-[#3db4f2]">
-                {anime.anilist_score ? `${anime.anilist_score}%` : "N/A"}
-              </p>
+              {anime.kitsu_rank && (
+                <p className="text-[10px] text-[#8e8e96]">อันดับ Kitsu #{anime.kitsu_rank}</p>
+              )}
             </div>
 
             <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                ผู้ติดตาม (Members)
-              </p>
+              <p className="text-[10px] font-semibold text-[#8e8e96]">ผู้ติดตาม (Members)</p>
               <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-white">
                 <Users className="h-4 w-4 text-[#3db4f2]" />
                 {formatCompactNumber(anime.members)}
@@ -417,24 +560,14 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </div>
 
             <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                ถูกใจ (Favorites)
-              </p>
+              <p className="text-[10px] font-semibold text-[#8e8e96]">ถูกใจ / จำนวนตอน</p>
               <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-rose-400">
                 <Heart className="h-4 w-4 fill-rose-400/30" />
                 {formatCompactNumber(anime.favorites)}
               </p>
-            </div>
-
-            <div className="rounded-lg border border-[#2a2a2a] bg-[#141414] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8e8e96]">
-                จำนวนตอน / ความยาว
-              </p>
-              <p className="mt-1 text-lg font-extrabold text-white">
-                {anime.episodes ?? "?"} ตอน
-              </p>
               <p className="text-[10px] text-[#8e8e96]">
-                {anime.duration_minutes ? `ตอนละ ~${anime.duration_minutes} นาที` : "ไม่ระบุความยาว"}
+                {anime.episodes ?? "?"} ตอน
+                {anime.duration_minutes ? ` × ${anime.duration_minutes} นาที` : ""}
               </p>
             </div>
           </div>
@@ -448,7 +581,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
           <div className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5">
             <h2 className="mb-4 flex items-center gap-2 border-b border-[#292929] pb-2.5 text-sm font-extrabold text-white">
               <Info className="h-4 w-4 text-[#3db4f2]" />
-              ข้อมูลจำเพาะ (Information)
+              ข้อมูลจำเพาะอย่างละเอียด
             </h2>
 
             <dl className="space-y-3 text-xs">
@@ -456,29 +589,38 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 <div className="rounded-lg border border-[#3db4f2]/30 bg-[#12222d] p-2.5">
                   <dt className="flex items-center gap-1 text-[11px] font-semibold text-[#7dd3fc]">
                     <Calendar className="h-3.5 w-3.5" />
-                    ตารางออกอากาศ (เวลาไทย GMT+7)
+                    เวลาออกอากาศ (ไทย GMT+7)
                   </dt>
                   <dd className="mt-1 font-bold text-white">
                     ทุกวัน{DAY_LABELS_TH[anime.broadcast_day_th] ?? anime.broadcast_day_th}
                     {anime.broadcast_time_th ? ` เวลา ${anime.broadcast_time_th} น.` : ""}
                   </dd>
+                  {anime.broadcast_jst && (
+                    <dd className="mt-0.5 text-[10px] text-[#9ec5de]">
+                      ญี่ปุ่น (JST): {anime.broadcast_jst}
+                    </dd>
+                  )}
                 </div>
               )}
 
               <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                <dt className="text-[#8e8e96]">รูปแบบ (Format)</dt>
-                <dd className="text-right font-semibold text-white">{anime.format}</dd>
-              </div>
-
-              <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                <dt className="text-[#8e8e96]">สถานะ (Status)</dt>
-                <dd className="text-right font-semibold text-white">{anime.status}</dd>
-              </div>
-
-              <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                <dt className="text-[#8e8e96]">ซีซั่น (Season)</dt>
+                <dt className="text-[#8e8e96]">รูปแบบ</dt>
                 <dd className="text-right font-semibold text-white">
-                  {anime.season ? `${SEASON_LABELS[anime.season]} ` : ""}
+                  {FORMAT_LABELS_TH[anime.format] ?? anime.format}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
+                <dt className="text-[#8e8e96]">สถานะ</dt>
+                <dd className="text-right font-semibold text-white">
+                  {translateStatus(anime.status)}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
+                <dt className="text-[#8e8e96]">ซีซั่นที่ออกฉาย</dt>
+                <dd className="text-right font-semibold text-white">
+                  {anime.season ? `${SEASON_LABELS_TH[anime.season]} ` : ""}
                   {anime.season_year}
                 </dd>
               </div>
@@ -502,12 +644,14 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
               </div>
 
               <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                <dt className="text-[#8e8e96]">แหล่งต้นฉบับ (Source)</dt>
-                <dd className="text-right font-semibold text-white">{anime.source_type}</dd>
+                <dt className="text-[#8e8e96]">แหล่งต้นฉบับ</dt>
+                <dd className="text-right font-semibold text-white">
+                  {translateSource(anime.source_type)}
+                </dd>
               </div>
 
               <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                <dt className="shrink-0 text-[#8e8e96]">สตูดิโอ (Studios)</dt>
+                <dt className="shrink-0 text-[#8e8e96]">สตูดิโอหลัก</dt>
                 <dd className="text-right font-semibold text-[#3db4f2]">
                   {anime.studios.length > 0 ? anime.studios.join(", ") : "ไม่ระบุ"}
                 </dd>
@@ -515,17 +659,26 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
 
               {(anime.producers?.length ?? 0) > 0 && (
                 <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                  <dt className="shrink-0 text-[#8e8e96]">ผู้ผลิต (Producers)</dt>
+                  <dt className="shrink-0 text-[#8e8e96]">ผู้ร่วมผลิต</dt>
                   <dd className="text-right text-[#d4d4d8]">
                     {anime.producers!.slice(0, 6).join(", ")}
                   </dd>
                 </div>
               )}
 
-              {anime.rating && (
+              {(anime.licensors?.length ?? 0) > 0 && (
                 <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
-                  <dt className="shrink-0 text-[#8e8e96]">เรทผู้ชม (Rating)</dt>
-                  <dd className="text-right font-semibold text-white">{anime.rating}</dd>
+                  <dt className="shrink-0 text-[#8e8e96]">ผู้ถือลิขสิทธิ์</dt>
+                  <dd className="text-right text-[#d4d4d8]">{anime.licensors!.join(", ")}</dd>
+                </div>
+              )}
+
+              {(anime.rating || anime.kitsu_age_guide) && (
+                <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
+                  <dt className="shrink-0 text-[#8e8e96]">เรทผู้ชม</dt>
+                  <dd className="text-right font-semibold text-white">
+                    {translateRating(anime.rating || anime.kitsu_age_guide)}
+                  </dd>
                 </div>
               )}
 
@@ -538,17 +691,22 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 </div>
               )}
 
-              {(anime.themes?.length ?? 0) > 0 && (
-                <div className="pt-1">
-                  <dt className="mb-1.5 text-[#8e8e96]">ธีมและแท็กเด่น</dt>
-                  <dd className="flex flex-wrap gap-1.5">
-                    {anime.themes!.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded border border-[#303030] bg-[#141414] px-2 py-0.5 text-[11px] text-[#d4d4d8]"
-                      >
-                        {tag}
-                      </span>
+              {anime.hashtag && (
+                <div className="flex justify-between gap-3 border-b border-[#232323] pb-2">
+                  <dt className="flex items-center gap-1 text-[#8e8e96]">
+                    <Hash className="h-3 w-3" />
+                    แฮชแท็กทางการ
+                  </dt>
+                  <dd className="text-right font-semibold text-[#3db4f2]">{anime.hashtag}</dd>
+                </div>
+              )}
+
+              {(anime.synonyms?.length ?? 0) > 0 && (
+                <div className="border-b border-[#232323] pb-2">
+                  <dt className="mb-1 text-[#8e8e96]">ชื่อเรียกอื่น (Synonyms)</dt>
+                  <dd className="space-y-0.5 text-[11px] text-[#c4c4cc]">
+                    {anime.synonyms!.slice(0, 4).map((syn, i) => (
+                      <p key={i}>• {syn}</p>
                     ))}
                   </dd>
                 </div>
@@ -556,19 +714,66 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </dl>
           </div>
 
+          {/* Detailed Tags with Relevance % & Spoiler Guard */}
+          {(anime.tags_detailed?.length ?? 0) > 0 && (
+            <div className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5">
+              <div className="mb-3 flex items-center justify-between border-b border-[#292929] pb-2.5">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-white">
+                  <Tag className="h-4 w-4 text-[#3db4f2]" />
+                  แท็กเนื้อหา (Tags)
+                </h2>
+                {spoilerTagCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSpoilerTags((s) => !s)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:underline"
+                  >
+                    {showSpoilerTags ? (
+                      <>
+                        <EyeOff className="h-3 w-3" /> ซ่อนสปอยล์
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3 w-3" /> แสดงสปอยล์ ({spoilerTagCount})
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {visibleTags.map((tag) => (
+                  <span
+                    key={tag.name}
+                    title={tag.description || undefined}
+                    className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] ${
+                      tag.is_spoiler
+                        ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                        : "border-[#2f2f2f] bg-[#141414] text-[#d4d4d8]"
+                    }`}
+                  >
+                    <span>{tag.name}</span>
+                    {tag.rank > 0 && (
+                      <span className="text-[10px] font-bold text-[#3db4f2]">{tag.rank}%</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Theme Songs Box (OP / ED) */}
           {anime.theme_songs &&
             (anime.theme_songs.openings.length > 0 || anime.theme_songs.endings.length > 0) && (
               <div className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5">
                 <h2 className="mb-3 flex items-center gap-2 border-b border-[#292929] pb-2.5 text-sm font-extrabold text-white">
                   <Music className="h-4 w-4 text-[#3db4f2]" />
-                  เพลงประกอบ (Theme Songs)
+                  เพลงประกอบ (OP / ED)
                 </h2>
                 <div className="space-y-3 text-xs">
                   {anime.theme_songs.openings.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3db4f2]">
-                        Opening Theme (OP)
+                      <p className="mb-1.5 text-[11px] font-bold text-[#3db4f2]">
+                        เพลงเปิด (Opening)
                       </p>
                       <ul className="space-y-1.5 text-[#d4d4d8]">
                         {anime.theme_songs.openings.map((op, i) => (
@@ -584,8 +789,8 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                   )}
                   {anime.theme_songs.endings.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                        Ending Theme (ED)
+                      <p className="mb-1.5 text-[11px] font-bold text-amber-400">
+                        เพลงปิด (Ending)
                       </p>
                       <ul className="space-y-1.5 text-[#d4d4d8]">
                         {anime.theme_songs.endings.map((ed, i) => (
@@ -602,28 +807,65 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 </div>
               </div>
             )}
+
+          {/* External Official Links */}
+          {(anime.external_links?.length ?? 0) > 0 && (
+            <div className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5">
+              <h2 className="mb-3 flex items-center gap-2 border-b border-[#292929] pb-2.5 text-sm font-extrabold text-white">
+                <Globe className="h-4 w-4 text-[#3db4f2]" />
+                ลิงก์ทางการและฐานข้อมูลอื่น
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {anime.external_links!.map((lnk) => (
+                  <a
+                    key={lnk.url}
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border border-[#303030] bg-[#141414] px-2.5 py-1 text-[11px] font-semibold text-[#d4d4d8] transition-colors hover:border-[#3db4f2] hover:text-[#3db4f2]"
+                  >
+                    {lnk.name}
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </aside>
 
         {/* RIGHT MAIN CONTENT COLUMN */}
         <div className="space-y-6 lg:col-span-8">
-          {/* 1. Full Synopsis & Background */}
+          {/* 1. Full Synopsis & Background (with Thai Auto-Translation & EN Toggle) */}
           <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
-            <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold text-white">
-              <BookOpen className="h-4 w-4 text-[#3db4f2]" />
-              เรื่องย่อฉบับเต็ม (Synopsis)
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-extrabold text-white">
+                <BookOpen className="h-4 w-4 text-[#3db4f2]" />
+                เรื่องย่อฉบับเต็ม
+              </h2>
+              {hasEnglishSynopsis && synopsisTh && hasThaiCharacters(synopsisTh) && (
+                <button
+                  type="button"
+                  onClick={() => setShowOriginalEn((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#303030] bg-[#141414] px-2.5 py-1 text-[11px] font-semibold text-[#3db4f2] hover:border-[#3db4f2]"
+                >
+                  <Languages className="h-3.5 w-3.5" />
+                  {showOriginalEn ? "ดูฉบับแปลภาษาไทย" : "ดูต้นฉบับภาษาอังกฤษ"}
+                </button>
+              )}
+            </div>
+
             <p className="whitespace-pre-line text-sm leading-7 text-[#d4d4dc]">
-              {anime.synopsis || "ยังไม่มีเรื่องย่อสำหรับอนิเมะเรื่องนี้"}
+              {displayedSynopsis || "ยังไม่มีเรื่องย่อสำหรับอนิเมะเรื่องนี้"}
             </p>
 
-            {anime.background && (
+            {displayedBackground && (
               <div className="mt-5 rounded-lg border border-[#2a2a2a] bg-[#141414] p-4">
                 <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#3db4f2]">
                   <Award className="h-3.5 w-3.5" />
-                  ข้อมูลเบื้องหลังและการผลิต (Background)
+                  ข้อมูลเบื้องหลังและการผลิต
                 </h3>
                 <p className="whitespace-pre-line text-xs leading-6 text-[#b4b4bc]">
-                  {anime.background}
+                  {displayedBackground}
                 </p>
               </div>
             )}
@@ -633,7 +875,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
           <section className="rounded-xl border border-[#3db4f2]/35 bg-[#131e26] p-5 sm:p-6">
             <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold text-white">
               <PlayCircle className="h-4 w-4 text-[#3db4f2]" />
-              ช่องทางการรับชมถูกลิขสิทธิ์ (Legal Streams)
+              ช่องทางการรับชมถูกลิขสิทธิ์
             </h2>
             {anime.streaming_links.length === 0 ? (
               <p className="text-xs text-[#8e8e96]">ยังไม่มีข้อมูลช่องทางสตรีมมิงสำหรับเรื่องนี้</p>
@@ -673,7 +915,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-base font-extrabold text-white">
                 <BookmarkCheck className="h-4 w-4 text-[#3db4f2]" />
-                My List — บันทึกการรับชมของคุณ
+                รายการของฉัน — บันทึกการรับชม
               </h2>
               <div className="flex items-center gap-2">
                 {savedToast && (
@@ -703,7 +945,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {WATCHLIST_STATUS_TH[s]}
                     </option>
                   ))}
                 </select>
@@ -744,13 +986,13 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                   type="submit"
                   className="h-9 flex-1 rounded-md bg-[#3db4f2] px-3 text-xs font-bold text-[#0a1924] transition-colors hover:bg-[#5cc3f7]"
                 >
-                  {existingWatchlist ? "อัปเดต List" : "เพิ่มลง List"}
+                  {existingWatchlist ? "อัปเดต" : "เพิ่มลงรายการ"}
                 </button>
                 {existingWatchlist && (
                   <button
                     type="button"
                     onClick={() => removeWatchlist(anime.id)}
-                    title="ลบออกจาก My List"
+                    title="ลบออกจากรายการ"
                     className="flex h-9 w-9 items-center justify-center rounded-md border border-[#333] bg-[#1e1e1e] text-rose-400 hover:bg-rose-500/15"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -760,7 +1002,70 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </form>
           </section>
 
-          {/* 4. Official Trailer */}
+          {/* 4. Score Distribution & Community Stats */}
+          {(sortedScoreDist.length > 0 || (anime.status_distribution?.length ?? 0) > 0) && (
+            <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-white">
+                <BarChart3 className="h-4 w-4 text-[#3db4f2]" />
+                สถิติคะแนนและการรับชมจากผู้ชมทั่วโลก
+              </h2>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {sortedScoreDist.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="mb-2 text-xs font-bold text-[#b4b4bc]">การกระจายคะแนน (1–10)</p>
+                    {sortedScoreDist.map((b) => (
+                      <div key={b.score} className="flex items-center gap-2 text-[11px]">
+                        <span className="w-6 shrink-0 font-bold text-[#fbbf24]">★{b.score}</span>
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#242428]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#3db4f2] to-emerald-400"
+                            style={{ width: `${Math.max(2, (b.percentage / maxScorePct) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-11 shrink-0 text-right font-semibold text-[#d4d4d8]">
+                          {b.percentage.toFixed(1)}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {(anime.status_distribution?.length ?? 0) > 0 && (
+                  <div className="space-y-2.5">
+                    <p className="mb-2 text-xs font-bold text-[#b4b4bc]">สถานะผู้ชมทั้งหมด</p>
+                    {anime.status_distribution!.map((st) => {
+                      const pct =
+                        totalStatusAmount > 0 ? (st.amount / totalStatusAmount) * 100 : 0;
+                      return (
+                        <div
+                          key={st.status}
+                          className="rounded-lg border border-[#262626] bg-[#141414] px-3 py-2"
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-white">
+                              {translateCommunityStatus(st.status)}
+                            </span>
+                            <span className="font-bold text-[#3db4f2]">
+                              {formatCompactNumber(st.amount)} ({pct.toFixed(1)}%)
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#252529]">
+                            <div
+                              className="h-full rounded-full bg-[#3db4f2]"
+                              style={{ width: `${Math.max(2, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* 5. Official Trailer */}
           {anime.trailer_youtube_id && (
             <section
               id="trailer-section"
@@ -794,12 +1099,80 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </section>
           )}
 
-          {/* 5. Characters & Voice Actors */}
+          {/* 6. Episode Guide */}
+          {episodesList.length > 0 && (
+            <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-base font-extrabold text-white">
+                  <ListVideo className="h-4 w-4 text-[#3db4f2]" />
+                  รายชื่อตอน ({episodesList.length} ตอน)
+                </h2>
+              </div>
+              <div className="divide-y divide-[#252525] overflow-hidden rounded-lg border border-[#292929] bg-[#141414]">
+                {displayedEpisodes.map((item) => (
+                  <div
+                    key={item.number}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs hover:bg-[#1b1b1f]"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className="w-12 shrink-0 rounded bg-[#222] px-2 py-0.5 text-center font-bold text-[#3db4f2]">
+                        EP {item.number}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-white">{item.title}</p>
+                        {item.title_japanese && (
+                          <p className="truncate text-[10px] text-[#8e8e96]">
+                            {item.title_japanese}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px]">
+                      {item.filler && (
+                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          Filler
+                        </span>
+                      )}
+                      {item.recap && (
+                        <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                          สรุปตอน
+                        </span>
+                      )}
+                      {item.score != null && (
+                        <span className="font-bold text-[#fbbf24]">★ {item.score.toFixed(1)}</span>
+                      )}
+                      {item.aired && <span className="text-[#8e8e96]">{item.aired}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {episodesList.length > 12 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllEpisodes((v) => !v)}
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#3db4f2] hover:underline"
+                >
+                  {showAllEpisodes ? (
+                    <>
+                      ย่อรายการตอน <ChevronUp className="h-3.5 w-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      ดูรายชื่อตอนทั้งหมด ({episodesList.length} ตอน){" "}
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </button>
+              )}
+            </section>
+          )}
+
+          {/* 7. Characters & Voice Actors */}
           {(anime.characters?.length ?? 0) > 0 && (
             <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
               <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-white">
                 <Users className="h-4 w-4 text-[#3db4f2]" />
-                ตัวละครและนักพากย์ (Characters & Voice Actors)
+                ตัวละครและนักพากย์หลัก
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {anime.characters!.map((ch, idx) => (
@@ -807,7 +1180,6 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                     key={`${ch.name}-${idx}`}
                     className="flex items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#292929] bg-[#141414] p-2.5"
                   >
-                    {/* Character Left */}
                     <div className="flex min-w-0 items-center gap-2.5">
                       {ch.image_url ? (
                         <img
@@ -823,18 +1195,19 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                       )}
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold text-white">{ch.name}</p>
-                        <p className="text-[10px] font-medium text-[#3db4f2]">{ch.role}</p>
+                        <p className="text-[10px] font-medium text-[#3db4f2]">
+                          {translateRole(ch.role)}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Voice Actor Right */}
                     {ch.voice_actor && (
                       <div className="flex min-w-0 items-center gap-2 text-right">
                         <div className="min-w-0">
                           <p className="truncate text-xs font-semibold text-[#d4d4d8]">
                             {ch.voice_actor}
                           </p>
-                          <p className="text-[10px] text-[#8e8e96]">CV (Japanese)</p>
+                          <p className="text-[10px] text-[#8e8e96]">นักพากย์ญี่ปุ่น</p>
                         </div>
                         {ch.voice_actor_image && (
                           <img
@@ -852,12 +1225,12 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </section>
           )}
 
-          {/* 6. Key Staff */}
+          {/* 8. Key Staff */}
           {(anime.staff?.length ?? 0) > 0 && (
             <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
               <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-white">
                 <Sparkles className="h-4 w-4 text-[#3db4f2]" />
-                ทีมงานสร้างหลัก (Key Staff)
+                ทีมงานสร้างหลัก
               </h2>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {anime.staff!.map((st, idx) => (
@@ -879,7 +1252,9 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                     )}
                     <div className="min-w-0">
                       <p className="truncate text-xs font-bold text-white">{st.name}</p>
-                      <p className="truncate text-[11px] text-[#8e8e96]">{st.role}</p>
+                      <p className="truncate text-[11px] text-[#8e8e96]">
+                        {translateStaffRole(st.role)}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -887,11 +1262,39 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </section>
           )}
 
-          {/* 7. Related Anime */}
+          {/* 9. Gallery Pictures */}
+          {(anime.pictures?.length ?? 0) > 0 && (
+            <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
+              <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-white">
+                <Images className="h-4 w-4 text-[#3db4f2]" />
+                แกลเลอรีโปสเตอร์และภาพโปรโมต
+              </h2>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {anime.pictures!.map((picUrl, idx) => (
+                  <a
+                    key={picUrl}
+                    href={picUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group overflow-hidden rounded-lg border border-[#292929] bg-[#121212]"
+                  >
+                    <img
+                      src={picUrl}
+                      alt={`${anime.title} Visual ${idx + 1}`}
+                      className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 10. Related Anime */}
           {(anime.relations?.length ?? 0) > 0 && (
             <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
               <h2 className="mb-4 text-base font-extrabold text-white">
-                อนิเมะที่เกี่ยวข้อง / ภาคต่อ (Related Anime)
+                อนิเมะที่เกี่ยวข้องและภาคต่อ
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {anime.relations!.map((rel) => (
@@ -914,7 +1317,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
                     )}
                     <div className="min-w-0">
                       <span className="inline-block rounded bg-[#3db4f2]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#3db4f2]">
-                        {rel.relation_type} • {rel.format}
+                        {translateRelation(rel.relation_type)} • {rel.format}
                       </span>
                       <p className="mt-1 line-clamp-2 text-xs font-bold text-white group-hover:text-[#3db4f2]">
                         {rel.title}
@@ -926,11 +1329,11 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             </section>
           )}
 
-          {/* 8. Recommendations */}
+          {/* 11. Recommendations */}
           {(anime.recommendations?.length ?? 0) > 0 && (
             <section className="rounded-xl border border-[#2c2c2c] bg-[#181818] p-5 sm:p-6">
               <h2 className="mb-4 text-base font-extrabold text-white">
-                อนิเมะแนะนำที่คล้ายกัน (Recommendations)
+                อนิเมะแนะนำที่คล้ายกัน
               </h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {anime.recommendations!.map((rec) => (

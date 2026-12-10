@@ -157,10 +157,12 @@ async def get_anime_detail(anime_id: int) -> AnimeItem:
 async def get_weekly_schedule(
     platform: str | None = Query(default=None),
 ) -> dict[str, list[AnimeItem]]:
+    """Return ONLY genuinely currently-airing anime grouped by Thailand GMT+7 broadcast day."""
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     grouped: dict[str, list[AnimeItem]] = {d: [] for d in days}
 
-    for a in store.anime_by_id.values():
+    airing_items = await store.get_live_schedule()
+    for a in airing_items:
         day = a.get("broadcast_day_th")
         if day not in grouped:
             continue
