@@ -1,3 +1,4 @@
+import syncedSnapshot from "@/data/synced-anime.json";
 import type {
   AnimeEra,
   AnimeFormat,
@@ -177,13 +178,60 @@ export const ANIME_ERAS: AnimeEra[] = [
 ];
 
 export const PLATFORM_COLORS: Record<string, string> = {
-  Netflix: "border-[#e50914]/50 bg-[#e50914]/15 text-[#ff6b72] hover:bg-[#e50914]/30",
-  Bilibili: "border-[#00a1d6]/50 bg-[#00a1d6]/15 text-[#4cd1ff] hover:bg-[#00a1d6]/30",
-  "Muse Thailand": "border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#fbbf24] hover:bg-[#f59e0b]/30",
-  "Ani-One Asia": "border-[#10b981]/50 bg-[#10b981]/15 text-[#34d399] hover:bg-[#10b981]/30",
-  Crunchyroll: "border-[#f47521]/50 bg-[#f47521]/15 text-[#fb923c] hover:bg-[#f47521]/30",
-  iQIYI: "border-[#00be06]/50 bg-[#00be06]/15 text-[#4ade80] hover:bg-[#00be06]/30",
+  Netflix: "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
+  Bilibili: "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
+  "Muse Thailand": "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
+  "Ani-One Asia": "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
+  Crunchyroll: "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
+  iQIYI: "border-[#323232] bg-[#222222] text-[#e4e4e7] hover:bg-[#2c2c2c]",
 };
+
+interface SyncedStoreShape {
+  meta?: {
+    updated_at?: string | null;
+    updated_at_th?: string | null;
+    current_season_key?: string | null;
+    next_season_key?: string | null;
+  };
+  seasons?: Record<string, AnimeItem[]>;
+  schedule?: AnimeItem[];
+  headlines?: HeadlineItem[];
+}
+
+const SYNCED_STORE = syncedSnapshot as unknown as SyncedStoreShape;
+
+export function getSyncedSeason(year: number, season: SeasonName): AnimeItem[] {
+  const key = `${year}-${season}`;
+  const list = SYNCED_STORE.seasons?.[key];
+  return Array.isArray(list) ? list : [];
+}
+
+export function getSyncedSchedule(): AnimeItem[] {
+  const list = SYNCED_STORE.schedule;
+  return Array.isArray(list) ? list.filter((a) => isCurrentlyAiring(a)) : [];
+}
+
+export function getSyncedHeadlines(): HeadlineItem[] {
+  const list = SYNCED_STORE.headlines;
+  return Array.isArray(list) && list.length > 0 ? list : getSeedHeadlines();
+}
+
+export function getSyncedAllAnime(): AnimeItem[] {
+  const map = new Map<number, AnimeItem>();
+  for (const s of getSeedCatalog()) map.set(s.id, s);
+  for (const list of Object.values(SYNCED_STORE.seasons ?? {})) {
+    for (const a of list ?? []) map.set(a.id, a);
+  }
+  for (const a of SYNCED_STORE.schedule ?? []) {
+    const existing = map.get(a.id);
+    map.set(a.id, existing ? { ...existing, ...a } : a);
+  }
+  return Array.from(map.values());
+}
+
+export function getSyncedUpdatedLabel(): string | null {
+  return SYNCED_STORE.meta?.updated_at_th ?? null;
+}
 
 // Module-level fast in-memory caches (avoid repeated fetches across navigations)
 const detailMemoryCache = new Map<number, AnimeItem>();
@@ -1840,7 +1888,7 @@ export async function fetchAnimeDetail(
       ? { next: { revalidate: options.revalidate } }
       : { cache: "no-store" as RequestCache };
 
-  const seedMatch = getSeedCatalog().find((a) => a.id === animeId) ?? null;
+  const seedMatch = getSyncedAllAnime().find((a) => a.id === animeId) ?? null;
   const base = existing ?? seedMatch;
 
   // 1) Fast configured backend check if available

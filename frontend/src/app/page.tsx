@@ -9,8 +9,6 @@ import {
   ExternalLink,
   History,
   Newspaper,
-  PlayCircle,
-  ShieldCheck,
   Tv,
 } from "lucide-react";
 import { AnimeLiveCard } from "@/components/doanime/AnimeLiveCard";
@@ -22,7 +20,6 @@ import {
   DAYS_ORDER,
   getCurrentSeasonYear,
   isCurrentlyAiring,
-  PLATFORM_COLORS,
   STREAMING_PLATFORMS,
 } from "@/lib/doanimeApi";
 import {
@@ -51,8 +48,6 @@ export default function DoAnimeHomePage() {
     allArchiveAnime,
     headlines,
     loading,
-    sourceLabel,
-    lastSyncedAt,
     watchlist,
     removeWatchlist,
   } = useDoAnime();
@@ -62,7 +57,6 @@ export default function DoAnimeHomePage() {
 
   const current = getCurrentSeasonYear();
 
-  // Strictly verify seasonal chart items match selected (year, season) + filters
   const filteredSeasonal = useMemo(() => {
     let list = seasonAnime.filter(
       (a) => a.season_year === year && (a.season || "").toLowerCase() === season
@@ -101,7 +95,6 @@ export default function DoAnimeHomePage() {
     return list;
   }, [seasonAnime, year, season, activeTab, selectedPlatform, searchQuery]);
 
-  // Historical Era filtered anime (1963 - Present)
   const activeEra = useMemo(
     () => ANIME_ERAS.find((e) => e.id === selectedEraId) ?? ANIME_ERAS[0],
     [selectedEraId]
@@ -115,7 +108,6 @@ export default function DoAnimeHomePage() {
     [allArchiveAnime, activeEra]
   );
 
-  // Weekly Schedule (Monday - Sunday): ONLY genuinely currently-airing anime!
   const scheduleByDay = useMemo(() => {
     const map: Record<string, AnimeItem[]> = {};
     for (const d of DAYS_ORDER) map[d] = [];
@@ -171,43 +163,20 @@ export default function DoAnimeHomePage() {
 
   return (
     <div className="space-y-5">
-      {/* Compact Status Banner (No loading text!) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#181818] px-3.5 py-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 font-bold text-[#3db4f2]">
-            <ShieldCheck className="h-4 w-4" />
-            {sourceLabel}
-          </span>
-          {lastSyncedAt && (
-            <span className="text-[#8e8e96]">
-              • {lastSyncedAt.includes(":") ? `อัปเดต ${lastSyncedAt} น.` : lastSyncedAt}
-            </span>
-          )}
-        </div>
-        <span className="text-[11px] text-[#8e8e96]">
-          คลิกที่เรื่องเพื่อเปิดหน้ารายละเอียดฉบับเต็ม (MyAnimeList • AniList • Kitsu)
-        </span>
-      </div>
-
-      {/* ================= VIEW 1: BROWSE HISTORICAL ERAS (1963 - PRESENT) ================= */}
+      {/* ================= VIEW 1: BROWSE HISTORICAL ERAS ================= */}
       {view === "browse" && (
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] pb-3">
-            <div>
-              <h1 className="flex items-center gap-2 text-lg font-extrabold text-white">
-                <Compass className="h-5 w-5 text-[#3db4f2]" />
-                สำรวจประวัติศาสตร์อนิเมะตามยุคสมัย (1963 – ปัจจุบัน)
-              </h1>
-              <p className="mt-0.5 text-xs text-[#9e9e9e]">
-                ย้อนดูวิวัฒนาการอนิเมะตั้งแต่ Tetsuwan Atom ปี 1963 จนถึงยุคสตรีมมิงปัจจุบัน
-              </p>
-            </div>
+            <h1 className="flex items-center gap-2 text-lg font-bold text-white">
+              <Compass className="h-5 w-5 text-[#3db4f2]" />
+              ยุคสมัยอนิเมะ (1963 – ปัจจุบัน)
+            </h1>
             <button
               type="button"
               onClick={() => setView("chart")}
-              className="rounded border border-[#303030] bg-[#1e1e1e] px-3 py-1.5 text-xs font-semibold text-[#3db4f2] hover:border-[#3db4f2]"
+              className="rounded border border-[#2e2e2e] bg-[#1a1a1a] px-3 py-1.5 text-xs font-semibold text-[#d4d4d8] hover:bg-[#242424] hover:text-white"
             >
-              ← กลับหน้าตารางซีซั่น
+              ← กลับหน้าซีซั่น
             </button>
           </div>
 
@@ -219,20 +188,18 @@ export default function DoAnimeHomePage() {
                   key={era.id}
                   type="button"
                   onClick={() => setSelectedEraId(era.id)}
-                  className={`rounded-lg border p-4 text-left transition-all ${
+                  className={`rounded-lg border p-4 text-left transition-colors ${
                     active
-                      ? "border-[#3db4f2] bg-[#172630] shadow-lg shadow-[#3db4f2]/10"
-                      : "border-[#2c2c2c] bg-[#1e1e1e] hover:border-[#444]"
+                      ? "border-[#52525b] bg-[#222222]"
+                      : "border-[#2a2a2a] bg-[#181818] hover:bg-[#1e1e1e]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 rounded bg-[#3db4f2]/20 px-2 py-0.5 text-[11px] font-bold text-[#3db4f2]">
-                      <History className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded bg-[#2a2a2a] px-2 py-0.5 text-[11px] font-semibold text-[#e4e4e7]">
+                      <History className="h-3 w-3 text-[#3db4f2]" />
                       {era.yearsLabel}
                     </span>
-                    <span className="text-[11px] text-[#8e8e96]">
-                      ปีเด่น: {era.highlightYear}
-                    </span>
+                    <span className="text-[11px] text-[#8e8e96]">{era.highlightYear}</span>
                   </div>
                   <h2 className="mt-2 text-sm font-bold text-white">{era.label}</h2>
                   <p className="mt-1 text-xs leading-relaxed text-[#a1a1aa]">
@@ -243,9 +210,9 @@ export default function DoAnimeHomePage() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <h3 className="text-sm font-bold text-white">
-              ผลงานเด่นในยุค {activeEra.yearsLabel} ({eraAnime.length} เรื่อง)
+              ยุค {activeEra.yearsLabel} ({eraAnime.length} เรื่อง)
             </h3>
             <button
               type="button"
@@ -253,9 +220,9 @@ export default function DoAnimeHomePage() {
                 setSeasonYear(activeEra.highlightYear, activeEra.highlightSeason);
                 setView("chart");
               }}
-              className="rounded-md bg-[#3db4f2] px-3 py-1.5 text-xs font-bold text-[#0b1924] hover:bg-[#5cc3f7]"
+              className="rounded-md bg-[#3db4f2] px-3 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#5cc3f7]"
             >
-              เปิดซีซั่น {SEASON_LABELS_TH[activeEra.highlightSeason]} {activeEra.highlightYear} แบบเต็ม →
+              เปิดซีซั่น {SEASON_LABELS_TH[activeEra.highlightSeason]} {activeEra.highlightYear} →
             </button>
           </div>
 
@@ -271,29 +238,24 @@ export default function DoAnimeHomePage() {
         </section>
       )}
 
-      {/* ================= VIEW 2: WEEKLY SCHEDULE (CURRENTLY AIRING ONLY!) ================= */}
+      {/* ================= VIEW 2: WEEKLY SCHEDULE (CURRENTLY AIRING ONLY) ================= */}
       {view === "schedule" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] pb-3">
-            <div>
-              <h1 className="flex items-center gap-2 text-lg font-extrabold text-white">
-                <CalendarDays className="h-5 w-5 text-[#3db4f2]" />
-                ตารางออกอากาศรายวัน — เฉพาะเรื่องที่กำลังฉายอยู่ ({totalAiringInSchedule} เรื่อง)
-              </h1>
-              <p className="mt-0.5 text-xs text-[#9e9e9e]">
-                แสดงเฉพาะอนิเมะที่กำลังออกอากาศจริงตามเวลาประเทศไทย (GMT+7) ไม่รวมเรื่องที่ฉายจบแล้ว
-              </p>
-            </div>
+            <h1 className="flex items-center gap-2 text-lg font-bold text-white">
+              <CalendarDays className="h-5 w-5 text-[#3db4f2]" />
+              ตารางฉายรายวัน ({totalAiringInSchedule} เรื่อง)
+            </h1>
             <div className="flex flex-wrap items-center gap-1.5">
               {["All", ...DAYS_ORDER].map((day) => (
                 <button
                   key={day}
                   type="button"
                   onClick={() => setSelectedScheduleDay(day)}
-                  className={`rounded px-2.5 py-1 text-xs font-bold transition-colors ${
+                  className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
                     selectedScheduleDay === day
-                      ? "bg-[#3db4f2] text-[#0a1924]"
-                      : "bg-[#1e1e1e] text-[#b4b4bc] hover:text-white"
+                      ? "bg-[#3db4f2] text-[#111111]"
+                      : "bg-[#1a1a1a] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
                   }`}
                 >
                   {day === "All" ? "ทุกวัน" : DAY_LABELS_TH[day]}
@@ -312,15 +274,15 @@ export default function DoAnimeHomePage() {
                 const items = scheduleByDay[day] ?? [];
                 return (
                   <div key={day} className="space-y-2.5">
-                    <h2 className="flex items-center gap-2 border-l-4 border-[#3db4f2] pl-2.5 text-sm font-bold text-white">
-                      วัน{DAY_LABELS_TH[day]} ({day})
-                      <span className="rounded bg-[#1e1e1e] px-2 py-0.5 text-[11px] text-[#3db4f2]">
-                        {items.length} เรื่อง
+                    <h2 className="flex items-center gap-2 border-l-2 border-[#3db4f2] pl-2.5 text-sm font-bold text-white">
+                      วัน{DAY_LABELS_TH[day]}
+                      <span className="rounded bg-[#1e1e1e] px-2 py-0.5 text-[11px] text-[#a1a1aa]">
+                        {items.length}
                       </span>
                     </h2>
                     {items.length === 0 ? (
-                      <p className="rounded border border-[#252525] bg-[#181818] px-3 py-2 text-xs text-[#777]">
-                        ไม่มีอนิเมะที่กำลังออกอากาศในวันนี้สำหรับตัวกรองที่เลือก
+                      <p className="rounded border border-[#252525] bg-[#181818] px-3 py-2 text-xs text-[#71717a]">
+                        ไม่มีเรื่องที่กำลังออกอากาศในวันนี้
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -340,23 +302,18 @@ export default function DoAnimeHomePage() {
       {/* ================= VIEW 3: HEADLINES FEED ================= */}
       {view === "headlines" && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#262626] pb-3">
-            <div>
-              <h1 className="flex items-center gap-2 text-lg font-extrabold text-white">
-                <Newspaper className="h-5 w-5 text-[#3db4f2]" />
-                ข่าวประกาศและอนิเมะใหม่ที่กำลังจะฉาย
-              </h1>
-              <p className="mt-0.5 text-xs text-[#9e9e9e]">
-                อัปเดตข่าวประกาศเรื่องใหม่และกำหนดฉายจากฐานข้อมูลรับรองอัตโนมัติ
-              </p>
-            </div>
+          <div className="border-b border-[#262626] pb-3">
+            <h1 className="flex items-center gap-2 text-lg font-bold text-white">
+              <Newspaper className="h-5 w-5 text-[#3db4f2]" />
+              ข่าวสารและประกาศใหม่ ({headlines.length})
+            </h1>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {headlines.map((h) => (
               <article
-                key={h.id}
-                className="flex flex-col overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e]"
+                key={`${h.id}-${h.title}`}
+                className="flex flex-col overflow-hidden rounded-lg border border-[#2a2a2a] bg-[#1a1a1a]"
               >
                 {h.image_url && (
                   <img
@@ -367,11 +324,11 @@ export default function DoAnimeHomePage() {
                   />
                 )}
                 <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="rounded bg-[#3db4f2]/20 px-2 py-0.5 font-bold text-[#3db4f2]">
+                  <div className="flex items-center justify-between text-[11px] text-[#8e8e96]">
+                    <span className="rounded bg-[#242424] px-2 py-0.5 font-semibold text-[#d4d4d8]">
                       {h.category}
                     </span>
-                    <span className="text-[#8e8e96]">{h.source_name}</span>
+                    <span>{h.source_name}</span>
                   </div>
                   <h2 className="mt-2 text-sm font-bold leading-snug text-white">
                     {h.title}
@@ -388,7 +345,7 @@ export default function DoAnimeHomePage() {
                       rel="noopener noreferrer"
                       className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#3db4f2] hover:underline"
                     >
-                      อ่านประกาศต้นฉบับ <ExternalLink className="h-3 w-3" />
+                      อ่านต้นฉบับ <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>
@@ -398,33 +355,33 @@ export default function DoAnimeHomePage() {
         </section>
       )}
 
-      {/* ================= VIEW 4: MY LIST (WATCHLIST) ================= */}
+      {/* ================= VIEW 4: MY LIST ================= */}
       {view === "mylist" && (
         <section className="space-y-4">
           <div className="flex items-center justify-between border-b border-[#262626] pb-3">
-            <h1 className="flex items-center gap-2 text-lg font-extrabold text-white">
+            <h1 className="flex items-center gap-2 text-lg font-bold text-white">
               <Bookmark className="h-5 w-5 text-[#3db4f2]" />
-              รายการของฉัน ({savedWatchlist.length} เรื่อง)
+              รายการของฉัน ({savedWatchlist.length})
             </h1>
             <button
               type="button"
               onClick={() => setView("chart")}
-              className="text-xs font-semibold text-[#3db4f2] hover:underline"
+              className="text-xs font-semibold text-[#a1a1aa] hover:text-white"
             >
-              ← กลับหน้าตารางซีซั่น
+              ← กลับหน้าซีซั่น
             </button>
           </div>
 
           {savedWatchlist.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#333] bg-[#181818] py-14 text-center text-sm text-[#8e8e96]">
-              ยังไม่มีอนิเมะในรายการของคุณ — กดไอคอนบุ๊กมาร์กบนการ์ดหรือในหน้ารายละเอียดเพื่อเพิ่มได้เลย
+            <div className="rounded-lg border border-[#2a2a2a] bg-[#181818] py-14 text-center text-sm text-[#8e8e96]">
+              ยังไม่มีรายการที่บันทึกไว้
             </div>
           ) : (
-            <div className="divide-y divide-[#282828] overflow-hidden rounded-lg border border-[#2c2c2c] bg-[#1e1e1e]">
+            <div className="divide-y divide-[#262626] overflow-hidden rounded-lg border border-[#2a2a2a] bg-[#1a1a1a]">
               {savedWatchlist.map((entry) => (
                 <div
                   key={entry.anime_id}
-                  className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#232323]"
+                  className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-[#202020]"
                 >
                   <div className="flex items-center gap-3">
                     {entry.image_url && (
@@ -432,23 +389,23 @@ export default function DoAnimeHomePage() {
                         <img
                           src={entry.image_url}
                           alt={entry.title}
-                          className="h-14 w-10 rounded border border-[#333] object-cover"
+                          className="h-14 w-10 rounded border border-[#2e2e2e] object-cover"
                         />
                       </Link>
                     )}
                     <div>
                       <Link
                         href={`/anime/${entry.anime_id}`}
-                        className="text-left text-sm font-bold text-[#3db4f2] hover:underline"
+                        className="text-left text-sm font-bold text-white hover:text-[#3db4f2]"
                       >
                         {entry.title}
                       </Link>
                       <p className="mt-0.5 text-xs text-[#a1a1aa]">
-                        {entry.format} ({entry.season_year}) • สถานะ:{" "}
+                        {entry.format} ({entry.season_year}) •{" "}
                         <strong className="text-white">
                           {WATCHLIST_STATUS_TH[entry.status]}
                         </strong>{" "}
-                        • ตอนที่ดู: {entry.episodes_watched}/{entry.total_episodes ?? "?"} • คะแนน:{" "}
+                        • ตอนที่ {entry.episodes_watched}/{entry.total_episodes ?? "?"} •{" "}
                         {entry.user_score > 0 ? `★ ${entry.user_score}/10` : "-"}
                       </p>
                     </div>
@@ -456,14 +413,14 @@ export default function DoAnimeHomePage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/anime/${entry.anime_id}#watchlist-section`}
-                      className="rounded border border-[#3db4f2]/40 bg-[#3db4f2]/15 px-2.5 py-1 text-xs font-bold text-[#3db4f2] hover:bg-[#3db4f2] hover:text-[#0a1924]"
+                      className="rounded border border-[#323232] bg-[#222222] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2c2c2c]"
                     >
-                      ดูรายละเอียด / แก้ไข
+                      แก้ไข
                     </Link>
                     <button
                       type="button"
                       onClick={() => removeWatchlist(entry.anime_id)}
-                      className="rounded border border-[#333] bg-[#141414] px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/15"
+                      className="rounded border border-[#2e2e2e] bg-[#141414] px-2.5 py-1 text-xs text-rose-400 hover:bg-[#242424]"
                     >
                       ลบ
                     </button>
@@ -479,47 +436,36 @@ export default function DoAnimeHomePage() {
       {view === "chart" && (
         <section className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-xl font-extrabold text-white">
-                อนิเมะซีซั่น {SEASON_LABELS_TH[season]} {year}
-                <span className="ml-2 text-sm font-semibold text-[#3db4f2]">
-                  ({filteredSeasonal.length} เรื่อง)
-                </span>
-              </h1>
-              <p className="text-xs text-[#9e9e9e]">
-                {activeTab === "Static"
-                  ? "โหมดมุมมองนิ่ง: ซ่อนตัวนับเวลาถอยหลัง"
-                  : "คัดกรองเฉพาะเรื่องที่ออกอากาศจริงในซีซั่นนี้ พร้อมคะแนนรับรอง MyAnimeList & AniList"}
-              </p>
-            </div>
-
-            {/* Streaming Platform Filter Row */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8e8e96]">
-                <PlayCircle className="h-3.5 w-3.5 text-[#3db4f2]" />
-                สตรีมมิง:
+            <h1 className="text-xl font-bold text-white">
+              {SEASON_LABELS_TH[season]} {year}
+              <span className="ml-2 text-sm font-medium text-[#8e8e96]">
+                ({filteredSeasonal.length} เรื่อง)
               </span>
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setSelectedPlatform("All")}
-                className={`rounded border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   selectedPlatform === "All"
-                    ? "border-[#3db4f2] bg-[#3db4f2] text-[#0a1924]"
-                    : "border-[#303030] bg-[#1c1c1c] text-[#b4b4bc] hover:text-white"
+                    ? "border-[#3db4f2] bg-[#3db4f2] text-[#111111]"
+                    : "border-[#2c2c2c] bg-[#1a1a1a] text-[#a1a1aa] hover:text-white"
                 }`}
               >
                 ทั้งหมด
               </button>
               {STREAMING_PLATFORMS.map((p) => {
                 const active = selectedPlatform === p;
-                const cls = PLATFORM_COLORS[p] ?? "border-[#333] bg-[#1c1c1c] text-white";
                 return (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setSelectedPlatform(p)}
-                    className={`rounded border px-2 py-0.5 text-[11px] font-bold transition-colors ${
-                      active ? "border-[#3db4f2] bg-[#3db4f2] text-[#0a1924]" : cls
+                    className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      active
+                        ? "border-[#3db4f2] bg-[#3db4f2] text-[#111111]"
+                        : "border-[#2c2c2c] bg-[#1a1a1a] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
                     }`}
                   >
                     {p}
@@ -529,17 +475,13 @@ export default function DoAnimeHomePage() {
             </div>
           </div>
 
-          {/* 3-Column Anime Grid with Text-Free Skeleton */}
           {loading ? (
             <AnimeGridSkeleton count={6} />
           ) : filteredSeasonal.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#303030] bg-[#181818] py-16 text-center">
-              <Tv className="h-9 w-9 text-[#555]" />
-              <p className="mt-3 text-sm font-bold text-white">
-                ไม่พบอนิเมะที่ตรงกับตัวกรองใน {SEASON_LABELS_TH[season]} {year}
-              </p>
-              <p className="mt-1 text-xs text-[#8e8e96]">
-                ลองเปลี่ยนแท็บเป็นทั้งหมด หรือเลือกซีซั่นอื่นที่มีข้อมูลรับรอง
+            <div className="flex flex-col items-center justify-center rounded-lg border border-[#2a2a2a] bg-[#181818] py-16 text-center">
+              <Tv className="h-8 w-8 text-[#52525b]" />
+              <p className="mt-3 text-sm font-semibold text-white">
+                ไม่พบอนิเมะในตัวกรองนี้
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
@@ -549,9 +491,9 @@ export default function DoAnimeHomePage() {
                     setSelectedPlatform("All");
                     setSearchQuery("");
                   }}
-                  className="rounded-md bg-[#3db4f2] px-3.5 py-1.5 text-xs font-bold text-[#0a1924] hover:bg-[#5cc3f7]"
+                  className="rounded-md bg-[#3db4f2] px-3.5 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#5cc3f7]"
                 >
-                  แสดงทั้งหมดในซีซั่นนี้
+                  แสดงทั้งหมด
                 </button>
                 <button
                   type="button"
@@ -560,9 +502,9 @@ export default function DoAnimeHomePage() {
                     setSearchQuery("");
                     setSeasonYear(current.year, current.season);
                   }}
-                  className="rounded-md border border-[#333] bg-[#1e1e1e] px-3.5 py-1.5 text-xs font-semibold text-[#d4d4d8] hover:text-white"
+                  className="rounded-md border border-[#303030] bg-[#1e1e1e] px-3.5 py-1.5 text-xs font-semibold text-[#d4d4d8] hover:text-white"
                 >
-                  กลับสู่ซีซั่นปัจจุบัน ({SEASON_LABELS_TH[current.season]} {current.year})
+                  กลับซีซั่นปัจจุบัน
                 </button>
               </div>
             </div>

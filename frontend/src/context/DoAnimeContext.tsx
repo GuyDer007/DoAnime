@@ -7,8 +7,10 @@ import {
   fetchLiveWeeklySchedule,
   fetchVerifiedSeasonLive,
   getCurrentSeasonYear,
-  getSeedCatalog,
-  getSeedHeadlines,
+  getSyncedAllAnime,
+  getSyncedHeadlines,
+  getSyncedSchedule,
+  getSyncedSeason,
   isCurrentlyAiring,
   SEASONS_ORDER,
   syncWatchlistBackend,
@@ -77,7 +79,7 @@ const VALID_SEASONS: SeasonName[] = ["winter", "spring", "summer", "fall"];
 
 function buildInitialArchive(initialSeasonAnime?: AnimeItem[]): AnimeItem[] {
   const map = new Map<number, AnimeItem>();
-  for (const s of getSeedCatalog()) map.set(s.id, s);
+  for (const s of getSyncedAllAnime()) map.set(s.id, s);
   for (const item of initialSeasonAnime ?? []) map.set(item.id, item);
   return Array.from(map.values());
 }
@@ -98,7 +100,7 @@ export function DoAnimeProvider({
   const fallback = getCurrentSeasonYear();
   const startYear = initialYear ?? fallback.year;
   const startSeason = initialSeason ?? fallback.season;
-  const maxYear = Math.max(2026, fallback.year);
+  const maxYear = Math.max(2027, fallback.year + 1);
 
   const [view, setViewState] = useState<NavView>("chart");
   const [year, setYear] = useState<number>(startYear);
@@ -113,22 +115,25 @@ export function DoAnimeProvider({
   const archiveRef = useRef<AnimeItem[]>(allArchiveAnime);
   archiveRef.current = allArchiveAnime;
 
-  const [seasonAnime, setSeasonAnime] = useState<AnimeItem[]>(() =>
-    initialSeasonAnime && initialSeasonAnime.length > 0
-      ? initialSeasonAnime
-      : getSeedCatalog().filter(
-          (a) => a.season_year === startYear && a.season === startSeason
-        )
-  );
+  const [seasonAnime, setSeasonAnime] = useState<AnimeItem[]>(() => {
+    if (initialSeasonAnime && initialSeasonAnime.length > 0) return initialSeasonAnime;
+    const synced = getSyncedSeason(startYear, startSeason);
+    if (synced.length > 0) return synced;
+    return getSyncedAllAnime().filter(
+      (a) => a.season_year === startYear && a.season === startSeason
+    );
+  });
 
-  const [scheduleAnime, setScheduleAnime] = useState<AnimeItem[]>(() =>
-    (initialSeasonAnime ?? []).filter((a) => isCurrentlyAiring(a) && Boolean(a.broadcast_day_th))
-  );
+  const [scheduleAnime, setScheduleAnime] = useState<AnimeItem[]>(() => {
+    const syncedSched = getSyncedSchedule();
+    if (syncedSched.length > 0) return syncedSched;
+    return (initialSeasonAnime ?? []).filter((a) => isCurrentlyAiring(a) && Boolean(a.broadcast_day_th));
+  });
   const [scheduleLoading, setScheduleLoading] = useState<boolean>(false);
-  const scheduleLoadedRef = useRef<boolean>(false);
+  const scheduleLoadedRef = useRef<boolean>(getSyncedSchedule().length > 0);
 
   const [headlines, setHeadlines] = useState<HeadlineItem[]>(() =>
-    initialHeadlines && initialHeadlines.length > 0 ? initialHeadlines : getSeedHeadlines()
+    initialHeadlines && initialHeadlines.length > 0 ? initialHeadlines : getSyncedHeadlines()
   );
   const [loading, setLoading] = useState<boolean>(
     !initialIsLive && (!initialSeasonAnime || initialSeasonAnime.length === 0)
@@ -263,6 +268,15 @@ export function DoAnimeProvider({
       const silent = options?.silent ?? false;
       const seasonKey = `${targetYear}-${targetSeason}`;
       const reqId = ++activeReqRef.current;
+
+      const syncedStatic = !forceLive ? getSyncedSeason(targetYear, targetSeason) : [];
+      if (syncedStatic.length > 0) {
+        syncedSeasonsRef.current.add(seasonKey);
+        setSeasonAnime(syncedStatic);
+        mergeIntoArchive(syncedStatic);
+        setLoading(false);
+        return;
+      }
 
       if (!forceLive && syncedSeasonsRef.current.has(seasonKey)) {
         const fromArchive = archiveRef.current.filter(

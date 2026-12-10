@@ -1,0 +1,40 @@
+name: DoAnime Daily Anime & News Sync
+
+on:
+  schedule:
+    # Run every day at 08:00 Thailand time (GMT+7) = 01:00 UTC
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run daily anime & news sync script
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/daily-sync.mjs
+
+      - name: Commit and push updated data & daily summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/data/synced-anime.json reports/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          TODAY=$(TZ="Asia/Bangkok" date +"%Y-%m-%d")
+          git commit -m "chore(sync): daily anime & news update (${TODAY})"
+          git push
