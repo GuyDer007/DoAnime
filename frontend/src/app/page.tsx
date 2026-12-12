@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   CalendarDays,
@@ -18,6 +18,7 @@ import {
   ANIME_ERAS,
   DAY_LABELS_TH,
   DAYS_ORDER,
+  fetchStaticYearArchive,
   getCurrentSeasonYear,
   isCurrentlyAiring,
   STREAMING_PLATFORMS,
@@ -54,6 +55,7 @@ export default function DoAnimeHomePage() {
 
   const [selectedEraId, setSelectedEraId] = useState<string>("1963-1979");
   const [selectedScheduleDay, setSelectedScheduleDay] = useState<string>("All");
+  const [eraExtraAnime, setEraExtraAnime] = useState<AnimeItem[]>([]);
 
   const current = getCurrentSeasonYear();
 
@@ -100,13 +102,59 @@ export default function DoAnimeHomePage() {
     [selectedEraId]
   );
 
-  const eraAnime = useMemo(
-    () =>
-      allArchiveAnime
-        .filter((a) => a.season_year >= activeEra.startYear && a.season_year <= activeEra.endYear)
-        .sort((a, b) => a.season_year - b.season_year),
-    [allArchiveAnime, activeEra]
-  );
+  // Load real archive highlights for the selected era from static /data/years/{year}.json
+  useEffect(() => {
+    if (view !== "browse") return;
+    let cancelled = false;
+    const sampleYears: number[] = [];
+    const span = activeEra.endYear - activeEra.startYear;
+    const step = span > 10 ? 3 : 2;
+    for (let y = activeEra.startYear; y <= activeEra.endYear; y += step) {
+      sampleYears.push(y);
+    }
+    if (!sampleYears.includes(activeEra.highlightYear)) {
+      sampleYears.push(activeEra.highlightYear);
+    }
+    if (!sampleYears.includes(activeEra.endYear)) {
+      sampleYears.push(activeEra.endYear);
+    }
+
+    void Promise.all(sampleYears.map((y) => fetchStaticYearArchive(y))).then((results) => {
+      if (cancelled) return;
+      const all: AnimeItem[] = [];
+      for (const yearSeasons of results) {
+        if (!yearSeasons) continue;
+        for (const list of Object.values(yearSeasons)) {
+          if (Array.isArray(list)) all.push(...list);
+        }
+      }
+      const topByPopularity = all
+        .sort((a, b) => (b.members || 0) - (a.members || 0))
+        .slice(0, 24);
+      setEraExtraAnime(topByPopularity);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [view, activeEra]);
+
+  const eraAnime = useMemo(() => {
+    const map = new Map<number, AnimeItem>();
+    for (const a of allArchiveAnime) {
+      if (a.season_year >= activeEra.startYear && a.season_year <= activeEra.endYear) {
+        map.set(a.id, a);
+      }
+    }
+    for (const a of eraExtraAnime) {
+      if (a.season_year >= activeEra.startYear && a.season_year <= activeEra.endYear && !map.has(a.id)) {
+        map.set(a.id, a);
+      }
+    }
+    return Array.from(map.values())
+      .sort((a, b) => (b.members || 0) - (a.members || 0))
+      .slice(0, 24);
+  }, [allArchiveAnime, eraExtraAnime, activeEra]);
 
   const scheduleByDay = useMemo(() => {
     const map: Record<string, AnimeItem[]> = {};

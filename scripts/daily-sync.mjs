@@ -33,6 +33,8 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 
 const DATA_FILE = path.join(ROOT_DIR, "frontend", "src", "data", "synced-anime.json");
+const YEARS_DIR = path.join(ROOT_DIR, "frontend", "public", "data", "years");
+const YEARS_INDEX_FILE = path.join(YEARS_DIR, "index.json");
 const REPORTS_DIR = path.join(ROOT_DIR, "reports");
 const HISTORY_DIR = path.join(REPORTS_DIR, "history");
 const LATEST_REPORT_FILE = path.join(REPORTS_DIR, "latest-summary.md");
@@ -1167,6 +1169,70 @@ async function main() {
   fs.writeFileSync(DATA_FILE, JSON.stringify(nextStore, null, 2) + "\n", "utf8");
   fs.writeFileSync(LATEST_REPORT_FILE, markdown, "utf8");
   fs.writeFileSync(path.join(HISTORY_DIR, `${nowInfo.dateStr}.md`), markdown, "utf8");
+
+  // Also update per-year static archive files for current & next season
+  fs.mkdirSync(YEARS_DIR, { recursive: true });
+  for (const target of [seasonsInfo.current, seasonsInfo.next]) {
+    const yFile = path.join(YEARS_DIR, `${target.year}.json`);
+    let yearDoc = {
+      year: target.year,
+      updated_at: nowInfo.isoUtc,
+      sources: ["AniList GraphQL", "Jikan API v4 (MyAnimeList)"],
+      seasons: { winter: [], spring: [], summer: [], fall: [] },
+    };
+    if (fs.existsSync(yFile)) {
+      try {
+        yearDoc = JSON.parse(fs.readFileSync(yFile, "utf8"));
+      } catch {
+        // start clean
+      }
+    }
+    yearDoc.updated_at = nowInfo.isoUtc;
+    yearDoc.seasons = yearDoc.seasons || { winter: [], spring: [], summer: [], fall: [] };
+    if ((nextStore.seasons[target.key] || []).length > 0) {
+      yearDoc.seasons[target.season] = nextStore.seasons[target.key];
+      fs.writeFileSync(yFile, JSON.stringify(yearDoc), "utf8");
+    }
+  }
+
+  // Keep years/index.json manifest up to date if per-year files exist
+  const yearFiles = fs.readdirSync(YEARS_DIR).filter((f) => /^\d{4}\.json$/.test(f)).sort();
+  if (yearFiles.length > 0) {
+    const yearsSummary = {};
+    let totalAnime = 0;
+    for (const yf of yearFiles) {
+      try {
+        const yd = JSON.parse(fs.readFileSync(path.join(YEARS_DIR, yf), "utf8"));
+        const c = {
+          winter: (yd.seasons?.winter || []).length,
+          spring: (yd.seasons?.spring || []).length,
+          summer: (yd.seasons?.summer || []).length,
+          fall: (yd.seasons?.fall || []).length,
+        };
+        const t = c.winter + c.spring + c.summer + c.fall;
+        totalAnime += t;
+        yearsSummary[String(yd.year)] = { ...c, total: t };
+      } catch {
+        // skip
+      }
+    }
+    fs.writeFileSync(
+      YEARS_INDEX_FILE,
+      JSON.stringify(
+        {
+          updated_at: nowInfo.isoUtc,
+          min_year: Number(yearFiles[0].replace(".json", "")),
+          max_year: Number(yearFiles[yearFiles.length - 1].replace(".json", "")),
+          years_count: Object.keys(yearsSummary).length,
+          total_anime: totalAnime,
+          years: yearsSummary,
+        },
+        null,
+        2
+      ) + "\n",
+      "utf8"
+    );
+  }
 
   await sendDiscordWebhookIfConfigured(markdown, nowInfo, diff);
 

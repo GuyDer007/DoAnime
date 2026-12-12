@@ -165,11 +165,11 @@ export const ANIME_ERAS: AnimeEra[] = [
       "ยุคที่อนิเมะขยายฐานผู้ชมทั่วโลกอย่างก้าวกระโดด เช่น Attack on Titan, Steins;Gate และ Demon Slayer",
   },
   {
-    id: "2020-2026",
+    id: "2020-2027",
     label: "ยุคสตรีมมิงซิมัลคาสต์ (Modern Streaming Era)",
     yearsLabel: "2020 – ปัจจุบัน",
     startYear: 2020,
-    endYear: 2026,
+    endYear: 2027,
     highlightYear: 2023,
     highlightSeason: "fall",
     description:
@@ -236,7 +236,34 @@ export function getSyncedUpdatedLabel(): string | null {
 // Module-level fast in-memory caches (avoid repeated fetches across navigations)
 const detailMemoryCache = new Map<number, AnimeItem>();
 const seasonMemoryCache = new Map<string, { items: AnimeItem[]; sourceLabel: string; ts: number }>();
+const yearFileCache = new Map<number, Partial<Record<SeasonName, AnimeItem[]>>>();
 const MEMORY_TTL_MS = 15 * 60 * 1000;
+
+/** Load static per-year archive JSON (`/data/years/{year}.json`) served directly from CDN. */
+export async function fetchStaticYearArchive(
+  year: number
+): Promise<Partial<Record<SeasonName, AnimeItem[]>> | null> {
+  const hit = yearFileCache.get(year);
+  if (hit) return hit;
+
+  if (typeof window === "undefined") return null;
+
+  try {
+    const res = await fetchWithTimeout(`/data/years/${year}.json`, { cache: "force-cache" }, 4000);
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      year?: number;
+      seasons?: Partial<Record<SeasonName, AnimeItem[]>>;
+    };
+    if (data?.seasons) {
+      yearFileCache.set(year, data.seasons);
+      return data.seasons;
+    }
+  } catch {
+    // Archive file not available -> caller falls back to live API
+  }
+  return null;
+}
 
 export function formatCompactNumber(value?: number | null): string {
   if (!value || value <= 0) return "-";
@@ -1270,6 +1297,24 @@ export async function fetchVerifiedSeasonLive(
     const cached = seasonMemoryCache.get(cacheKey);
     if (cached && Date.now() - cached.ts < MEMORY_TTL_MS && cached.items.length > 0) {
       return { items: cached.items, sourceLabel: cached.sourceLabel, isLive: true };
+    }
+
+    // 0) Instant static per-year archive (/data/years/{year}.json — 1963 to 2027)
+    const syncedDirect = getSyncedSeason(year, season);
+    if (syncedDirect.length > 0) {
+      const enriched = enrichMatchingSeedThai(syncedDirect);
+      const label = "คลังข้อมูลอนิเมะ (AniList + MAL)";
+      seasonMemoryCache.set(cacheKey, { items: enriched, sourceLabel: label, ts: Date.now() });
+      return { items: enriched, sourceLabel: label, isLive: true };
+    }
+
+    const staticYear = await fetchStaticYearArchive(year);
+    const staticSeason = staticYear?.[season];
+    if (Array.isArray(staticSeason) && staticSeason.length > 0) {
+      const enriched = enrichMatchingSeedThai(staticSeason);
+      const label = "คลังข้อมูลอนิเมะ (AniList + MAL)";
+      seasonMemoryCache.set(cacheKey, { items: enriched, sourceLabel: label, ts: Date.now() });
+      return { items: enriched, sourceLabel: label, isLive: true };
     }
   }
 

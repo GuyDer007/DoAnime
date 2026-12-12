@@ -1,0 +1,464 @@
+{
+  "updated_at": "2026-12-12T06:18:05.710Z",
+  "min_year": 1963,
+  "max_year": 2027,
+  "years_count": 65,
+  "total_anime": 7133,
+  "years": {
+    "1963": {
+      "winter": 1,
+      "spring": 1,
+      "summer": 0,
+      "fall": 5,
+      "total": 7
+    },
+    "1964": {
+      "winter": 2,
+      "spring": 1,
+      "summer": 4,
+      "fall": 2,
+      "total": 9
+    },
+    "1965": {
+      "winter": 3,
+      "spring": 6,
+      "summer": 4,
+      "fall": 5,
+      "total": 18
+    },
+    "1966": {
+      "winter": 2,
+      "spring": 4,
+      "summer": 3,
+      "fall": 6,
+      "total": 15
+    },
+    "1967": {
+      "winter": 4,
+      "spring": 9,
+      "summer": 3,
+      "fall": 5,
+      "total": 21
+    },
+    "1968": {
+      "winter": 3,
+      "spring": 8,
+      "summer": 3,
+      "fall": 9,
+      "total": 23
+    },
+    "1969": {
+      "winter": 5,
+      "spring": 8,
+      "summer": 3,
+      "fall": 11,
+      "total": 27
+    },
+    "1970": {
+      "winter": 1,
+      "spring": 14,
+      "summer": 4,
+      "fall": 8,
+      "total": 27
+    },
+    "1971": {
+      "winter": 4,
+      "spring": 6,
+      "summer": 2,
+      "fall": 11,
+      "total": 23
+    },
+    "1972": {
+      "winter": 3,
+      "spring": 5,
+      "summer": 2,
+      "fall": 9,
+      "total": 19
+    },
+    "1973": {
+      "winter": 5,
+      "spring": 6,
+      "summer": 1,
+      "fall": 9,
+      "total": 21
+    },
+    "1974": {
+      "winter": 4,
+      "spring": 9,
+      "summer": 4,
+      "fall": 9,
+      "total": 26
+    },
+    "1975": {
+      "winter": 3,
+      "spring": 10,
+      "summer": 4,
+      "fall": 10,
+      "total": 27
+    },
+    "1976": {
+      "winter": 4,
+      "spring": 10,
+      "summer": 4,
+      "fall": 13,
+      "total": 31
+    },
+    "1977": {
+      "winter": 3,
+      "spring": 8,
+      "summer": 7,
+      "fall": 19,
+      "total": 37
+    },
+    "1978": {
+      "winter": 3,
+      "spring": 12,
+      "summer": 12,
+      "fall": 14,
+      "total": 41
+    },
+    "1979": {
+      "winter": 14,
+      "spring": 18,
+      "summer": 18,
+      "fall": 19,
+      "total": 69
+    },
+    "1980": {
+      "winter": 15,
+      "spring": 19,
+      "summer": 12,
+      "fall": 15,
+      "total": 61
+    },
+    "1981": {
+      "winter": 13,
+      "spring": 23,
+      "summer": 17,
+      "fall": 20,
+      "total": 73
+    },
+    "1982": {
+      "winter": 11,
+      "spring": 25,
+      "summer": 17,
+      "fall": 20,
+      "total": 73
+    },
+    "1983": {
+      "winter": 16,
+      "spring": 25,
+      "summer": 27,
+      "fall": 16,
+      "total": 84
+    },
+    "1984": {
+      "winter": 14,
+      "spring": 24,
+      "summer": 20,
+      "fall": 18,
+      "total": 76
+    },
+    "1985": {
+      "winter": 9,
+      "spring": 24,
+      "summer": 25,
+      "fall": 33,
+      "total": 91
+    },
+    "1986": {
+      "winter": 15,
+      "spring": 35,
+      "summer": 34,
+      "fall": 31,
+      "total": 115
+    },
+    "1987": {
+      "winter": 14,
+      "spring": 34,
+      "summer": 23,
+      "fall": 40,
+      "total": 111
+    },
+    "1988": {
+      "winter": 18,
+      "spring": 39,
+      "summer": 27,
+      "fall": 34,
+      "total": 118
+    },
+    "1989": {
+      "winter": 16,
+      "spring": 40,
+      "summer": 32,
+      "fall": 40,
+      "total": 128
+    },
+    "1990": {
+      "winter": 23,
+      "spring": 40,
+      "summer": 38,
+      "fall": 40,
+      "total": 141
+    },
+    "1991": {
+      "winter": 22,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 142
+    },
+    "1992": {
+      "winter": 21,
+      "spring": 37,
+      "summer": 40,
+      "fall": 40,
+      "total": 138
+    },
+    "1993": {
+      "winter": 23,
+      "spring": 35,
+      "summer": 34,
+      "fall": 40,
+      "total": 132
+    },
+    "1994": {
+      "winter": 22,
+      "spring": 40,
+      "summer": 40,
+      "fall": 38,
+      "total": 140
+    },
+    "1995": {
+      "winter": 28,
+      "spring": 38,
+      "summer": 32,
+      "fall": 36,
+      "total": 134
+    },
+    "1996": {
+      "winter": 31,
+      "spring": 40,
+      "summer": 35,
+      "fall": 36,
+      "total": 142
+    },
+    "1997": {
+      "winter": 20,
+      "spring": 40,
+      "summer": 30,
+      "fall": 34,
+      "total": 124
+    },
+    "1998": {
+      "winter": 31,
+      "spring": 40,
+      "summer": 35,
+      "fall": 40,
+      "total": 146
+    },
+    "1999": {
+      "winter": 30,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 150
+    },
+    "2000": {
+      "winter": 29,
+      "spring": 40,
+      "summer": 34,
+      "fall": 40,
+      "total": 143
+    },
+    "2001": {
+      "winter": 25,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 145
+    },
+    "2002": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 39,
+      "fall": 40,
+      "total": 159
+    },
+    "2003": {
+      "winter": 38,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 158
+    },
+    "2004": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2005": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2006": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2007": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2008": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2009": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2010": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2011": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2012": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2013": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2014": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2015": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2016": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2017": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2018": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2019": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2020": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2021": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2022": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2023": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2024": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2025": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2026": {
+      "winter": 40,
+      "spring": 40,
+      "summer": 40,
+      "fall": 40,
+      "total": 160
+    },
+    "2027": {
+      "winter": 40,
+      "spring": 36,
+      "summer": 9,
+      "fall": 3,
+      "total": 88
+    }
+  }
+}
