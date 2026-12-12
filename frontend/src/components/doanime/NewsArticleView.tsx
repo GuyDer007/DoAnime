@@ -11,6 +11,7 @@ import {
   Newspaper,
 } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
+import { resolveDisplayImage } from "@/lib/imageHelper";
 import { hasThaiCharacters } from "@/lib/thaiLabels";
 import type { HeadlineItem } from "@/types/doanime";
 
@@ -48,6 +49,7 @@ export function NewsArticleView({ newsId, initialItem }: NewsArticleViewProps) {
   const [titleEn, setTitleEn] = useState<string>(matched?.title ?? "");
   const [titleTh, setTitleTh] = useState<string>(matched?.title_th ?? matched?.title ?? "");
   const [imageUrl, setImageUrl] = useState<string | null>(matched?.image_url ?? null);
+  const [imgFailed, setImgFailed] = useState<boolean>(false);
   const [paragraphsEn, setParagraphsEn] = useState<string[]>(() =>
     splitParagraphs(matched?.content || matched?.summary)
   );
@@ -155,6 +157,8 @@ export function NewsArticleView({ newsId, initialItem }: NewsArticleViewProps) {
     !hasThaiCharacters(titleEn) && hasThaiCharacters(titleTh);
   const otherNews = headlines.filter((h) => Number(h.id) !== newsId).slice(0, 6);
 
+  const resolvedImage = resolveDisplayImage(imageUrl);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {/* Top Bar */}
@@ -190,12 +194,14 @@ export function NewsArticleView({ newsId, initialItem }: NewsArticleViewProps) {
 
       {/* Article Container */}
       <article className="overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#181818]">
-        {imageUrl && (
-          <div className="max-h-[380px] w-full overflow-hidden border-b border-[#262626] bg-[#121212]">
+        {resolvedImage && !imgFailed && (
+          <div className="max-h-[420px] w-full overflow-hidden border-b border-[#262626] bg-[#121212]">
             <img
-              src={imageUrl}
+              src={resolvedImage}
               alt={displayedTitle}
-              className="h-full max-h-[380px] w-full object-cover"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-full max-h-[420px] w-full object-cover"
             />
           </div>
         )}

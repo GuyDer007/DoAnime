@@ -44,6 +44,8 @@ const JIKAN_BASE = "https://api.jikan.moe/v4";
 const ANN_RSS_URL = "https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us";
 
 const DRY_RUN = process.argv.includes("--dry-run");
+const REFRESH_NEWS = process.argv.includes("--refresh-news");
+let JIKAN_AVAILABLE = true;
 
 const SEASONS_ORDER = ["winter", "spring", "summer", "fall"];
 const SEASON_MONTHS = {
@@ -152,6 +154,7 @@ function cleanHtml(raw) {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/\(Source:\s*[^)]+\)/gi, "")
     .replace(/\[Written by MAL Rewrite\]/gi, "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
@@ -368,12 +371,13 @@ async function fetchAnilistSeason(year, season) {
 }
 
 async function fetchJikanSeason(year, season) {
+  if (!JIKAN_AVAILABLE) return [];
   try {
     const url = `${JIKAN_BASE}/seasons/${year}/${season}?sfw=true&unapproved=false&limit=25`;
-    let res = await fetchWithTimeout(url);
+    let res = await fetchWithTimeout(url, {}, 7000);
     if (res.status === 429) {
       await sleep(1500);
-      res = await fetchWithTimeout(url);
+      res = await fetchWithTimeout(url, {}, 7000);
     }
     if (!res.ok) {
       console.warn(`[Jikan] ${year} ${season} HTTP ${res.status}`);
@@ -599,7 +603,9 @@ async function fetchLiveAiringSchedule() {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query: alQuery }),
     }),
-    fetchWithTimeout(`${JIKAN_BASE}/schedules?sfw=true&limit=25`),
+    JIKAN_AVAILABLE
+      ? fetchWithTimeout(`${JIKAN_BASE}/schedules?sfw=true&limit=25`, {}, 7000)
+      : Promise.resolve({ ok: false }),
   ]);
 
   const alMedia =
@@ -709,41 +715,180 @@ function parseRssTag(block, tag) {
   return m ? cleanHtml(m[1]) : null;
 }
 
-async function translateTextToThai(text) {
-  const trimmed = String(text || "").trim();
-  if (!trimmed || hasThaiText(trimmed)) return trimmed;
-  const chunks = [];
-  let cursor = trimmed;
-  while (cursor.length > 1400) {
-    let splitAt = cursor.lastIndexOf(". ", 1400);
-    if (splitAt < 400) splitAt = cursor.lastIndexOf(" ", 1400);
-    if (splitAt < 200) splitAt = 1400;
-    chunks.push(cursor.slice(0, splitAt + 1).trim());
-    cursor = cursor.slice(splitAt + 1).trim();
+function polishThaiAnimeText(text) {
+  let out = String(text || "");
+  const replacements = [
+    [/นักแสดงพากย์เสียง/g, "นักพากย์"],
+    [/เปิดเผยนักแสดงเพิ่มเติม/g, "เผยรายชื่อนักพากย์เพิ่มเติม"],
+    [/เปิดเผยนักแสดง/g, "เผยรายชื่อนักพากย์"],
+    [/รายชื่อนักแสดง(?:เพิ่มเติม)?/g, "รายชื่อนักพากย์เพิ่มเติม"],
+    [/เผยนักแสดง(?:เพิ่มเติม)?/g, "เผยรายชื่อนักพากย์เพิ่มเติม"],
+    [/ประกาศนักแสดง/g, "ประกาศรายชื่อนักพากย์"],
+    [/นักแสดงเพิ่มเติม/g, "นักพากย์เพิ่มเติม"],
+    [/นักแสดงหลัก/g, "นักพากย์หลัก"],
+    [/นักแสดงใหม่/g, "นักพากย์ใหม่"],
+    [/และนักแสดง/g, "และรายชื่อนักพากย์"],
+    [/ศิลปินปิดท้าย/g, "ศิลปินเพลงปิด (ED)"],
+    [/ศิลปินเปิดเรื่อง/g, "ศิลปินเพลงเปิด (OP)"],
+    [/หล่อเพิ่มเติม/g, "นักพากย์เพิ่มเติม"],
+    [/เผยหล่อ/g, "เผยรายชื่อนักพากย์"],
+    [/วิดีโอส่งเสริมการขายหลัก/g, "วิดีโอโปรโมตหลัก (PV)"],
+    [/วิดีโอส่งเสริมการขาย/g, "วิดีโอโปรโมต (PV)"],
+    [/วิดีโอโปรโมชั่นหลัก/g, "วิดีโอโปรโมตหลัก (PV)"],
+    [/วิดีโอโปรโมชั่น/g, "วิดีโอโปรโมต (PV)"],
+    [/ภาพยนตร์ส่งเสริมการขาย/g, "วิดีโอโปรโมต (PV)"],
+    [/เพลงธีมเปิด/g, "เพลงเปิด (OP)"],
+    [/เพลงเปิดธีม/g, "เพลงเปิด (OP)"],
+    [/เพลงเปิดเรื่อง/g, "เพลงเปิด (OP)"],
+    [/เพลงธีมปิด/g, "เพลงปิด (ED)"],
+    [/เพลงปิดธีม/g, "เพลงปิด (ED)"],
+    [/เพลงปิดท้าย/g, "เพลงปิด (ED)"],
+    [/ศิลปินเพลงธีม/g, "ศิลปินเพลงประกอบ"],
+    [/เพลงธีม/g, "เพลงประกอบ"],
+    [/นิยายเบา/g, "ไลท์โนเวล"],
+    [/นวนิยายเบา/g, "ไลท์โนเวล"],
+    [/การ์ตูนมังงะ/g, "มังงะ"],
+    [/อนิเมะโทรทัศน์/g, "ทีวีอนิเมะ"],
+    [/อะนิเมะ/g, "อนิเมะ"],
+    [/ฤดูกาลที่\s*(\d+)/g, "ซีซั่นที่ $1"],
+    [/ฤดูกาลแรก/g, "ซีซั่นแรก"],
+    [/ฤดูกาลที่สอง/g, "ซีซั่นที่ 2"],
+    [/ฤดูกาลที่สาม/g, "ซีซั่นที่ 3"],
+    [/ฤดูกาลใหม่/g, "ซีซั่นใหม่"],
+    [/ซีซัน/g, "ซีซั่น"],
+    [/การดัดแปลงเป็นอนิเมะ/g, "ฉบับอนิเมะ"],
+    [/การดัดแปลงอนิเมะ/g, "ฉบับอนิเมะ"],
+    [/สตูดิโอแอนิเมชั่น/g, "สตูดิโอผลิตอนิเมะ"],
+    [/การผลิตแอนิเมชั่น/g, "งานสร้างอนิเมะ"],
+    [/พากย์ภาษาอังกฤษ/g, "พากย์อังกฤษ"],
+    [/ซับไตเติ้ลภาษาไทย/g, "ซับไทย"],
+    [/คำบรรยายภาษาไทย/g, "ซับไทย"],
+    [/เปิดตัวครั้งแรกในวันที่/g, "เริ่มออกอากาศวันที่"],
+    [/ออกอากาศครั้งแรกในวันที่/g, "เริ่มออกอากาศวันที่"],
+    [/ฉายรอบปฐมทัศน์ในวันที่/g, "เริ่มฉายวันที่"],
+    [/กำหนดฉายรอบปฐมทัศน์/g, "มีกำหนดออกอากาศ"],
+    [/\(\s+/g, "("],
+    [/\s+\)/g, ")"],
+    [/\s+,/g, ","],
+    [/[ \t]{2,}/g, " "],
+  ];
+  for (const [pattern, repl] of replacements) {
+    out = out.replace(pattern, repl);
   }
-  if (cursor) chunks.push(cursor);
+  return out.replace(/「\s+/g, "「").replace(/\s+」/g, "」").trim();
+}
 
-  const out = [];
-  for (const chunk of chunks) {
-    try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(chunk)}`;
-      const res = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0" } }, 6000);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data?.[0])) {
-          const joined = data[0].map((seg) => (Array.isArray(seg) ? String(seg[0] ?? "") : "")).join("").trim();
-          if (joined) {
-            out.push(joined);
-            continue;
+function protectHeadlineTitle(text) {
+  const tokens = new Map();
+  let masked = text;
+  let idx = 0;
+
+  const titlePrefixRe =
+    /^([A-Z0-9][^,:]{2,60}?)(?=\s+(?:TV Anime|Anime Film|Anime|Manga|Light Novel|Novel|Game)(?:'s|\b))/i;
+  const firstMatch = masked.match(titlePrefixRe);
+  if (firstMatch && firstMatch[1]) {
+    const candidate = firstMatch[1].trim();
+    if (
+      candidate.length >= 3 &&
+      !/^(new|watch|report|review|interview|this week|north american|japanese|anime world|official)/i.test(
+        candidate
+      )
+    ) {
+      const placeholder = `ZXQ${idx++}QXZ`;
+      tokens.set(placeholder, candidate);
+      masked = masked.replace(candidate, placeholder);
+    }
+  }
+
+  for (const qp of [/'([^']{3,50})'/g, /"([^"]{3,50})"/g]) {
+    masked = masked.replace(qp, (full, inner) => {
+      const trimmedInner = String(inner).trim();
+      if (trimmedInner.length < 3 || trimmedInner.includes("ZXQ")) return full;
+      const placeholder = `ZXQ${idx++}QXZ`;
+      tokens.set(placeholder, trimmedInner);
+      return full.replace(inner, placeholder);
+    });
+  }
+
+  return { masked, tokens };
+}
+
+function restoreTokens(text, tokens) {
+  let out = text;
+  for (const [placeholder, orig] of tokens.entries()) {
+    out = out.replace(new RegExp(placeholder, "gi"), orig);
+  }
+  return out;
+}
+
+function splitParagraphIntoChunks(paragraph, maxLen = 1100) {
+  const chunks = [];
+  let remaining = String(paragraph || "").trim();
+  while (remaining.length > maxLen) {
+    let splitAt = -1;
+    for (const sep of [". ", "? ", "! ", "; "]) {
+      const pos = remaining.lastIndexOf(sep, maxLen);
+      if (pos > splitAt && pos >= 300) {
+        splitAt = pos + sep.length - 1;
+      }
+    }
+    if (splitAt < 250) splitAt = remaining.lastIndexOf(" ", maxLen);
+    if (splitAt < 100) splitAt = maxLen;
+    chunks.push(remaining.slice(0, splitAt + 1).trim());
+    remaining = remaining.slice(splitAt + 1).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+async function translateTextToThai(text, options = {}) {
+  const trimmed = cleanHtml(text) || "";
+  if (!trimmed || hasThaiText(trimmed)) return trimmed;
+
+  let toTranslate = trimmed;
+  let tokens = new Map();
+  if (options.isHeadline) {
+    const res = protectHeadlineTitle(trimmed);
+    toTranslate = res.masked;
+    tokens = res.tokens;
+  }
+
+  const paragraphs = toTranslate.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const translatedParas = [];
+
+  for (const para of paragraphs) {
+    const chunks = splitParagraphIntoChunks(para, 1100);
+    const outChunks = [];
+    for (const chunk of chunks) {
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(chunk)}`;
+        const res = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0" } }, 6000);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.[0])) {
+            const joined = data[0]
+              .map((seg) => (Array.isArray(seg) ? String(seg[0] ?? "") : ""))
+              .join("")
+              .trim();
+            if (joined) {
+              outChunks.push(joined);
+              continue;
+            }
           }
         }
+      } catch {
+        // fallback to original chunk
       }
-    } catch {
-      // fallback to original chunk
+      outChunks.push(chunk);
     }
-    out.push(chunk);
+    translatedParas.push(outChunks.join(" "));
   }
-  return out.join(" ");
+
+  let finalTh = translatedParas.join("\n\n");
+  if (tokens.size > 0) {
+    finalTh = restoreTokens(finalTh, tokens);
+  }
+  return polishThaiAnimeText(finalTh);
 }
 
 function extractMeta(html, prop) {
@@ -753,9 +898,43 @@ function extractMeta(html, prop) {
   return m ? cleanHtml(m[1]) : null;
 }
 
+function extractLeadImage(html) {
+  const candidates = [
+    extractMeta(html, "og:image"),
+    extractMeta(html, "twitter:image"),
+  ];
+  const linkImg = html.match(/<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i);
+  if (linkImg?.[1]) candidates.push(linkImg[1]);
+
+  for (const c of candidates) {
+    if (c && /^https?:\/\//i.test(c)) return c;
+    if (c && c.startsWith("//")) return `https:${c}`;
+    if (c && c.startsWith("/")) return `https://www.animenewsnetwork.com${c}`;
+  }
+
+  // Fallback to article thumbnail / CMS image tags (both absolute & relative ANN paths)
+  const absImg = html.match(
+    /<img[^>]+(?:data-src|src)=["']((?:https?:)?\/\/[^"']*animenewsnetwork\.com\/(?:thumbnails|images\/cms)\/[^"']+)["']/i
+  );
+  if (absImg?.[1]) {
+    return absImg[1].startsWith("//") ? `https:${absImg[1]}` : absImg[1];
+  }
+  const relImg = html.match(
+    /<img[^>]+(?:data-src|src)=["'](\/(?:thumbnails|images\/cms)\/[^"']+)["']/i
+  );
+  if (relImg?.[1]) {
+    return `https://www.animenewsnetwork.com${relImg[1]}`;
+  }
+  return null;
+}
+
 async function enrichNewsArticleThai(item, existingMatch) {
-  // Reuse already-fetched full Thai article if available
-  if (existingMatch?.content_th && existingMatch?.title_th) {
+  // Reuse already-fetched full Thai article unless --refresh-news is set or image is still missing on ANN
+  const missingAnnImage =
+    !item.image_url &&
+    !existingMatch?.image_url &&
+    Boolean(item.source_url?.includes("animenewsnetwork.com"));
+  if (!REFRESH_NEWS && !missingAnnImage && existingMatch?.content_th && existingMatch?.title_th) {
     return {
       ...item,
       title_th: existingMatch.title_th,
@@ -766,7 +945,7 @@ async function enrichNewsArticleThai(item, existingMatch) {
     };
   }
 
-  let imageUrl = item.image_url || null;
+  let imageUrl = item.image_url || existingMatch?.image_url || null;
   let fullParagraphs = [];
 
   if (item.source_url && item.source_url.includes("animenewsnetwork.com")) {
@@ -783,8 +962,8 @@ async function enrichNewsArticleThai(item, existingMatch) {
       );
       if (res.ok) {
         const html = await res.text();
-        const ogImg = extractMeta(html, "og:image");
-        if (!imageUrl && ogImg && ogImg.startsWith("http")) imageUrl = ogImg;
+        const leadImg = extractLeadImage(html);
+        if (!imageUrl && leadImg) imageUrl = leadImg;
 
         const meatMatch =
           html.match(/<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<div[^>]+class="[^"]*(?:article-footer|comments|related|social|news-footer)[^"]*"/i) ||
@@ -809,15 +988,27 @@ async function enrichNewsArticleThai(item, existingMatch) {
     }
   }
 
+  if (fullParagraphs.length === 0 && item.content) {
+    fullParagraphs = String(item.content)
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+  if (fullParagraphs.length === 0 && existingMatch?.content) {
+    fullParagraphs = String(existingMatch.content)
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
   if (fullParagraphs.length === 0 && item.summary) {
     fullParagraphs = [item.summary];
   }
 
   const contentEn = fullParagraphs.join("\n\n");
   const [titleTh, summaryTh, ...translatedParas] = await Promise.all([
-    translateTextToThai(item.title),
+    translateTextToThai(item.title, { isHeadline: true }),
     item.summary ? translateTextToThai(item.summary) : Promise.resolve(null),
-    ...fullParagraphs.slice(0, 6).map((p) => translateTextToThai(p)),
+    ...fullParagraphs.slice(0, 10).map((p) => translateTextToThai(p)),
   ]);
   const contentTh = translatedParas.filter(Boolean).join("\n\n") || summaryTh || contentEn;
 
@@ -914,13 +1105,15 @@ async function fetchAnilistUpcomingNews() {
       const sched = m.seasonYear
         ? `${m.season ? `${String(m.season).charAt(0)}${String(m.season).slice(1).toLowerCase()} ` : ""}${m.seasonYear}`
         : "เร็วๆ นี้";
+      const fullDesc = cleanHtml(m.description);
       return {
         id: Number(m.id),
         external_id: `anilist-upcoming:${m.id}`,
         title: `ประกาศอนิเมะใหม่: ${title} (${sched})`,
         summary:
-          cleanHtml(m.description)?.slice(0, 240) ||
+          fullDesc?.slice(0, 260) ||
           `ดัดแปลงจาก ${String(m.source || "Original").replace(/_/g, " ")}`,
+        content: fullDesc || null,
         category: "ประกาศเรื่องใหม่",
         source_name: "AniList",
         source_url: m.siteUrl || null,
@@ -1205,8 +1398,17 @@ async function main() {
   const nowInfo = getThailandNow();
   const seasonsInfo = getCurrentAndNextSeason(nowInfo.year, nowInfo.month);
   console.log(
-    `[DoAnime Daily Sync] Starting (${nowInfo.displayStr}) — Current: ${seasonsInfo.current.key}, Next: ${seasonsInfo.next.key}`
+    `[DoAnime Daily Sync] Starting (${nowInfo.displayStr}) — Current: ${seasonsInfo.current.key}, Next: ${seasonsInfo.next.key}${REFRESH_NEWS ? " [refresh-news]" : ""}`
   );
+
+  // Quick 3s reachability probe for Jikan so unreachable networks don't stall sync
+  try {
+    const probe = await fetchWithTimeout(`${JIKAN_BASE}/seasons/now?limit=1`, {}, 3000);
+    JIKAN_AVAILABLE = probe.ok;
+  } catch {
+    JIKAN_AVAILABLE = false;
+    console.warn("[DoAnime Daily Sync] Jikan API unreachable from this network — using AniList + ANN RSS.");
+  }
 
   const prevStore = loadExistingStore();
 

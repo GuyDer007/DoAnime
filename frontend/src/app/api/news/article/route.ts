@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { translateNaturalThai } from "@/lib/thaiTranslatorServer";
 
 interface CachedArticle {
   title: string;
@@ -20,10 +21,6 @@ const ALLOWED_HOSTS = new Set([
   "myanimelist.net",
   "www.myanimelist.net",
 ]);
-
-function hasThai(text: string): boolean {
-  return /[\u0e00-\u0e7f]/.test(text);
-}
 
 function decodeEntities(raw: string): string {
   return raw
@@ -49,53 +46,6 @@ function stripTags(html: string): string {
   );
 }
 
-async function translateToThai(text: string): Promise<string> {
-  const trimmed = text.trim();
-  if (!trimmed || hasThai(trimmed)) return trimmed;
-
-  // Split very long text into safe chunks (~1400 chars)
-  const chunks: string[] = [];
-  let cursor = trimmed;
-  while (cursor.length > 1400) {
-    let splitAt = cursor.lastIndexOf(". ", 1400);
-    if (splitAt < 400) splitAt = cursor.lastIndexOf(" ", 1400);
-    if (splitAt < 200) splitAt = 1400;
-    chunks.push(cursor.slice(0, splitAt + 1).trim());
-    cursor = cursor.slice(splitAt + 1).trim();
-  }
-  if (cursor) chunks.push(cursor);
-
-  const translatedChunks = await Promise.all(
-    chunks.map(async (chunk) => {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(chunk)}`;
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { "User-Agent": "Mozilla/5.0" },
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data?.[0])) {
-            const out = data[0]
-              .map((seg: unknown) => (Array.isArray(seg) ? String(seg[0] ?? "") : ""))
-              .join("")
-              .trim();
-            if (out) return out;
-          }
-        }
-      } catch {
-        // fallback to chunk
-      }
-      return chunk;
-    })
-  );
-
-  return translatedChunks.join(" ");
-}
-
 function extractMetaContent(html: string, property: string): string | null {
   const re1 = new RegExp(
     `<meta[^>]+(?:property|name)=["']${property}["'][^>]+content=["']([^"']+)["']`,
@@ -109,19 +59,42 @@ function extractMetaContent(html: string, property: string): string | null {
   return m ? decodeEntities(m[1]).trim() : null;
 }
 
+function extractLeadImage(html: string): string | null {
+  const candidates = [
+    extractMetaContent(html, "og:image"),
+    extractMetaContent(html, "twitter:image"),
+  ];
+  for (const c of candidates) {
+    if (c && c.startsWith("http")) return c;
+  }
+
+  // Fallback: first ANN thumbnail / CDN image inside article body
+  const imgMatch =
+    html.match(/(?:data-src|src)=["'](https?:\/\/(?:www\.|cdn\.)?animenewsnetwork\.com\/(?:thumbnails|images\/cms)[^"']+)["']/i) ||
+    html.match(/(?:data-src|src)=["'](\/thumbnails\/[^"']+)["']/i);
+  if (imgMatch?.[1]) {
+    return imgMatch[1].startsWith("http")
+      ? imgMatch[1]
+      : `https://www.animenewsnetwork.com${imgMatch[1]}`;
+  }
+  return null;
+}
+
 function extractArticleParagraphs(html: string, host: string): string[] {
   let scope = html;
 
   if (host.includes("animenewsnetwork.com")) {
-    // ANN article body lives inside `.meat` or `<div class="KonaBody">` or `<article>`
     const meatMatch =
-      html.match(/<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<div[^>]+class="[^"]*(?:article-footer|comments|related|social|news-footer)[^"]*"/i) ||
+      html.match(
+        /<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<div[^>]+class="[^"]*(?:article-footer|comments|related|social|news-footer)[^"]*"/i
+      ) ||
       html.match(/<div[^>]+class="[^"]*KonaBody[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i) ||
       html.match(/<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<\/div>/i) ||
       html.match(/<article[\s\S]*?<\/article>/i);
     if (meatMatch) scope = meatMatch[1] || meatMatch[0];
   } else {
-    const artMatch = html.match(/<article[\s\S]*?<\/article>/i) || html.match(/<main[\s\S]*?<\/main>/i);
+    const artMatch =
+      html.match(/<article[\s\S]*?<\/article>/i) || html.match(/<main[\s\S]*?<\/main>/i);
     if (artMatch) scope = artMatch[0];
   }
 
@@ -132,7 +105,11 @@ function extractArticleParagraphs(html: string, host: string): string[] {
   for (const pHtml of pMatches) {
     const text = stripTags(pHtml);
     if (text.length < 35) continue;
-    if (/^(cookie|subscribe|sign in|login|copyright|all rights reserved|advertisement|source:?\s*$)/i.test(text)) {
+    if (
+      /^(cookie|subscribe|sign in|login|copyright|all rights reserved|advertisement|source:?\s*$)/i.test(
+        text
+      )
+    ) {
       continue;
     }
     if (seen.has(text)) continue;
@@ -188,12 +165,11 @@ export async function POST(req: NextRequest) {
         if (res.ok) {
           const html = await res.text();
           const ogTitle = extractMetaContent(html, "og:title");
-          const ogImg = extractMetaContent(html, "og:image");
           const ogDesc = extractMetaContent(html, "og:description");
           const pubTime = extractMetaContent(html, "article:published_time");
 
           if (ogTitle && !extractedTitle) extractedTitle = ogTitle;
-          if (ogImg && ogImg.startsWith("http")) imageUrl = ogImg;
+          imageUrl = extractLeadImage(html);
           if (pubTime) publishedAt = pubTime;
 
           paragraphs = extractArticleParagraphs(html, parsedUrl.hostname.toLowerCase());
@@ -202,7 +178,7 @@ export async function POST(req: NextRequest) {
           }
         }
       } catch {
-        // Graceful fallback to summary below
+        // Graceful fallback
       }
     }
 
@@ -213,11 +189,12 @@ export async function POST(req: NextRequest) {
         .filter(Boolean);
     }
 
-    const title_th = extractedTitle ? await translateToThai(extractedTitle) : "";
-    // Batch-translate paragraphs (up to 14 paragraphs in parallel)
-    const paragraphs_th = await Promise.all(
-      paragraphs.slice(0, 14).map((p) => translateToThai(p))
-    );
+    const [title_th, ...paragraphs_th] = await Promise.all([
+      extractedTitle
+        ? translateNaturalThai(extractedTitle, { isHeadline: true })
+        : Promise.resolve(""),
+      ...paragraphs.slice(0, 14).map((p) => translateNaturalThai(p)),
+    ]);
 
     const payload: CachedArticle = {
       title: extractedTitle,

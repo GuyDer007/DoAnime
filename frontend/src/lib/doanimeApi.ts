@@ -281,6 +281,7 @@ function cleanHtml(raw?: string | null): string | null {
   const cleaned = raw
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
+    .replace(/\(Source:\s*[^)]+\)/gi, "")
     .replace(/\[Written by MAL Rewrite\]/gi, "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
@@ -2391,7 +2392,11 @@ export async function fetchAnimeDetail(
       rating: jk?.rating ?? base?.rating ?? null,
       synopsis: hasThaiText(base?.synopsis)
         ? base!.synopsis
-        : cleanHtml(jk?.synopsis || al?.description) ?? base?.synopsis ?? null,
+        : (() => {
+            const fullLive = cleanHtml(jk?.synopsis || al?.description);
+            if (fullLive && fullLive.length >= (base?.synopsis?.length ?? 0)) return fullLive;
+            return fullLive ?? base?.synopsis ?? null;
+          })(),
       background: hasThaiText(base?.background)
         ? base!.background
         : cleanHtml(jk?.background) ?? base?.background ?? null,

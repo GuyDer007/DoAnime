@@ -24,7 +24,8 @@ export function SeasonBar() {
     setView,
   } = useDoAnime();
 
-  if (pathname?.startsWith("/anime/") || pathname?.startsWith("/news/")) {
+  // Show SeasonBar ONLY on the Seasonal Anime view ("อนิเมะรายซีซั่น")
+  if (pathname !== "/" || view !== "chart") {
     return null;
   }
 

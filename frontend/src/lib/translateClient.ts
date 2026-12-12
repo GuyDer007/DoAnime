@@ -3,7 +3,15 @@
 import { hasThaiCharacters } from "@/lib/thaiLabels";
 
 const memCache = new Map<string, string>();
-const STORAGE_KEY = "doanime_th_translations_v1";
+const STORAGE_KEY = "doanime_th_translations_v2";
+
+function hashString(str: string): string {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+  }
+  return `${str.length}:${h.toString(36)}`;
+}
 
 function readStorageCache(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -20,7 +28,7 @@ function writeStorageCache(key: string, value: string): void {
   try {
     const current = readStorageCache();
     const keys = Object.keys(current);
-    if (keys.length > 150) {
+    if (keys.length > 120) {
       delete current[keys[0]];
     }
     current[key] = value;
@@ -30,14 +38,18 @@ function writeStorageCache(key: string, value: string): void {
   }
 }
 
-function makeCacheKey(text: string): string {
-  return text.trim().slice(0, 160);
+function makeCacheKey(text: string, isHeadline = false): string {
+  const trimmed = text.trim();
+  return `${isHeadline ? "H:" : "B:"}${hashString(trimmed)}`;
 }
 
-export function getCachedThaiTranslation(text?: string | null): string | null {
+export function getCachedThaiTranslation(
+  text?: string | null,
+  isHeadline = false
+): string | null {
   if (!text) return null;
   if (hasThaiCharacters(text)) return text;
-  const key = makeCacheKey(text);
+  const key = makeCacheKey(text, isHeadline);
   const fromMem = memCache.get(key);
   if (fromMem) return fromMem;
   const fromStore = readStorageCache()[key];
@@ -48,7 +60,11 @@ export function getCachedThaiTranslation(text?: string | null): string | null {
   return null;
 }
 
-export async function translateTextsToThai(texts: string[]): Promise<string[]> {
+export async function translateTextsToThai(
+  texts: string[],
+  options?: { isHeadline?: boolean }
+): Promise<string[]> {
+  const isHeadline = Boolean(options?.isHeadline);
   const results = [...texts];
   const pendingIndices: number[] = [];
   const pendingTexts: string[] = [];
@@ -59,7 +75,7 @@ export async function translateTextsToThai(texts: string[]): Promise<string[]> {
       results[i] = raw;
       continue;
     }
-    const cached = getCachedThaiTranslation(raw);
+    const cached = getCachedThaiTranslation(raw, isHeadline);
     if (cached) {
       results[i] = cached;
       continue;
@@ -74,7 +90,7 @@ export async function translateTextsToThai(texts: string[]): Promise<string[]> {
     const res = await fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts: pendingTexts }),
+      body: JSON.stringify({ texts: pendingTexts, isHeadline }),
     });
     if (res.ok) {
       const data = (await res.json()) as { translations?: string[] };
@@ -85,7 +101,7 @@ export async function translateTextsToThai(texts: string[]): Promise<string[]> {
         const th = translated[j] || orig;
         results[idx] = th;
         if (th && hasThaiCharacters(th)) {
-          const k = makeCacheKey(orig);
+          const k = makeCacheKey(orig, isHeadline);
           memCache.set(k, th);
           writeStorageCache(k, th);
         }

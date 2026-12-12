@@ -5,6 +5,7 @@ import {
   Bookmark,
   CalendarDays,
   Compass,
+  LayoutGrid,
   Newspaper,
   RefreshCw,
   Search,
@@ -41,8 +42,9 @@ export function TopNavbar() {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
+    { id: "chart", label: "อนิเมะรายซีซั่น", icon: LayoutGrid },
+    { id: "schedule", label: "ตารางฉายประจำสัปดาห์", icon: CalendarDays },
     { id: "browse", label: "ยุคสมัย", icon: Compass },
-    { id: "schedule", label: "ตารางฉาย", icon: CalendarDays },
     { id: "headlines", label: "ข่าวสาร", icon: Newspaper },
     { id: "mylist", label: `รายการของฉัน (${watchlistCount})`, icon: Bookmark },
   ];
@@ -50,8 +52,8 @@ export function TopNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#262626] bg-[#141414]">
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-5">
-        {/* Left: Clean Flat Logo + Menu */}
-        <div className="flex items-center gap-4 sm:gap-6">
+        {/* Left: Clean Flat Logo + Dedicated Views Menu */}
+        <div className="flex items-center gap-4 sm:gap-5">
           <button
             type="button"
             onClick={() => navigateToView("chart")}
@@ -60,7 +62,7 @@ export function TopNavbar() {
             <DoAnimeLogo size={28} />
           </button>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isHome && view === item.id;
@@ -98,7 +100,7 @@ export function TopNavbar() {
                 }
               }}
               placeholder="ค้นหาอนิเมะ..."
-              className="h-8 w-44 rounded-md border border-[#2c2c2c] bg-[#1a1a1a] pl-8 pr-2.5 text-xs text-white placeholder:text-[#71717a] focus:border-[#52525b] focus:outline-none lg:w-56"
+              className="h-8 w-44 rounded-md border border-[#2c2c2c] bg-[#1a1a1a] pl-8 pr-2.5 text-xs text-white placeholder:text-[#71717a] focus:border-[#52525b] focus:outline-none xl:w-52"
             />
           </div>
 
@@ -114,20 +116,9 @@ export function TopNavbar() {
           </button>
         </div>
 
-        {/* Mobile Nav + Search Row */}
-        <div className="flex w-full flex-col gap-2 border-t border-[#222222] pt-2 md:hidden">
+        {/* Mobile / Tablet Nav + Search Row */}
+        <div className="flex w-full flex-col gap-2 border-t border-[#222222] pt-2 lg:hidden">
           <nav className="flex w-full items-center gap-1 overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => navigateToView("chart")}
-              className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                isHome && view === "chart"
-                  ? "bg-[#262626] text-white"
-                  : "text-[#a1a1aa]"
-              }`}
-            >
-              ซีซั่น
-            </button>
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isHome && view === item.id;

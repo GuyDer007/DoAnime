@@ -27,6 +27,7 @@ import {
   getCurrentSeasonYear,
   isCurrentlyAiring,
 } from "@/lib/doanimeApi";
+import { resolveDisplayImage } from "@/lib/imageHelper";
 import {
   hasThaiCharacters,
   SEASON_LABELS_TH,
@@ -41,14 +42,18 @@ import type { AnimeItem, HeadlineItem } from "@/types/doanime";
 
 function NewsCard({ item }: { item: HeadlineItem }) {
   const [titleTh, setTitleTh] = useState<string>(
-    () => item.title_th || getCachedThaiTranslation(item.title) || item.title
+    () => item.title_th || getCachedThaiTranslation(item.title, true) || item.title
   );
   const [summaryTh, setSummaryTh] = useState<string | null>(
     () => item.summary_th || getCachedThaiTranslation(item.summary) || item.summary
   );
+  const [imgErr, setImgErr] = useState<boolean>(false);
 
   useEffect(() => {
-    const needTitle = !item.title_th && !hasThaiCharacters(item.title) && !getCachedThaiTranslation(item.title);
+    const needTitle =
+      !item.title_th &&
+      !hasThaiCharacters(item.title) &&
+      !getCachedThaiTranslation(item.title, true);
     const needSummary =
       Boolean(item.summary) &&
       !item.summary_th &&
@@ -58,34 +63,44 @@ function NewsCard({ item }: { item: HeadlineItem }) {
     if (!needTitle && !needSummary) return;
 
     let cancelled = false;
-    const batch: string[] = [];
-    if (needTitle) batch.push(item.title);
-    if (needSummary && item.summary) batch.push(item.summary);
-
-    void translateTextsToThai(batch).then((res) => {
-      if (cancelled) return;
-      let idx = 0;
-      if (needTitle && res[idx]) setTitleTh(res[idx++]);
-      if (needSummary && res[idx]) setSummaryTh(res[idx]);
-    });
+    if (needTitle) {
+      void translateTextsToThai([item.title], { isHeadline: true }).then((res) => {
+        if (!cancelled && res[0]) setTitleTh(res[0]);
+      });
+    }
+    if (needSummary && item.summary) {
+      void translateTextsToThai([item.summary]).then((res) => {
+        if (!cancelled && res[0]) setSummaryTh(res[0]);
+      });
+    }
 
     return () => {
       cancelled = true;
     };
   }, [item.id, item.title, item.title_th, item.summary, item.summary_th]);
 
+  const resolvedImg = resolveDisplayImage(item.image_url);
+
   return (
     <Link
       href={`/news/${item.id}`}
       className="flex flex-col overflow-hidden rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] transition-colors hover:border-[#444444]"
     >
-      {item.image_url && (
-        <img
-          src={item.image_url}
-          alt={titleTh}
-          className="h-44 w-full object-cover"
-          loading="lazy"
-        />
+      {resolvedImg && !imgErr ? (
+        <div className="h-44 w-full overflow-hidden border-b border-[#252525] bg-[#141414]">
+          <img
+            src={resolvedImg}
+            alt={titleTh}
+            referrerPolicy="no-referrer"
+            onError={() => setImgErr(true)}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        </div>
+      ) : (
+        <div className="flex h-32 w-full items-center justify-center border-b border-[#252525] bg-[#141414] text-[#52525b]">
+          <Newspaper className="h-8 w-8" />
+        </div>
       )}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between text-[11px] text-[#8e8e96]">
@@ -132,10 +147,17 @@ export default function DoAnimeHomePage() {
 
   const [selectedEraId, setSelectedEraId] = useState<string>("1963-1979");
   const [selectedScheduleDay, setSelectedScheduleDay] = useState<string>("All");
+  const [todayDayName, setTodayDayName] = useState<string>("");
   const [eraExtraAnime, setEraExtraAnime] = useState<AnimeItem[]>([]);
   const [filterState, setFilterState] = useState<AnimeFilterState>(() =>
     createDefaultFilterState()
   );
+
+  useEffect(() => {
+    const jsDay = new Date().getDay(); // 0=Sun..6=Sat
+    const idx = jsDay === 0 ? 6 : jsDay - 1;
+    setTodayDayName(DAYS_ORDER[idx]);
+  }, []);
 
   const current = getCurrentSeasonYear();
 
@@ -341,16 +363,40 @@ export default function DoAnimeHomePage() {
         </section>
       )}
 
-      {/* ================= VIEW 2: WEEKLY SCHEDULE ================= */}
+      {/* ================= VIEW 2: WEEKLY BROADCAST SCHEDULE ================= */}
       {view === "schedule" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] pb-3">
             <h1 className="flex items-center gap-2 text-lg font-bold text-white">
               <CalendarDays className="h-5 w-5 text-[#3db4f2]" />
-              ตารางฉายรายวัน ({totalAiringInSchedule} เรื่อง)
+              ตารางฉายประจำสัปดาห์ ({totalAiringInSchedule} เรื่อง)
             </h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              {["All", ...DAYS_ORDER].map((day) => (
+              <button
+                type="button"
+                onClick={() => setSelectedScheduleDay("All")}
+                className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  selectedScheduleDay === "All"
+                    ? "bg-[#3db4f2] text-[#111111]"
+                    : "bg-[#1a1a1a] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
+                }`}
+              >
+                ทุกวัน
+              </button>
+              {todayDayName && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedScheduleDay(todayDayName)}
+                  className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    selectedScheduleDay === todayDayName
+                      ? "bg-[#3db4f2] text-[#111111]"
+                      : "border border-[#333333] bg-[#202020] text-white hover:bg-[#2a2a2a]"
+                  }`}
+                >
+                  วันนี้ ({DAY_LABELS_TH[todayDayName]})
+                </button>
+              )}
+              {DAYS_ORDER.map((day) => (
                 <button
                   key={day}
                   type="button"
@@ -361,7 +407,7 @@ export default function DoAnimeHomePage() {
                       : "bg-[#1a1a1a] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
                   }`}
                 >
-                  {day === "All" ? "ทุกวัน" : DAY_LABELS_TH[day]}
+                  {DAY_LABELS_TH[day]}
                 </button>
               ))}
             </div>
@@ -375,12 +421,18 @@ export default function DoAnimeHomePage() {
                 (d) => selectedScheduleDay === "All" || selectedScheduleDay === d
               ).map((day) => {
                 const items = scheduleByDay[day] ?? [];
+                const isToday = day === todayDayName;
                 return (
                   <div key={day} className="space-y-2.5">
                     <h2 className="flex items-center gap-2 border-l-2 border-[#3db4f2] pl-2.5 text-sm font-bold text-white">
                       วัน{DAY_LABELS_TH[day]}
+                      {isToday && (
+                        <span className="rounded bg-[#3db4f2] px-2 py-0.5 text-[10px] font-bold text-[#111111]">
+                          วันนี้
+                        </span>
+                      )}
                       <span className="rounded bg-[#1e1e1e] px-2 py-0.5 text-[11px] text-[#a1a1aa]">
-                        {items.length}
+                        {items.length} เรื่อง
                       </span>
                     </h2>
                     {items.length === 0 ? (

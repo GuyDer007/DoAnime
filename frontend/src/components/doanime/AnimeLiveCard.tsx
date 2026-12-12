@@ -78,8 +78,7 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
       return;
     }
     let cancelled = false;
-    const snippet = raw.slice(0, 320);
-    void translateTextsToThai([snippet]).then((res) => {
+    void translateTextsToThai([raw]).then((res) => {
       if (!cancelled && res[0]) setTranslatedSynopsis(res[0]);
     });
     return () => {
