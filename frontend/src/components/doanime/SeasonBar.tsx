@@ -5,19 +5,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
 import { SEASONS_ORDER } from "@/lib/doanimeApi";
 import { SEASON_LABELS_TH } from "@/lib/thaiLabels";
-import type { ChartTab, SeasonName } from "@/types/doanime";
+import type { SeasonName } from "@/types/doanime";
 
 const MAX_YEAR = Math.max(2027, new Date().getFullYear() + 1);
 const YEARS_1963_TO_NEXT = Array.from({ length: MAX_YEAR - 1963 + 1 }, (_, i) => MAX_YEAR - i);
-
-const CHART_TABS: { id: ChartTab; label: string }[] = [
-  { id: "TV", label: "ทีวี" },
-  { id: "Movies", label: "ภาพยนตร์" },
-  { id: "OVAs", label: "OVA / พิเศษ" },
-  { id: "All", label: "ทั้งหมด" },
-  { id: "Streams", label: "สตรีมมิง" },
-  { id: "Static", label: "มุมมองนิ่ง" },
-];
 
 export function SeasonBar() {
   const pathname = usePathname();
@@ -33,7 +24,7 @@ export function SeasonBar() {
     setView,
   } = useDoAnime();
 
-  if (pathname?.startsWith("/anime/")) {
+  if (pathname?.startsWith("/anime/") || pathname?.startsWith("/news/")) {
     return null;
   }
 
@@ -42,9 +33,11 @@ export function SeasonBar() {
     if (pathname !== "/") router.push("/");
   };
 
+  const isStatic = activeTab === "Static";
+
   return (
     <div className="border-b border-[#262626] bg-[#181818]">
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-3 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-5">
         {/* Left: Season & Year Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -106,28 +99,36 @@ export function SeasonBar() {
           </button>
         </div>
 
-        {/* Right: Flat Filter Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto">
-          {CHART_TABS.map((tab) => {
-            const active = view === "chart" && activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  ensureChart();
-                  setActiveTab(tab.id);
-                }}
-                className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? "bg-[#3db4f2] text-[#111111]"
-                    : "bg-[#141414] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        {/* Right: Live vs Static Countdown Toggle */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              ensureChart();
+              setActiveTab("All");
+            }}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              !isStatic && view === "chart"
+                ? "bg-[#3db4f2] text-[#111111]"
+                : "bg-[#141414] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
+            }`}
+          >
+            นับถอยหลัง
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              ensureChart();
+              setActiveTab("Static");
+            }}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              isStatic && view === "chart"
+                ? "bg-[#3db4f2] text-[#111111]"
+                : "bg-[#141414] text-[#a1a1aa] hover:bg-[#242424] hover:text-white"
+            }`}
+          >
+            มุมมองนิ่ง
+          </button>
         </div>
       </div>
     </div>

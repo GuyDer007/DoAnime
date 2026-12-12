@@ -709,6 +709,128 @@ function parseRssTag(block, tag) {
   return m ? cleanHtml(m[1]) : null;
 }
 
+async function translateTextToThai(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed || hasThaiText(trimmed)) return trimmed;
+  const chunks = [];
+  let cursor = trimmed;
+  while (cursor.length > 1400) {
+    let splitAt = cursor.lastIndexOf(". ", 1400);
+    if (splitAt < 400) splitAt = cursor.lastIndexOf(" ", 1400);
+    if (splitAt < 200) splitAt = 1400;
+    chunks.push(cursor.slice(0, splitAt + 1).trim());
+    cursor = cursor.slice(splitAt + 1).trim();
+  }
+  if (cursor) chunks.push(cursor);
+
+  const out = [];
+  for (const chunk of chunks) {
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=${encodeURIComponent(chunk)}`;
+      const res = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0" } }, 6000);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.[0])) {
+          const joined = data[0].map((seg) => (Array.isArray(seg) ? String(seg[0] ?? "") : "")).join("").trim();
+          if (joined) {
+            out.push(joined);
+            continue;
+          }
+        }
+      }
+    } catch {
+      // fallback to original chunk
+    }
+    out.push(chunk);
+  }
+  return out.join(" ");
+}
+
+function extractMeta(html, prop) {
+  const re1 = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, "i");
+  const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, "i");
+  const m = html.match(re1) || html.match(re2);
+  return m ? cleanHtml(m[1]) : null;
+}
+
+async function enrichNewsArticleThai(item, existingMatch) {
+  // Reuse already-fetched full Thai article if available
+  if (existingMatch?.content_th && existingMatch?.title_th) {
+    return {
+      ...item,
+      title_th: existingMatch.title_th,
+      summary_th: existingMatch.summary_th || item.summary,
+      content: existingMatch.content,
+      content_th: existingMatch.content_th,
+      image_url: item.image_url || existingMatch.image_url || null,
+    };
+  }
+
+  let imageUrl = item.image_url || null;
+  let fullParagraphs = [];
+
+  if (item.source_url && item.source_url.includes("animenewsnetwork.com")) {
+    try {
+      const res = await fetchWithTimeout(
+        item.source_url,
+        {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            Accept: "text/html",
+          },
+        },
+        8000
+      );
+      if (res.ok) {
+        const html = await res.text();
+        const ogImg = extractMeta(html, "og:image");
+        if (!imageUrl && ogImg && ogImg.startsWith("http")) imageUrl = ogImg;
+
+        const meatMatch =
+          html.match(/<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<div[^>]+class="[^"]*(?:article-footer|comments|related|social|news-footer)[^"]*"/i) ||
+          html.match(/<div[^>]+class="[^"]*KonaBody[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i) ||
+          html.match(/<div[^>]+class="[^"]*meat[^"]*"[^>]*>([\s\S]*?)<\/div>/i) ||
+          html.match(/<article[\s\S]*?<\/article>/i);
+        const scope = meatMatch ? meatMatch[1] || meatMatch[0] : html;
+        const pMatches = scope.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || [];
+        const seen = new Set();
+        for (const pHtml of pMatches) {
+          const text = cleanHtml(pHtml);
+          if (!text || text.length < 35) continue;
+          if (/^(cookie|subscribe|sign in|login|copyright|all rights reserved|advertisement)/i.test(text)) continue;
+          if (seen.has(text)) continue;
+          seen.add(text);
+          fullParagraphs.push(text);
+          if (fullParagraphs.length >= 10) break;
+        }
+      }
+    } catch {
+      // Fallback to RSS summary
+    }
+  }
+
+  if (fullParagraphs.length === 0 && item.summary) {
+    fullParagraphs = [item.summary];
+  }
+
+  const contentEn = fullParagraphs.join("\n\n");
+  const [titleTh, summaryTh, ...translatedParas] = await Promise.all([
+    translateTextToThai(item.title),
+    item.summary ? translateTextToThai(item.summary) : Promise.resolve(null),
+    ...fullParagraphs.slice(0, 6).map((p) => translateTextToThai(p)),
+  ]);
+  const contentTh = translatedParas.filter(Boolean).join("\n\n") || summaryTh || contentEn;
+
+  return {
+    ...item,
+    image_url: imageUrl,
+    title_th: titleTh || item.title,
+    summary_th: summaryTh || item.summary,
+    content: contentEn || item.summary || null,
+    content_th: contentTh || null,
+  };
+}
+
 async function fetchAnimeNewsRss() {
   try {
     const res = await fetchWithTimeout(ANN_RSS_URL, {
@@ -731,8 +853,16 @@ async function fetchAnimeNewsRss() {
       if (!title || !link) continue;
 
       let numericId = 900000 + i;
-      const hashMatch = link.match(/\/(\d+)(?:\D|$)/);
-      if (hashMatch) numericId = 8_000_000 + Number(hashMatch[1]);
+      const annIdMatch = link.match(/\/\.(\d+)/);
+      if (annIdMatch) {
+        numericId = 8_000_000 + Number(annIdMatch[1]);
+      } else {
+        let h = 0;
+        for (let c = 0; c < link.length; c++) {
+          h = (h * 31 + link.charCodeAt(c)) >>> 0;
+        }
+        numericId = 8_000_000 + (h % 1_000_000);
+      }
 
       items.push({
         id: numericId,
@@ -1128,7 +1258,13 @@ async function main() {
 
   const mergedSchedule = mergeList(liveScheduleRaw, prevStore.schedule);
 
-  // Merge headlines cleanly (deduplicated by external_id / source_url / title)
+  // Merge headlines cleanly (deduplicated by external_id / source_url / title) and enrich with full Thai articles
+  const prevHeadlineByKey = new Map();
+  for (const h of prevStore.headlines || []) {
+    const k = h.external_id || h.source_url || h.title;
+    prevHeadlineByKey.set(k, h);
+  }
+
   const freshHeadlines = [...annNews, ...anilistUpcoming];
   const headlineMap = new Map();
   for (const h of freshHeadlines) {
@@ -1139,7 +1275,20 @@ async function main() {
     const k = h.external_id || h.source_url || h.title;
     if (!headlineMap.has(k)) headlineMap.set(k, h);
   }
-  const mergedHeadlines = Array.from(headlineMap.values()).slice(0, 30);
+
+  const rawTopHeadlines = Array.from(headlineMap.values()).slice(0, 25);
+  const mergedHeadlines = [];
+  for (let i = 0; i < rawTopHeadlines.length; i += 5) {
+    const batch = rawTopHeadlines.slice(i, i + 5);
+    const enrichedBatch = await Promise.all(
+      batch.map((h) => {
+        const k = h.external_id || h.source_url || h.title;
+        return enrichNewsArticleThai(h, prevHeadlineByKey.get(k));
+      })
+    );
+    mergedHeadlines.push(...enrichedBatch);
+    await sleep(150);
+  }
 
   const nextStore = {
     meta: {

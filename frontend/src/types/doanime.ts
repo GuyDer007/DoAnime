@@ -158,8 +158,13 @@ export interface AnimeItem {
 
 export interface HeadlineItem {
   id: number;
+  external_id?: string | null;
   title: string;
+  title_th?: string | null;
   summary: string | null;
+  summary_th?: string | null;
+  content?: string | null;
+  content_th?: string | null;
   category: string;
   source_name: string;
   source_url: string | null;
