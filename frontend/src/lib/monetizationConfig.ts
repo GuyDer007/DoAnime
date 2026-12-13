@@ -21,6 +21,16 @@ export const SHOPEE_SUB_ID = (
   process.env.NEXT_PUBLIC_SHOPEE_SUB_ID || "doanime"
 ).trim();
 
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://do-anime-tan.vercel.app"
+)
+  .trim()
+  .replace(/\/+$/, "");
+
+export const GOOGLE_SITE_VERIFICATION = (
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || ""
+).trim();
+
 export const CONTACT_EMAIL = (
   process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@doanime.site"
 ).trim();

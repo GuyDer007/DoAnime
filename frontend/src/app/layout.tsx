@@ -5,7 +5,11 @@ import "./globals.css";
 import { DoAnimeProvider } from "@/context/DoAnimeContext";
 import { TopNavbar } from "@/components/doanime/TopNavbar";
 import { SeasonBar } from "@/components/doanime/SeasonBar";
-import { ADSENSE_CLIENT_ID } from "@/lib/monetizationConfig";
+import {
+  ADSENSE_CLIENT_ID,
+  GOOGLE_SITE_VERIFICATION,
+  SITE_URL,
+} from "@/lib/monetizationConfig";
 import {
   fetchLiveHeadlines,
   fetchVerifiedSeasonLive,
@@ -16,9 +20,53 @@ import {
 } from "@/lib/doanimeApi";
 
 export const metadata: Metadata = {
-  title: "DoAnime — ตารางอนิเมะรายซีซั่น",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "DoAnime — ตารางอนิเมะรายซีซั่น ตารางฉายประจำสัปดาห์ และข่าวอนิเมะภาษาไทย",
+    template: "%s",
+  },
   description:
-    "ตารางออกอากาศอนิเมะรายซีซั่น ตั้งแต่ปี 1963 ถึงปัจจุบัน พร้อมข้อมูลครบถ้วนจาก MyAnimeList, AniList และ Kitsu",
+    "รวมตารางอนิเมะรายซีซั่นตั้งแต่ปี 1963 ถึงปัจจุบัน ตารางฉายประจำสัปดาห์เวลาไทย (GMT+7) ช่องทางรับชมถูกลิขสิทธิ์ (Netflix, Disney+, Bilibili, Crunchyroll, Muse, Ani-One) และข่าวอนิเมะแปลไทยอัปเดตทุกวัน",
+  keywords: [
+    "ตารางอนิเมะ",
+    "อนิเมะซีซั่นนี้",
+    "ตารางฉายอนิเมะประจำสัปดาห์",
+    "ดูอนิเมะถูกลิขสิทธิ์",
+    "ข่าวอนิเมะภาษาไทย",
+    "DoAnime",
+    "อนิเมะซับไทย",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    url: SITE_URL,
+    siteName: "DoAnime",
+    title: "DoAnime — ตารางอนิเมะรายซีซั่นและข่าวอนิเมะภาษาไทย",
+    description:
+      "ตารางอนิเมะรายซีซั่น ตารางออกอากาศประจำสัปดาห์เวลาไทย ช่องทางสตรีมมิงถูกลิขสิทธิ์ และข่าวสารวงการอนิเมะแปลไทยอัปเดตทุกวัน",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DoAnime — ตารางอนิเมะรายซีซั่นและข่าวอนิเมะภาษาไทย",
+    description:
+      "ตารางอนิเมะรายซีซั่น ตารางฉายประจำสัปดาห์เวลาไทย ช่องทางดูถูกลิขสิทธิ์ และข่าวอนิเมะแปลไทย",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  ...(GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+    : {}),
   icons: {
     icon: "/logo.svg",
   },
