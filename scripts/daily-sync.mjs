@@ -898,16 +898,18 @@ function extractLeadImage(html) {
 }
 
 async function enrichNewsArticleThai(item, existingMatch) {
-  // Reuse already-fetched full Thai article unless --refresh-news is set or image is still missing on ANN
+  // Reuse already-fetched full Thai article ONLY if it actually contains Thai characters & image
   const missingAnnImage =
     !item.image_url &&
     !existingMatch?.image_url &&
     Boolean(item.source_url?.includes("animenewsnetwork.com"));
-  if (!REFRESH_NEWS && !missingAnnImage && existingMatch?.content_th && existingMatch?.title_th) {
+  const existingHasRealThai =
+    hasThaiText(existingMatch?.title_th) && hasThaiText(existingMatch?.content_th);
+  if (!REFRESH_NEWS && !missingAnnImage && existingHasRealThai) {
     return {
       ...item,
       title_th: existingMatch.title_th,
-      summary_th: existingMatch.summary_th || item.summary,
+      summary_th: hasThaiText(existingMatch.summary_th) ? existingMatch.summary_th : item.summary,
       content: existingMatch.content,
       content_th: existingMatch.content_th,
       image_url: item.image_url || existingMatch.image_url || null,
@@ -1024,12 +1026,32 @@ async function fetchAnimeNewsRss() {
         numericId = 8_000_000 + (h % 1_000_000);
       }
 
+      const catLow = String(category || "").trim().toLowerCase();
+      const categoryTh =
+        catLow === "anime" || catLow === "anime news"
+          ? "ข่าวอนิเมะ"
+          : catLow === "manga"
+          ? "มังงะ"
+          : catLow === "games" || catLow === "game"
+          ? "เกม"
+          : catLow === "live-action" || catLow === "live action"
+          ? "ไลฟ์แอ็กชัน"
+          : catLow === "novels" || catLow === "novel"
+          ? "ไลท์โนเวล"
+          : catLow === "industry"
+          ? "วงการอนิเมะ"
+          : catLow === "music"
+          ? "เพลงอนิเมะ"
+          : catLow === "events" || catLow === "event"
+          ? "อีเวนต์"
+          : category;
+
       items.push({
         id: numericId,
         external_id: `ann:${link}`,
         title,
         summary: description ? description.slice(0, 260) : null,
-        category: category === "Anime" ? "ข่าวอนิเมะ" : category,
+        category: categoryTh,
         source_name: "Anime News Network (RSS)",
         source_url: link,
         image_url: null,

@@ -40,23 +40,41 @@ import {
 } from "@/lib/translateClient";
 import type { AnimeItem, HeadlineItem } from "@/types/doanime";
 
+function translateNewsCategoryTh(cat?: string | null): string {
+  const c = (cat || "").trim().toLowerCase();
+  if (!c) return "ข่าวอนิเมะ";
+  if (c === "anime" || c === "anime news") return "ข่าวอนิเมะ";
+  if (c === "manga") return "มังงะ";
+  if (c === "games" || c === "game") return "เกม";
+  if (c === "live-action" || c === "live action") return "ไลฟ์แอ็กชัน";
+  if (c === "novels" || c === "novel" || c === "light novel") return "ไลท์โนเวล";
+  if (c === "industry") return "วงการอนิเมะ";
+  if (c === "music") return "เพลงอนิเมะ";
+  if (c === "events" || c === "event") return "อีเวนต์";
+  if (c === "people") return "บุคลากร";
+  return cat || "ข่าวอนิเมะ";
+}
+
 function NewsCard({ item }: { item: HeadlineItem }) {
-  const [titleTh, setTitleTh] = useState<string>(
-    () => item.title_th || getCachedThaiTranslation(item.title, true) || item.title
-  );
-  const [summaryTh, setSummaryTh] = useState<string | null>(
-    () => item.summary_th || getCachedThaiTranslation(item.summary) || item.summary
-  );
+  const initialTitleTh = hasThaiCharacters(item.title_th)
+    ? (item.title_th as string)
+    : getCachedThaiTranslation(item.title, true) || item.title_th || item.title;
+  const initialSummaryTh = hasThaiCharacters(item.summary_th)
+    ? (item.summary_th as string)
+    : getCachedThaiTranslation(item.summary) || item.summary_th || item.summary;
+
+  const [titleTh, setTitleTh] = useState<string>(initialTitleTh);
+  const [summaryTh, setSummaryTh] = useState<string | null>(initialSummaryTh);
   const [imgErr, setImgErr] = useState<boolean>(false);
 
   useEffect(() => {
     const needTitle =
-      !item.title_th &&
+      !hasThaiCharacters(item.title_th) &&
       !hasThaiCharacters(item.title) &&
       !getCachedThaiTranslation(item.title, true);
     const needSummary =
       Boolean(item.summary) &&
-      !item.summary_th &&
+      !hasThaiCharacters(item.summary_th) &&
       !hasThaiCharacters(item.summary) &&
       !getCachedThaiTranslation(item.summary);
 
@@ -105,7 +123,7 @@ function NewsCard({ item }: { item: HeadlineItem }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between text-[11px] text-[#8e8e96]">
           <span className="rounded bg-[#242424] px-2 py-0.5 font-semibold text-[#d4d4d8]">
-            {item.category}
+            {translateNewsCategoryTh(item.category)}
           </span>
           <span>{item.source_name}</span>
         </div>

@@ -1,6 +1,6 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-12)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-13)
 
-- **อัปเดตเมื่อ:** 12/12/2026 เวลา 22:19 น. (GMT+7)
+- **อัปเดตเมื่อ:** 13/12/2026 เวลา 17:07 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
@@ -14,18 +14,16 @@
 
 - ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (5 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (1 เรื่อง)
 
-- **Black Clover 2nd Season** — ตอนถัดไปอัปเดต: EP 11 → EP 12
-- **Magical★Explorer: Eroge no Yuujin Chara ni Tensei Shitakedo, Game Chishiki Tsukatte Jiyuu ni Ikiru** — ตอนถัดไปอัปเดต: EP 12 → EP 13
-- **Romelia Senki: Maou wo Taoshita nochi mo Jinrui Yabasou dakara Guntai Soshiki Shita** — ตอนถัดไปอัปเดต: EP 11 → EP 12
-- **Tensei shita Dai Seijo wa, Seijo de Aru Koto wo Hita Kakusu** — ตอนถัดไปอัปเดต: EP 12 → EP 13
-- **#Zombie Sagashitemasu** — ตอนถัดไปอัปเดต: EP 10 → EP 11
+- **Yasei no Last Boss ga Arawareta! 2nd Season** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (5 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (7 ข่าว)
 
-- **[Anime News Network (RSS)]** Girl Meets Rock! Manga Gets TV Anime in July 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/girl-meets-rock-manga-gets-tv-anime-in-july-2027/.244707))
-- **[Anime News Network (RSS)]** The Apothecary Diaries Season 3 ‒ Episode 59 ([อ่านต่อ](https://www.animenewsnetwork.com/review/the-apothecary-diaries-season-3/episode-59/.244724))
-- **[Anime News Network (RSS)]** Fool Night Anime Series Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/fool-night/anime-series/.244709))
-- **[Anime News Network (RSS)]** The Cat and the Dragon Season 2's 2nd Video Unveils More Cast, January 9 TV Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/the-cat-and-the-dragon-season-2-2nd-video-unveils-more-cast-january-9-tv-debut/.244718))
-- **[Anime News Network (RSS)]** 2027 Crayon Shin-chan Film's Teaser Reveals Title, Magical World Setting, Summer Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/2027-crayon-shin-chan-film-teaser-reveals-title-magical-world-setting-summer-debut/.244717))
+- **[Anime News Network (RSS)]** A Girl & Her Guard Dog Manga Resumes on January 13 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/a-girl-and-her-guard-dog-manga-resumes-on-january-13/.244736))
+- **[Anime News Network (RSS)]** Isshiki-san Wants to Know About Love Anime Reveals Ending Theme Artist, January 7 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/isshiki-san-wants-to-know-about-love-anime-reveals-ending-theme-artist-january-7-debut/.244730))
+- **[Anime News Network (RSS)]** Matsurika Kanriden TV Anime Reveals More Cast, January 5 Debut in 2nd Main Promo Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/matsurika-kanriden-tv-anime-reveals-more-cast-january-5-debut-in-2nd-main-promo-video/.244738))
+- **[Anime News Network (RSS)]** Experience the World of Detective Conan at Universal Studios Japan in 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-12/experience-the-world-of-detective-conan-at-universal-studios-japan-in-2027/.244719))
+- **[Anime News Network (RSS)]** Avocado House Imprint Licenses Caring for a Corpse, Laplace's Movement, 2 More Novels ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/avocado-house-imprint-licenses-caring-for-a-corpse-laplace-movement-2-more-novels/.244727))
+- **[Anime News Network (RSS)]** Titan Manga Replaces Its Initial Five Star Stories Run With Retranslated Edition Next Fall ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/titan-manga-replaces-its-initial-five-star-stories-run-with-retranslated-edition-next-fall/.244726))
+- **[Anime News Network (RSS)]** In a World Full of Zombies I'm the Only One Who Doesn't Get Attacked Chapters 1-8 Manga Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/in-a-world-full-of-zombies-im-the-only-one-who-doesnt-get-attacked/chapters-1-8/.244565))

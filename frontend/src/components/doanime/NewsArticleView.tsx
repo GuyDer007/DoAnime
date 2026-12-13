@@ -71,7 +71,11 @@ export function NewsArticleView({ newsId, initialItem }: NewsArticleViewProps) {
 
     const existingTh = splitParagraphs(matched.content_th);
     const existingEn = splitParagraphs(matched.content || matched.summary);
-    if (existingTh.length > 0) {
+    const hasRealThai =
+      existingTh.length > 0 &&
+      hasThaiCharacters(matched.content_th) &&
+      hasThaiCharacters(matched.title_th);
+    if (hasRealThai) {
       setParagraphsTh(existingTh);
       setParagraphsEn(existingEn);
       setLoadingBody(false);
