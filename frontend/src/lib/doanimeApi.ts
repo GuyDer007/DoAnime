@@ -101,11 +101,17 @@ const WEEKDAY_TO_INDEX: Record<string, number> = {
 
 export const STREAMING_PLATFORMS = [
   "Netflix",
+  "Disney+",
   "Bilibili",
-  "Muse Thailand",
-  "Ani-One Asia",
   "Crunchyroll",
+  "Prime Video",
+  "Muse Thailand",
+  "Muse Asia",
+  "Ani-One Asia",
   "iQIYI",
+  "Max",
+  "YouTube",
+  "HIDIVE",
 ] as const;
 
 export const ANIME_ERAS: AnimeEra[] = [
@@ -1181,52 +1187,300 @@ function normalizeFormat(raw?: string | null): AnimeFormat {
   return "TV";
 }
 
+// Verified Thailand/Global exclusive overrides where external databases lag or only list US Hulu
+const CURATED_EXCLUSIVE_STREAMING: Record<number, StreamingLink[]> = {
+  // Tokyo Revengers (All TV seasons -> Disney+ in Thailand / International)
+  42249: [
+    {
+      platform_name: "Disney+",
+      audio_sub_lang: "ซับไทย / พากย์ไทย",
+      region: "TH",
+      url: "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
+      is_official: true,
+    },
+  ],
+  50608: [
+    {
+      platform_name: "Disney+",
+      audio_sub_lang: "ซับไทย / พากย์ไทย",
+      region: "TH",
+      url: "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
+      is_official: true,
+    },
+  ],
+  54918: [
+    {
+      platform_name: "Disney+",
+      audio_sub_lang: "ซับไทย / พากย์ไทย",
+      region: "TH",
+      url: "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
+      is_official: true,
+    },
+  ],
+  59088: [
+    {
+      platform_name: "Disney+",
+      audio_sub_lang: "ซับไทย",
+      region: "TH",
+      url: "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
+      is_official: true,
+    },
+  ],
+};
+
+// Platforms that have permanently shut down or merged (never show)
+const DEFUNCT_STREAMING_PATTERN =
+  /\b(funimation|star\+|starplus|vrv|wakanim|animelab|rooster\s*teeth|daisuki|crackle|popcornflix)\b/i;
+
+export function isFakeSearchStreamingUrl(url?: string | null): boolean {
+  if (!url) return true;
+  return (
+    /bilibili\.tv\/th\/search-result\?q=/i.test(url) ||
+    /crunchyroll\.com\/search\?q=/i.test(url)
+  );
+}
+
 function buildStreamingForTitle(
-  title: string,
-  externalLinks?: { site?: string; name?: string; url?: string }[]
+  _title: string,
+  externalLinks?: {
+    site?: string;
+    name?: string;
+    url?: string;
+    type?: string | null;
+    isDisabled?: boolean | null;
+    notes?: string | null;
+  }[],
+  malId?: number | null
 ): StreamingLink[] {
-  const map: Record<string, { name: string; lang: string; region: string }> = {
-    netflix: { name: "Netflix", lang: "พากย์ไทย & ซับไทย", region: "TH" },
-    bilibili: { name: "Bilibili", lang: "ซับไทย (TH Sub)", region: "TH" },
-    muse: { name: "Muse Thailand", lang: "ซับไทย (YouTube)", region: "TH" },
-    "ani-one": { name: "Ani-One Asia", lang: "ซับไทย (TH Sub)", region: "TH" },
-    crunchyroll: { name: "Crunchyroll", lang: "EN / TH Sub", region: "Global" },
-    iqiyi: { name: "iQIYI", lang: "ซับไทย (TH Sub)", region: "TH" },
-  };
+  if (malId && CURATED_EXCLUSIVE_STREAMING[malId]) {
+    return CURATED_EXCLUSIVE_STREAMING[malId];
+  }
+
   const found: Record<string, StreamingLink> = {};
+  let huluCandidate: StreamingLink | null = null;
+
   for (const l of externalLinks ?? []) {
-    const s = (l.site || l.name || "").toLowerCase();
-    for (const [k, meta] of Object.entries(map)) {
-      if (s.includes(k) && l.url && !found[meta.name]) {
-        found[meta.name] = {
-          platform_name: meta.name,
-          audio_sub_lang: meta.lang,
-          region: meta.region,
-          url: l.url,
+    if (!l?.url) continue;
+    if (l.isDisabled) continue;
+    if (l.type && String(l.type).toUpperCase() !== "STREAMING") continue;
+
+    const url = l.url.trim();
+    const urlLow = url.toLowerCase();
+    const site = (l.site || l.name || "").trim().toLowerCase();
+    const notes = (l.notes || "").trim().toLowerCase();
+    const combined = `${site} ${notes} ${urlLow}`;
+
+    // Skip shut-down / discontinued platforms and fake search links
+    if (DEFUNCT_STREAMING_PATTERN.test(combined) || isFakeSearchStreamingUrl(url)) {
+      continue;
+    }
+
+    // 1. Disney+ (prefer disneyplus.com over hotstar.com)
+    if (
+      site.includes("disney") ||
+      urlLow.includes("disneyplus.com") ||
+      urlLow.includes("hotstar.com")
+    ) {
+      const existing = found["Disney+"];
+      if (!existing || (existing.url.includes("hotstar.com") && urlLow.includes("disneyplus.com"))) {
+        found["Disney+"] = {
+          platform_name: "Disney+",
+          audio_sub_lang: "ซับไทย / พากย์ไทย",
+          region: "TH",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 2. Netflix
+    if (site.includes("netflix") || urlLow.includes("netflix.com")) {
+      if (!found["Netflix"]) {
+        found["Netflix"] = {
+          platform_name: "Netflix",
+          audio_sub_lang: "พากย์ไทย / ซับไทย",
+          region: "TH",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 3. Bilibili Global/SEA ONLY (skip Mainland China bilibili.com which is geo-blocked in TH)
+    if (urlLow.includes("bilibili.tv")) {
+      if (!found["Bilibili"]) {
+        found["Bilibili"] = {
+          platform_name: "Bilibili",
+          audio_sub_lang: "ซับไทย (TH Sub)",
+          region: "TH",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 4. YouTube (Muse Thailand / Muse Asia / Ani-One Asia / official playlists; skip promo @channels & other-country Muse/Ani-One)
+    if (site.includes("youtube") || site.includes("muse") || site.includes("ani-one") || urlLow.includes("youtube.com") || urlLow.includes("youtu.be")) {
+      const isOtherRegionOnly = /(india|vietnam|indonesia|malaysia|philippines|hong kong|taiwan|\btw\b|\bhk\b|\bid\b|\bvn\b)/i.test(
+        notes
+      );
+      if (isOtherRegionOnly) continue;
+
+      if (notes.includes("muse") || site.includes("muse") || urlLow.includes("musethailand")) {
+        const label = notes.includes("thailand") || site.includes("thailand") || urlLow.includes("musethailand")
+          ? "Muse Thailand"
+          : "Muse Asia";
+        if (!found[label]) {
+          found[label] = {
+            platform_name: label,
+            audio_sub_lang: "ซับไทย (YouTube ฟรี)",
+            region: "TH",
+            url,
+            is_official: true,
+          };
+        }
+        continue;
+      }
+
+      if (notes.includes("ani-one") || notes.includes("anione") || site.includes("ani-one")) {
+        if (!found["Ani-One Asia"]) {
+          found["Ani-One Asia"] = {
+            platform_name: "Ani-One Asia",
+            audio_sub_lang: "ซับไทย (YouTube)",
+            region: "TH",
+            url,
+            is_official: true,
+          };
+        }
+        continue;
+      }
+
+      // Only include generic YouTube if it's an actual episode playlist (not a promo @channel)
+      if (urlLow.includes("playlist?list=") && notes !== "channel") {
+        if (!found["YouTube"]) {
+          found["YouTube"] = {
+            platform_name: "YouTube",
+            audio_sub_lang: "YouTube Official",
+            region: "Global",
+            url,
+            is_official: true,
+          };
+        }
+      }
+      continue;
+    }
+
+    // 5. iQIYI (AniList names it "iQ" with iq.com URL)
+    if (site === "iq" || site.includes("iqiyi") || urlLow.includes("iq.com") || urlLow.includes("iqiyi.com")) {
+      if (!found["iQIYI"]) {
+        found["iQIYI"] = {
+          platform_name: "iQIYI",
+          audio_sub_lang: "ซับไทย (TH Sub)",
+          region: "TH",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 6. Amazon Prime Video
+    if (site.includes("prime") || site.includes("amazon") || urlLow.includes("primevideo.com")) {
+      if (!found["Prime Video"]) {
+        found["Prime Video"] = {
+          platform_name: "Prime Video",
+          audio_sub_lang: "ซับไทย / EN Sub",
+          region: "TH / Global",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 7. Crunchyroll
+    if (site.includes("crunchyroll") || urlLow.includes("crunchyroll.com")) {
+      if (!found["Crunchyroll"]) {
+        found["Crunchyroll"] = {
+          platform_name: "Crunchyroll",
+          audio_sub_lang: "EN / TH Sub",
+          region: "Global",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 8. Max (active in Thailand)
+    if (site === "max" || site.includes("hbo max") || urlLow.includes("max.com")) {
+      if (!found["Max"]) {
+        found["Max"] = {
+          platform_name: "Max",
+          audio_sub_lang: "ซับไทย / EN Sub",
+          region: "TH / Global",
+          url,
+          is_official: true,
+        };
+      }
+      continue;
+    }
+
+    // 9. WeTV / Viu / TrueID / HIDIVE / Apple TV
+    if (site.includes("wetv") || urlLow.includes("wetv.vip")) {
+      if (!found["WeTV"]) {
+        found["WeTV"] = { platform_name: "WeTV", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url, is_official: true };
+      }
+      continue;
+    }
+    if (site.includes("viu") || urlLow.includes("viu.com")) {
+      if (!found["Viu"]) {
+        found["Viu"] = { platform_name: "Viu", audio_sub_lang: "ซับไทย (TH Sub)", region: "TH", url, is_official: true };
+      }
+      continue;
+    }
+    if (site.includes("trueid") || urlLow.includes("trueid.net")) {
+      if (!found["TrueID"]) {
+        found["TrueID"] = { platform_name: "TrueID", audio_sub_lang: "พากย์ไทย / ซับไทย", region: "TH", url, is_official: true };
+      }
+      continue;
+    }
+    if (site.includes("hidive") || urlLow.includes("hidive.com")) {
+      if (!found["HIDIVE"]) {
+        found["HIDIVE"] = { platform_name: "HIDIVE", audio_sub_lang: "EN Sub", region: "Global", url, is_official: true };
+      }
+      continue;
+    }
+    if (site.includes("apple tv") || urlLow.includes("tv.apple.com")) {
+      if (!found["Apple TV"]) {
+        found["Apple TV"] = { platform_name: "Apple TV", audio_sub_lang: "EN Sub", region: "Global", url, is_official: true };
+      }
+      continue;
+    }
+
+    // 10. Hulu (US-only; only keep as fallback if Disney+ is NOT already listed)
+    if (site.includes("hulu") || urlLow.includes("hulu.com")) {
+      if (!huluCandidate) {
+        huluCandidate = {
+          platform_name: "Hulu",
+          audio_sub_lang: "EN Sub (US)",
+          region: "US",
+          url,
           is_official: true,
         };
       }
     }
   }
-  const list = Object.values(found);
-  if (list.length > 0) return list;
-  const q = encodeURIComponent(title);
-  return [
-    {
-      platform_name: "Bilibili",
-      audio_sub_lang: "ซับไทย (TH Sub)",
-      region: "TH",
-      url: `https://www.bilibili.tv/th/search-result?q=${q}`,
-      is_official: true,
-    },
-    {
-      platform_name: "Crunchyroll",
-      audio_sub_lang: "EN / TH Sub",
-      region: "Global",
-      url: `https://www.crunchyroll.com/search?q=${q}`,
-      is_official: true,
-    },
-  ];
+
+  if (!found["Disney+"] && huluCandidate) {
+    found["Hulu"] = huluCandidate;
+  }
+
+  // Never fabricate fake Bilibili/Crunchyroll search URLs — return only verified active platforms
+  return Object.values(found);
 }
 
 function extractExternalLinks(
@@ -1368,7 +1622,7 @@ export async function fetchVerifiedSeasonLive(
             siteUrl
             studios(isMain: true) { nodes { name } }
             nextAiringEpisode { episode airingAt }
-            externalLinks { site url }
+            externalLinks { site url type isDisabled notes }
           }
         }
       }
@@ -1527,7 +1781,7 @@ export async function fetchVerifiedSeasonLive(
         mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
         anilist_url: al.siteUrl || null,
         external_links: extractExternalLinks(al.externalLinks),
-        streaming_links: buildStreamingForTitle(title, al.externalLinks),
+        streaming_links: buildStreamingForTitle(title, al.externalLinks, malId),
       });
     }
 
@@ -1587,7 +1841,7 @@ export async function fetchVerifiedSeasonLive(
         trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
         mal_url: jk.url || `https://myanimelist.net/anime/${malId}`,
         anilist_url: null,
-        streaming_links: buildStreamingForTitle(title),
+        streaming_links: buildStreamingForTitle(title, undefined, malId),
       });
     }
 
@@ -1648,7 +1902,7 @@ export async function fetchLiveWeeklySchedule(options?: {
           siteUrl
           studios(isMain: true) { nodes { name } }
           nextAiringEpisode { episode airingAt }
-          externalLinks { site url }
+          externalLinks { site url type isDisabled notes }
         }
       }
     }
@@ -1765,7 +2019,7 @@ export async function fetchLiveWeeklySchedule(options?: {
         banner_image: al.bannerImage ?? null,
         mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
         anilist_url: al.siteUrl || null,
-        streaming_links: buildStreamingForTitle(title, al.externalLinks),
+        streaming_links: buildStreamingForTitle(title, al.externalLinks, malId),
       };
 
       if (isCurrentlyAiring(item)) {
@@ -1816,7 +2070,7 @@ export async function fetchLiveWeeklySchedule(options?: {
         image_url: jk.images?.webp?.large_image_url || jk.images?.jpg?.large_image_url || null,
         mal_url: jk.url || `https://myanimelist.net/anime/${malId}`,
         anilist_url: null,
-        streaming_links: buildStreamingForTitle(title),
+        streaming_links: buildStreamingForTitle(title, undefined, malId),
       };
       if (isCurrentlyAiring(item)) {
         out.push(item);
@@ -1983,7 +2237,7 @@ export async function fetchAnimeDetail(
           }
         }
         nextAiringEpisode { episode airingAt }
-        externalLinks { site url type }
+        externalLinks { site url type isDisabled notes }
         stats {
           scoreDistribution { score amount }
           statusDistribution { status amount }
@@ -2440,10 +2694,19 @@ export async function fetchAnimeDetail(
         (resolvedMal ? `https://myanimelist.net/anime/${resolvedMal}` : base?.mal_url ?? null),
       anilist_url: al?.siteUrl || base?.anilist_url || null,
       external_links: extractExternalLinks(al?.externalLinks, jk?.external, kitsuUrl),
-      streaming_links:
-        base?.streaming_links && base.streaming_links.length > 0
-          ? base.streaming_links
-          : buildStreamingForTitle(title, [...(al?.externalLinks ?? []), ...(jk?.streaming ?? [])]),
+      streaming_links: (() => {
+        const fresh = buildStreamingForTitle(
+          title,
+          [...(al?.externalLinks ?? []), ...(jk?.streaming ?? [])],
+          resolvedMal
+        );
+        if (fresh.length > 0) return fresh;
+        return (base?.streaming_links ?? []).filter(
+          (sl) =>
+            !isFakeSearchStreamingUrl(sl.url) &&
+            !DEFUNCT_STREAMING_PATTERN.test(`${sl.platform_name} ${sl.url}`)
+        );
+      })(),
       characters: characters.length > 0 ? characters : base?.characters ?? [],
       staff: staff.length > 0 ? staff : base?.staff ?? [],
       relations: relations.length > 0 ? relations : base?.relations ?? [],

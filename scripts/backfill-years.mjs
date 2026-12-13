@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildVerifiedStreamingLinks } from "./streaming-helper.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -157,49 +158,8 @@ function deriveGmt7FromEpoch(airingAtSec) {
   };
 }
 
-function buildStreamingLinks(title, externalLinks = []) {
-  const map = {
-    netflix: { name: "Netflix", lang: "พากย์ไทย & ซับไทย", region: "TH" },
-    bilibili: { name: "Bilibili", lang: "ซับไทย (TH Sub)", region: "TH" },
-    muse: { name: "Muse Thailand", lang: "ซับไทย (YouTube)", region: "TH" },
-    "ani-one": { name: "Ani-One Asia", lang: "ซับไทย (TH Sub)", region: "TH" },
-    crunchyroll: { name: "Crunchyroll", lang: "EN / TH Sub", region: "Global" },
-    iqiyi: { name: "iQIYI", lang: "ซับไทย (TH Sub)", region: "TH" },
-  };
-  const found = {};
-  for (const l of externalLinks || []) {
-    const s = String(l.site || l.name || "").toLowerCase();
-    for (const [k, meta] of Object.entries(map)) {
-      if (s.includes(k) && l.url && !found[meta.name]) {
-        found[meta.name] = {
-          platform_name: meta.name,
-          audio_sub_lang: meta.lang,
-          region: meta.region,
-          url: l.url,
-          is_official: true,
-        };
-      }
-    }
-  }
-  const list = Object.values(found);
-  if (list.length > 0) return list;
-  const q = encodeURIComponent(title);
-  return [
-    {
-      platform_name: "Bilibili",
-      audio_sub_lang: "ซับไทย (TH Sub)",
-      region: "TH",
-      url: `https://www.bilibili.tv/th/search-result?q=${q}`,
-      is_official: true,
-    },
-    {
-      platform_name: "Crunchyroll",
-      audio_sub_lang: "EN / TH Sub",
-      region: "Global",
-      url: `https://www.crunchyroll.com/search?q=${q}`,
-      is_official: true,
-    },
-  ];
+function buildStreamingLinks(title, externalLinks = [], malId = null) {
+  return buildVerifiedStreamingLinks(title, externalLinks, malId);
 }
 
 // One GraphQL query retrieves ALL 4 seasons of a full year in a single request!
@@ -229,7 +189,7 @@ fragment MediaFields on Media {
   siteUrl
   studios(isMain: true) { nodes { name } }
   nextAiringEpisode { episode airingAt }
-  externalLinks { site url }
+  externalLinks { site url type isDisabled notes }
 }
 
 query ($year: Int) {
@@ -464,7 +424,7 @@ function normalizeMergedSeason(year, season, alList, jkList = []) {
       trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
       mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
       anilist_url: al.siteUrl || null,
-      streaming_links: buildStreamingLinks(title, al.externalLinks),
+      streaming_links: buildStreamingLinks(title, al.externalLinks, malId),
     });
   }
 
@@ -519,7 +479,7 @@ function normalizeMergedSeason(year, season, alList, jkList = []) {
       trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
       mal_url: jk.url || `https://myanimelist.net/anime/${malId}`,
       anilist_url: null,
-      streaming_links: buildStreamingLinks(title),
+      streaming_links: buildStreamingLinks(title, [], malId),
     });
   }
 

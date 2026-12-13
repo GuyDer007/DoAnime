@@ -126,15 +126,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=ZivADyFlILE",
         "mal_url": "https://myanimelist.net/anime/58934",
         "anilist_url": "https://anilist.co/anime/177704",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/series/GDKHZEP8W/mashle-magic-and-muscles",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61338,
@@ -247,15 +239,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=r9DnqHnNDh4",
         "mal_url": "https://myanimelist.net/anime/61338",
         "anilist_url": "https://anilist.co/anime/189323",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/series/G79H23Z8P/shangri-la-frontier",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61035,
@@ -389,15 +373,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=ImHierNNwFQ",
         "mal_url": "https://myanimelist.net/anime/61035",
         "anilist_url": "https://anilist.co/anime/186822",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://crunchyroll.com",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63139,
@@ -498,15 +474,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=l0jhSyImrVs",
         "mal_url": "https://myanimelist.net/anime/63139",
         "anilist_url": "https://anilist.co/anime/204363",
-        "streaming_links": [
-          {
-            "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
-            "region": "TH",
-            "url": "https://www.netflix.com/title/81663325",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 57557,
@@ -639,7 +607,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/81594317",
             "is_official": true
@@ -864,15 +832,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=q0zQNh0wSb0",
         "mal_url": "https://myanimelist.net/anime/62312",
         "anilist_url": "https://anilist.co/anime/197620",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63193,
@@ -985,22 +945,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=VR9MRmP2GF8",
         "mal_url": "https://myanimelist.net/anime/63193",
         "anilist_url": "https://anilist.co/anime/204747",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=One%20Punch%20Man%203%20Part%202",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=One%20Punch%20Man%203%20Part%202",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 59928,
@@ -1132,22 +1077,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=f57L5B90WSM",
         "mal_url": "https://myanimelist.net/anime/59928",
         "anilist_url": "https://anilist.co/anime/181951",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Ookami%20to%20Koushinryou%3A%20MERCHANT%20MEETS%20THE%20WISE%20WOLF%202nd%20Season",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Ookami%20to%20Koushinryou%3A%20MERCHANT%20MEETS%20THE%20WISE%20WOLF%202nd%20Season",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64524,
@@ -1248,22 +1178,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=ZomfvjCytlY",
         "mal_url": "https://myanimelist.net/anime/64524",
         "anilist_url": "https://anilist.co/anime/213752",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=MARRIAGETOXIN%202nd%20Season",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=MARRIAGETOXIN%202nd%20Season",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 62989,
@@ -1365,22 +1280,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=95LE9JQNpRI",
         "mal_url": "https://myanimelist.net/anime/62989",
         "anilist_url": "https://anilist.co/anime/202564",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Kakunaru%20Ue%20wa",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Kakunaru%20Ue%20wa",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63174,
@@ -1460,22 +1360,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=7E3wnk_UAy0",
         "mal_url": "https://myanimelist.net/anime/63174",
         "anilist_url": "https://anilist.co/anime/204579",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Jirai%20nan%20desu%20ka%3F%20Chihara-san",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Jirai%20nan%20desu%20ka%3F%20Chihara-san",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63822,
@@ -1555,15 +1440,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=twGVFfRI-7s",
         "mal_url": "https://myanimelist.net/anime/63822",
         "anilist_url": "https://anilist.co/anime/209980",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/series/GEXH3W49E/i-got-a-cheat-skill-in-another-world-and-became-unrivaled-in-the-real-world-too",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 65032,
@@ -1665,22 +1542,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=XSNbpXDBms0",
         "mal_url": "https://myanimelist.net/anime/65032",
         "anilist_url": "https://anilist.co/anime/217070",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Futsutsuka%20na%20Akujo%20de%20wa%20Gozaimasu%20ga%3A%20Suuguu%20Chouso%20Torikae%20Den%20Part%202",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Futsutsuka%20na%20Akujo%20de%20wa%20Gozaimasu%20ga%3A%20Suuguu%20Chouso%20Torikae%20Den%20Part%202",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64950,
@@ -1765,15 +1627,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=C6ecZk2mHqA",
         "mal_url": "https://myanimelist.net/anime/64950",
         "anilist_url": "https://anilist.co/anime/216624",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61304,
@@ -1892,22 +1746,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=dQx6SfmOiN0",
         "mal_url": "https://myanimelist.net/anime/61304",
         "anilist_url": "https://anilist.co/anime/188892",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Kuroiwa%20Medaka%20ni%20Watashi%20no%20Kawaii%20ga%20Tsuujinai%202nd%20Season",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Kuroiwa%20Medaka%20ni%20Watashi%20no%20Kawaii%20ga%20Tsuujinai%202nd%20Season",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 62100,
@@ -2001,15 +1840,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=UcqvcRTlY8M",
         "mal_url": "https://myanimelist.net/anime/62100",
         "anilist_url": "https://anilist.co/anime/196333",
-        "streaming_links": [
-          {
-            "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
-            "region": "TH",
-            "url": "https://www.netflix.com//title/",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61015,
@@ -2083,22 +1914,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=H3o1pIdPU74",
         "mal_url": "https://myanimelist.net/anime/61015",
         "anilist_url": "https://anilist.co/anime/186741",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Himekishi-sama%20no%20Himo",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Himekishi-sama%20no%20Himo",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63934,
@@ -2192,22 +2008,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=h5Uvpe3z-VI",
         "mal_url": "https://myanimelist.net/anime/63934",
         "anilist_url": "https://anilist.co/anime/190244",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Date%20A%20Live%20F%20Last%20Date",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Date%20A%20Live%20F%20Last%20Date",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63632,
@@ -2271,15 +2072,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=pm0sk3Mx1a0",
         "mal_url": "https://myanimelist.net/anime/63632",
         "anilist_url": "https://anilist.co/anime/206874",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/series/GEXH3W2EZ",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61813,
@@ -2347,22 +2140,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=U-M6dQImHrI",
         "mal_url": "https://myanimelist.net/anime/61813",
         "anilist_url": "https://anilist.co/anime/194213",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=ghost%EF%BC%8Fyoru%20no%20hate",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=ghost%EF%BC%8Fyoru%20no%20hate",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63640,
@@ -2466,22 +2244,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=P1819uxciP8",
         "mal_url": "https://myanimelist.net/anime/63640",
         "anilist_url": "https://anilist.co/anime/208766",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Bless",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Bless",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64439,
@@ -2585,15 +2348,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=tkTiGj-Czio",
         "mal_url": "https://myanimelist.net/anime/64439",
         "anilist_url": "https://anilist.co/anime/213360",
-        "streaming_links": [
-          {
-            "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
-            "region": "TH",
-            "url": "https://www.netflix.com/title/82701514",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 60253,
@@ -2717,15 +2472,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=xQ6qdEHfIaQ",
         "mal_url": "https://myanimelist.net/anime/60253",
         "anilist_url": "https://anilist.co/anime/183960",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63215,
@@ -2831,22 +2578,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=MSYV142dqsg",
         "mal_url": "https://myanimelist.net/anime/63215",
         "anilist_url": "https://anilist.co/anime/205130",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Histori%C3%A9",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Histori%C3%A9",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 62311,
@@ -2928,15 +2660,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=X6R__ZiTM2Y",
         "mal_url": "https://myanimelist.net/anime/62311",
         "anilist_url": "https://anilist.co/anime/197619",
-        "streaming_links": [
-          {
-            "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
-            "region": "TH",
-            "url": "https://www.netflix.com/title/82036677",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 65323,
@@ -3021,22 +2745,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=gpmQFJ8Rvh8",
         "mal_url": "https://myanimelist.net/anime/65323",
         "anilist_url": "https://anilist.co/anime/219548",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Spirit%20Circle",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Spirit%20Circle",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63326,
@@ -3130,22 +2839,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=FacTE-pO9dI",
         "mal_url": "https://myanimelist.net/anime/63326",
         "anilist_url": "https://anilist.co/anime/206298",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Medalist%20Movie",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Medalist%20Movie",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 62808,
@@ -3249,22 +2943,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=A86REZ-veV8",
         "mal_url": "https://myanimelist.net/anime/62808",
         "anilist_url": "https://anilist.co/anime/200578",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Isshiki-san%20wa%20Koi%20wo%20Shiritai.",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Isshiki-san%20wa%20Koi%20wo%20Shiritai.",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63419,
@@ -3359,22 +3038,7 @@
         "trailer_url": null,
         "mal_url": "https://myanimelist.net/anime/63419",
         "anilist_url": "https://anilist.co/anime/207251",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Mairimashita!%20Iruma-kun%3A%20if%20Episode%20of%20Mafia",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Mairimashita!%20Iruma-kun%3A%20if%20Episode%20of%20Mafia",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63850,
@@ -3480,22 +3144,7 @@
         "trailer_url": null,
         "mal_url": "https://myanimelist.net/anime/63850",
         "anilist_url": "https://anilist.co/anime/210073",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Golden%20Kamuy%3A%20Saishuushou%20-%20Bousou%20Ressha-hen",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Golden%20Kamuy%3A%20Saishuushou%20-%20Bousou%20Ressha-hen",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64555,
@@ -3628,22 +3277,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=CJSnuR0ZxyU",
         "mal_url": "https://myanimelist.net/anime/64555",
         "anilist_url": "https://anilist.co/anime/213877",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=MURCI%C3%89LAGO",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=MURCI%C3%89LAGO",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 61324,
@@ -3723,22 +3357,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=RL0kTGdR_4M",
         "mal_url": "https://myanimelist.net/anime/61324",
         "anilist_url": "https://anilist.co/anime/189121",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=BanG%20Dream!%20MyGO!!!!!%20%2F%2F%20Ave%20Mujica",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=BanG%20Dream!%20MyGO!!!!!%20%2F%2F%20Ave%20Mujica",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63763,
@@ -3809,15 +3428,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=hELUzP0tcAg",
         "mal_url": "https://myanimelist.net/anime/63763",
         "anilist_url": "https://anilist.co/anime/209661",
-        "streaming_links": [
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://crunchyroll.com",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63885,
@@ -3939,22 +3550,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=1qNTgdkMDLM",
         "mal_url": "https://myanimelist.net/anime/63885",
         "anilist_url": "https://anilist.co/anime/210199",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=The%20Fable%202nd%20Season",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=The%20Fable%202nd%20Season",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 62978,
@@ -4039,22 +3635,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=zRvOQb5Vic8",
         "mal_url": "https://myanimelist.net/anime/62978",
         "anilist_url": "https://anilist.co/anime/202503",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Majutsu%20wo%20Kiwamete%20Tabi%20ni%20Deta%20Tensei%20Elf%2C%20Moteamashita%20Jumyou%20de%20Ikeru%20Densetsu%20to%20Naru",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Majutsu%20wo%20Kiwamete%20Tabi%20ni%20Deta%20Tensei%20Elf%2C%20Moteamashita%20Jumyou%20de%20Ikeru%20Densetsu%20to%20Naru",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64374,
@@ -4172,22 +3753,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=F-Koz2-ciZI",
         "mal_url": "https://myanimelist.net/anime/64374",
         "anilist_url": "https://anilist.co/anime/213052",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Dengeki%20Daisy",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Dengeki%20Daisy",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63476,
@@ -4296,22 +3862,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=FTug94f5v68",
         "mal_url": "https://myanimelist.net/anime/63476",
         "anilist_url": "https://anilist.co/anime/207782",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Odebu%20Akujo%20ni%20Tensei%20Shitara%2C%20Naze%20ka%20Last%20Boss%20Ouji-sama%20ni%20Shuuchaku%20Sareteimasu",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Odebu%20Akujo%20ni%20Tensei%20Shitara%2C%20Naze%20ka%20Last%20Boss%20Ouji-sama%20ni%20Shuuchaku%20Sareteimasu",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64467,
@@ -4378,22 +3929,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=zhjpTiaaC8U",
         "mal_url": "https://myanimelist.net/anime/64467",
         "anilist_url": "https://anilist.co/anime/213497",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Sudachi%20no%20Maoujou",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Sudachi%20no%20Maoujou",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 57990,
@@ -4485,22 +4021,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=ky1EjKvGMrA",
         "mal_url": "https://myanimelist.net/anime/57990",
         "anilist_url": "https://anilist.co/anime/174427",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Zombie%20no%20Afureta%20Sekai%20de%20Ore%20dake%20ga%20Osowarenai",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Zombie%20no%20Afureta%20Sekai%20de%20Ore%20dake%20ga%20Osowarenai",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       }
     ],
     "2026-fall": [
@@ -4640,7 +4161,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/81744227",
             "is_official": true
@@ -4791,7 +4312,7 @@
           },
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/us/title/81712068",
             "is_official": true
@@ -4938,6 +4459,13 @@
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2432940",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/qchxviq611",
             "is_official": true
           }
         ]
@@ -5365,6 +4893,13 @@
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2433041",
             "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/28ki6pjn6a1",
+            "is_official": true
           }
         ]
       },
@@ -5512,6 +5047,13 @@
             "is_official": true
           },
           {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLcCDyXGi-y_w",
+            "is_official": true
+          },
+          {
             "platform_name": "Bilibili",
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
@@ -5656,6 +5198,34 @@
         "anilist_url": "https://anilist.co/anime/159042",
         "streaming_links": [
           {
+            "platform_name": "HIDIVE",
+            "audio_sub_lang": "EN Sub",
+            "region": "Global",
+            "url": "https://www.hidive.com/season/39506",
+            "is_official": true
+          },
+          {
+            "platform_name": "Prime Video",
+            "audio_sub_lang": "ซับไทย / EN Sub",
+            "region": "TH / Global",
+            "url": "https://www.amazon.com/gp/video/detail/B0HLCHQS6T",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/1v4ebkyoz21",
+            "is_official": true
+          },
+          {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLcSpWjb7H0lk",
+            "is_official": true
+          },
+          {
             "platform_name": "Bilibili",
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
@@ -5798,7 +5368,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/81663323",
             "is_official": true
@@ -5942,7 +5512,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/82116553",
             "is_official": true
@@ -6086,7 +5656,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/81991076",
             "is_official": true
@@ -6221,22 +5791,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=Sy7cLG6XHRY",
         "mal_url": "https://myanimelist.net/anime/54250",
         "anilist_url": "https://anilist.co/anime/160275",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Made%20in%20Abyss%3A%20Mezameru%20Shinpi",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Made%20in%20Abyss%3A%20Mezameru%20Shinpi",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 64534,
@@ -6366,7 +5921,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/82031882",
             "is_official": true
@@ -6504,22 +6059,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=k1jyM2kSBzA",
         "mal_url": "https://myanimelist.net/anime/50668",
         "anilist_url": "https://anilist.co/anime/143103",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Mahoutsukai%20no%20Yoru",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Mahoutsukai%20no%20Yoru",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 59088,
@@ -6655,17 +6195,10 @@
         "anilist_url": "https://anilist.co/anime/178083",
         "streaming_links": [
           {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "platform_name": "Disney+",
+            "audio_sub_lang": "ซับไทย",
             "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Tokyo%20Revengers%3A%20Santen%20Sensou-hen",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Tokyo%20Revengers%3A%20Santen%20Sensou-hen",
+            "url": "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
             "is_official": true
           }
         ]
@@ -7043,22 +6576,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=ydmOU6gOi3k",
         "mal_url": "https://myanimelist.net/anime/62582",
         "anilist_url": "https://anilist.co/anime/199340",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Seishun%20Buta%20Yarou%20wa%20Dear%20Friend%20no%20Yume%20wo%20Minai",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Seishun%20Buta%20Yarou%20wa%20Dear%20Friend%20no%20Yume%20wo%20Minai",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63382,
@@ -7191,10 +6709,24 @@
         "anilist_url": "https://anilist.co/anime/206949",
         "streaming_links": [
           {
+            "platform_name": "HIDIVE",
+            "audio_sub_lang": "EN Sub",
+            "region": "Global",
+            "url": "https://www.hidive.com/season/39540",
+            "is_official": true
+          },
+          {
             "platform_name": "Bilibili",
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2433665",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/tvod2397yt",
             "is_official": true
           }
         ]
@@ -7438,22 +6970,7 @@
         "trailer_url": "https://www.youtube.com/watch?v=1riTxHHBTX4",
         "mal_url": "https://myanimelist.net/anime/62844",
         "anilist_url": "https://anilist.co/anime/200929",
-        "streaming_links": [
-          {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Kusuriya%20no%20Hitorigoto%3A%20Bouhi%20no%20Hihou",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
-            "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Kusuriya%20no%20Hitorigoto%3A%20Bouhi%20no%20Hihou",
-            "is_official": true
-          }
-        ]
+        "streaming_links": []
       },
       {
         "id": 63509,
@@ -7587,17 +7104,10 @@
         "anilist_url": "https://anilist.co/anime/208025",
         "streaming_links": [
           {
-            "platform_name": "Bilibili",
-            "audio_sub_lang": "ซับไทย (TH Sub)",
-            "region": "TH",
-            "url": "https://www.bilibili.tv/th/search-result?q=Dark%20Summoner%20to%20Dekiteiru",
-            "is_official": true
-          },
-          {
-            "platform_name": "Crunchyroll",
-            "audio_sub_lang": "EN / TH Sub",
+            "platform_name": "HIDIVE",
+            "audio_sub_lang": "EN Sub",
             "region": "Global",
-            "url": "https://www.crunchyroll.com/search?q=Dark%20Summoner%20to%20Dekiteiru",
+            "url": "https://www.hidive.com/season/39541",
             "is_official": true
           }
         ]
@@ -7724,7 +7234,7 @@
         "streaming_links": [
           {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/83189604",
             "is_official": true
@@ -7877,10 +7387,24 @@
             "is_official": true
           },
           {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/onlibp0le1",
+            "is_official": true
+          },
+          {
             "platform_name": "Bilibili",
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2432255",
+            "is_official": true
+          },
+          {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLfEwGegYhFGY",
             "is_official": true
           }
         ]
@@ -8026,6 +7550,13 @@
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2432615",
+            "is_official": true
+          },
+          {
+            "platform_name": "Muse Asia",
+            "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLAzayY4fPdjw",
             "is_official": true
           }
         ]
@@ -8285,6 +7816,20 @@
             "audio_sub_lang": "EN / TH Sub",
             "region": "Global",
             "url": "https://www.crunchyroll.com/aoashi",
+            "is_official": true
+          },
+          {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLYavYYpKm3cc",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/1627dg47zxl",
             "is_official": true
           }
         ]
@@ -8682,6 +8227,13 @@
             "region": "Global",
             "url": "https://www.crunchyroll.com/series/GT00361955/a-wild-last-boss-appeared",
             "is_official": true
+          },
+          {
+            "platform_name": "YouTube",
+            "audio_sub_lang": "YouTube Official",
+            "region": "Global",
+            "url": "https://www.youtube.com/playlist?list=PLbuF5Onrcu9fs9Jo_IR9nZ7WrulQuDup-",
+            "is_official": true
           }
         ]
       },
@@ -8971,6 +8523,13 @@
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2432827",
             "is_official": true
+          },
+          {
+            "platform_name": "Muse Asia",
+            "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLLJ_VmZxSJuY",
+            "is_official": true
           }
         ]
       },
@@ -9094,10 +8653,24 @@
             "is_official": true
           },
           {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLYld27spJ0aA",
+            "is_official": true
+          },
+          {
             "platform_name": "Bilibili",
             "audio_sub_lang": "ซับไทย (TH Sub)",
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2433441",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/ffeb3x9fd5",
             "is_official": true
           }
         ]
@@ -9448,8 +9021,15 @@
             "is_official": true
           },
           {
+            "platform_name": "Prime Video",
+            "audio_sub_lang": "ซับไทย / EN Sub",
+            "region": "TH / Global",
+            "url": "https://www.amazon.com/dp/B0FCM3YGCQ",
+            "is_official": true
+          },
+          {
             "platform_name": "Netflix",
-            "audio_sub_lang": "พากย์ไทย & ซับไทย",
+            "audio_sub_lang": "พากย์ไทย / ซับไทย",
             "region": "TH",
             "url": "https://www.netflix.com/title/81969861",
             "is_official": true
@@ -9727,6 +9307,20 @@
             "region": "TH",
             "url": "https://www.bilibili.tv/en/media/2431959",
             "is_official": true
+          },
+          {
+            "platform_name": "Muse Asia",
+            "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLFsBVQsxttbw",
+            "is_official": true
+          },
+          {
+            "platform_name": "iQIYI",
+            "audio_sub_lang": "ซับไทย (TH Sub)",
+            "region": "TH",
+            "url": "https://www.iq.com/album/1tnlbxdm3vt",
+            "is_official": true
           }
         ]
       },
@@ -9866,6 +9460,13 @@
             "audio_sub_lang": "EN / TH Sub",
             "region": "Global",
             "url": "https://crunchyroll.com/series/GT00384001/fx-fighter-kurumi-chan",
+            "is_official": true
+          },
+          {
+            "platform_name": "Ani-One Asia",
+            "audio_sub_lang": "ซับไทย (YouTube)",
+            "region": "TH",
+            "url": "https://www.youtube.com/playlist?list=PLTQxh5nM9A2w",
             "is_official": true
           }
         ]
@@ -10030,7 +9631,7 @@
         },
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/80107103",
           "is_official": true
@@ -10040,6 +9641,27 @@
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/media/37976",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/1bk9icvr331",
+          "is_official": true
+        },
+        {
+          "platform_name": "WeTV",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://wetv.vip/en/play/tnfk3rniubz3m8o",
+          "is_official": true
+        },
+        {
+          "platform_name": "Hulu",
+          "audio_sub_lang": "EN Sub (US)",
+          "region": "US",
+          "url": "http://www.hulu.com/one-piece",
           "is_official": true
         }
       ]
@@ -10188,7 +9810,7 @@
         },
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/us/title/81712068",
           "is_official": true
@@ -10335,6 +9957,13 @@
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2432940",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/qchxviq611",
           "is_official": true
         }
       ]
@@ -10535,9 +10164,16 @@
         },
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "http://www.netflix.com/title/80090370",
+          "is_official": true
+        },
+        {
+          "platform_name": "Prime Video",
+          "audio_sub_lang": "ซับไทย / EN Sub",
+          "region": "TH / Global",
+          "url": "https://www.amazon.com/The-Bizarre-Manhunt-Murder/dp/B09Q2CH8RS/ref=sr_1_1?crid=3667GOL0MHJ0P",
           "is_official": true
         }
       ]
@@ -10591,10 +10227,24 @@
           "is_official": true
         },
         {
+          "platform_name": "Muse Asia",
+          "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLwLSw1_eDZl3yq1oZEC8iNCwgMsg0NmIZ",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/media/2411725",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/a5a0t3nwm1",
           "is_official": true
         }
       ]
@@ -10878,6 +10528,13 @@
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2433041",
           "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/28ki6pjn6a1",
+          "is_official": true
         }
       ]
     },
@@ -11025,6 +10682,13 @@
           "is_official": true
         },
         {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLcCDyXGi-y_w",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
@@ -11169,6 +10833,34 @@
       "anilist_url": "https://anilist.co/anime/159042",
       "streaming_links": [
         {
+          "platform_name": "HIDIVE",
+          "audio_sub_lang": "EN Sub",
+          "region": "Global",
+          "url": "https://www.hidive.com/season/39506",
+          "is_official": true
+        },
+        {
+          "platform_name": "Prime Video",
+          "audio_sub_lang": "ซับไทย / EN Sub",
+          "region": "TH / Global",
+          "url": "https://www.amazon.com/gp/video/detail/B0HLCHQS6T",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/1v4ebkyoz21",
+          "is_official": true
+        },
+        {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLcSpWjb7H0lk",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
@@ -11311,7 +11003,7 @@
       "streaming_links": [
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/81663323",
           "is_official": true
@@ -11446,7 +11138,7 @@
       "streaming_links": [
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/82031882",
           "is_official": true
@@ -11587,17 +11279,10 @@
       "anilist_url": "https://anilist.co/anime/178083",
       "streaming_links": [
         {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "platform_name": "Disney+",
+          "audio_sub_lang": "ซับไทย",
           "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Tokyo%20Revengers%3A%20Santen%20Sensou-hen",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
-          "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Tokyo%20Revengers%3A%20Santen%20Sensou-hen",
+          "url": "https://www.disneyplus.com/series/tokyo-revengers/4HFbN55sAh0i",
           "is_official": true
         }
       ]
@@ -11985,10 +11670,24 @@
       "anilist_url": "https://anilist.co/anime/206949",
       "streaming_links": [
         {
+          "platform_name": "HIDIVE",
+          "audio_sub_lang": "EN Sub",
+          "region": "Global",
+          "url": "https://www.hidive.com/season/39540",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2433665",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/tvod2397yt",
           "is_official": true
         }
       ]
@@ -12270,17 +11969,10 @@
       "anilist_url": "https://anilist.co/anime/208025",
       "streaming_links": [
         {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
-          "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Dark%20Summoner%20to%20Dekiteiru",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
+          "platform_name": "HIDIVE",
+          "audio_sub_lang": "EN Sub",
           "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Dark%20Summoner%20to%20Dekiteiru",
+          "url": "https://www.hidive.com/season/39541",
           "is_official": true
         }
       ]
@@ -12407,7 +12099,7 @@
       "streaming_links": [
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/83189604",
           "is_official": true
@@ -12560,10 +12252,24 @@
           "is_official": true
         },
         {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/onlibp0le1",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2432255",
+          "is_official": true
+        },
+        {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLfEwGegYhFGY",
           "is_official": true
         }
       ]
@@ -12709,6 +12415,13 @@
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2432615",
+          "is_official": true
+        },
+        {
+          "platform_name": "Muse Asia",
+          "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLAzayY4fPdjw",
           "is_official": true
         }
       ]
@@ -12968,6 +12681,20 @@
           "audio_sub_lang": "EN / TH Sub",
           "region": "Global",
           "url": "https://www.crunchyroll.com/aoashi",
+          "is_official": true
+        },
+        {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLYavYYpKm3cc",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/1627dg47zxl",
           "is_official": true
         }
       ]
@@ -13514,6 +13241,13 @@
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2432827",
           "is_official": true
+        },
+        {
+          "platform_name": "Muse Asia",
+          "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLLJ_VmZxSJuY",
+          "is_official": true
         }
       ]
     },
@@ -13637,10 +13371,24 @@
           "is_official": true
         },
         {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLYld27spJ0aA",
+          "is_official": true
+        },
+        {
           "platform_name": "Bilibili",
           "audio_sub_lang": "ซับไทย (TH Sub)",
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2433441",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/ffeb3x9fd5",
           "is_official": true
         }
       ]
@@ -13917,7 +13665,7 @@
       "streaming_links": [
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/81696980",
           "is_official": true
@@ -14042,8 +13790,15 @@
           "is_official": true
         },
         {
+          "platform_name": "Prime Video",
+          "audio_sub_lang": "ซับไทย / EN Sub",
+          "region": "TH / Global",
+          "url": "https://www.amazon.com/dp/B0FCM3YGCQ",
+          "is_official": true
+        },
+        {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/81969861",
           "is_official": true
@@ -14321,6 +14076,20 @@
           "region": "TH",
           "url": "https://www.bilibili.tv/en/media/2431959",
           "is_official": true
+        },
+        {
+          "platform_name": "Muse Asia",
+          "audio_sub_lang": "ซับไทย (YouTube ฟรี)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLFsBVQsxttbw",
+          "is_official": true
+        },
+        {
+          "platform_name": "iQIYI",
+          "audio_sub_lang": "ซับไทย (TH Sub)",
+          "region": "TH",
+          "url": "https://www.iq.com/album/1tnlbxdm3vt",
+          "is_official": true
         }
       ]
     },
@@ -14460,6 +14229,13 @@
           "audio_sub_lang": "EN / TH Sub",
           "region": "Global",
           "url": "https://crunchyroll.com/series/GT00384001/fx-fighter-kurumi-chan",
+          "is_official": true
+        },
+        {
+          "platform_name": "Ani-One Asia",
+          "audio_sub_lang": "ซับไทย (YouTube)",
+          "region": "TH",
+          "url": "https://www.youtube.com/playlist?list=PLTQxh5nM9A2w",
           "is_official": true
         }
       ]
@@ -14609,22 +14385,7 @@
       "banner_image": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/966-J5CwLLTBs4OO.jpg",
       "mal_url": "https://myanimelist.net/anime/966",
       "anilist_url": "https://anilist.co/anime/966",
-      "streaming_links": [
-        {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
-          "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Crayon%20Shin-chan",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
-          "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Crayon%20Shin-chan",
-          "is_official": true
-        }
-      ]
+      "streaming_links": []
     },
     {
       "id": 63801,
@@ -14670,7 +14431,7 @@
       "streaming_links": [
         {
           "platform_name": "Netflix",
-          "audio_sub_lang": "พากย์ไทย & ซับไทย",
+          "audio_sub_lang": "พากย์ไทย / ซับไทย",
           "region": "TH",
           "url": "https://www.netflix.com/title/81171925",
           "is_official": true
@@ -14927,22 +14688,7 @@
       "banner_image": null,
       "mal_url": "https://myanimelist.net/anime/64131",
       "anilist_url": "https://anilist.co/anime/211877",
-      "streaming_links": [
-        {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
-          "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Kanojo%20no%20Tomodachi",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
-          "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Kanojo%20no%20Tomodachi",
-          "is_official": true
-        }
-      ]
+      "streaming_links": []
     },
     {
       "id": 63045,
@@ -14987,17 +14733,10 @@
       "anilist_url": "https://anilist.co/anime/203275",
       "streaming_links": [
         {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
-          "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Demons'%20Crest",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
-          "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Demons'%20Crest",
+          "platform_name": "Prime Video",
+          "audio_sub_lang": "ซับไทย / EN Sub",
+          "region": "TH / Global",
+          "url": "https://www.primevideo.com/detail/0J35D20PPSSNACER7Z6BEAHQFW",
           "is_official": true
         }
       ]
@@ -15045,17 +14784,10 @@
       "anilist_url": "https://anilist.co/anime/118123",
       "streaming_links": [
         {
-          "platform_name": "Bilibili",
-          "audio_sub_lang": "ซับไทย (TH Sub)",
-          "region": "TH",
-          "url": "https://www.bilibili.tv/th/search-result?q=Holo%20no%20Graffiti",
-          "is_official": true
-        },
-        {
-          "platform_name": "Crunchyroll",
-          "audio_sub_lang": "EN / TH Sub",
+          "platform_name": "YouTube",
+          "audio_sub_lang": "YouTube Official",
           "region": "Global",
-          "url": "https://www.crunchyroll.com/search?q=Holo%20no%20Graffiti",
+          "url": "https://www.youtube.com/playlist?list=PL1NeGg1woXqngQytLzL8lJJLYwmzk1Wuq",
           "is_official": true
         }
       ]
@@ -15154,6 +14886,13 @@
       "mal_url": "https://myanimelist.net/anime/59204",
       "anilist_url": "https://anilist.co/anime/178868",
       "streaming_links": [
+        {
+          "platform_name": "YouTube",
+          "audio_sub_lang": "YouTube Official",
+          "region": "Global",
+          "url": "https://www.youtube.com/playlist?list=PLVs8KIyueUjWQEJ83sa8kpo4jIjWh_aWT",
+          "is_official": true
+        },
         {
           "platform_name": "Crunchyroll",
           "audio_sub_lang": "EN / TH Sub",

@@ -145,5 +145,23 @@ export function getStreamingBrandTheme(platformName: string): StreamingBrandThem
     };
   }
 
+  if (name === "max" || name.includes("hbo max")) {
+    return {
+      bg: "#002BE7",
+      border: "#0022B8",
+      text: "#FFFFFF",
+      subText: "rgba(255, 255, 255, 0.86)",
+    };
+  }
+
+  if (name.includes("apple tv")) {
+    return {
+      bg: "#2C2C2E",
+      border: "#3E3E42",
+      text: "#FFFFFF",
+      subText: "rgba(255, 255, 255, 0.82)",
+    };
+  }
+
   return DEFAULT_THEME;
 }

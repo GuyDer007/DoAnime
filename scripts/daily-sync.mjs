@@ -27,6 +27,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildVerifiedStreamingLinks,
+  CURATED_EXCLUSIVE_STREAMING,
+  DEFUNCT_STREAMING_PATTERN,
+  isFakeSearchStreamingUrl,
+} from "./streaming-helper.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -260,62 +266,25 @@ function belongsToSeason(targetYear, targetSeason, al, jk) {
   return false;
 }
 
-function buildStreamingLinks(title, externalLinks = []) {
-  const map = {
-    netflix: { name: "Netflix", lang: "พากย์ไทย & ซับไทย", region: "TH" },
-    bilibili: { name: "Bilibili", lang: "ซับไทย (TH Sub)", region: "TH" },
-    muse: { name: "Muse Thailand", lang: "ซับไทย (YouTube)", region: "TH" },
-    "ani-one": { name: "Ani-One Asia", lang: "ซับไทย (TH Sub)", region: "TH" },
-    crunchyroll: { name: "Crunchyroll", lang: "EN / TH Sub", region: "Global" },
-    iqiyi: { name: "iQIYI", lang: "ซับไทย (TH Sub)", region: "TH" },
-  };
-  const found = {};
-  for (const l of externalLinks || []) {
-    const s = String(l.site || l.name || "").toLowerCase();
-    for (const [k, meta] of Object.entries(map)) {
-      if (s.includes(k) && l.url && !found[meta.name]) {
-        found[meta.name] = {
-          platform_name: meta.name,
-          audio_sub_lang: meta.lang,
-          region: meta.region,
-          url: l.url,
-          is_official: true,
-        };
-      }
-    }
-  }
-  const list = Object.values(found);
-  if (list.length > 0) return list;
-  const q = encodeURIComponent(title);
-  return [
-    {
-      platform_name: "Bilibili",
-      audio_sub_lang: "ซับไทย (TH Sub)",
-      region: "TH",
-      url: `https://www.bilibili.tv/th/search-result?q=${q}`,
-      is_official: true,
-    },
-    {
-      platform_name: "Crunchyroll",
-      audio_sub_lang: "EN / TH Sub",
-      region: "Global",
-      url: `https://www.crunchyroll.com/search?q=${q}`,
-      is_official: true,
-    },
-  ];
+function buildStreamingLinks(title, externalLinks = [], malId = null) {
+  return buildVerifiedStreamingLinks(title, externalLinks, malId);
 }
 
-function mergeStreamingPreservingExisting(existingLinks = [], freshLinks = []) {
-  const byPlatform = new Map();
-  // Keep all existing curated links first so manually curated links never break
-  for (const link of existingLinks || []) {
-    if (link?.platform_name && link?.url) {
-      byPlatform.set(link.platform_name.toLowerCase(), link);
-    }
+function mergeStreamingPreservingExisting(existingLinks = [], freshLinks = [], malId = null) {
+  if (malId && CURATED_EXCLUSIVE_STREAMING[Number(malId)]) {
+    return CURATED_EXCLUSIVE_STREAMING[Number(malId)];
   }
-  // Add any newly discovered official platforms without clobbering curated ones
+  const byPlatform = new Map();
+  // Prefer fresh verified active streaming links
   for (const link of freshLinks || []) {
     if (!link?.platform_name || !link?.url) continue;
+    if (isFakeSearchStreamingUrl(link.url) || DEFUNCT_STREAMING_PATTERN.test(`${link.platform_name} ${link.url}`)) continue;
+    byPlatform.set(link.platform_name.toLowerCase(), link);
+  }
+  // Keep valid non-fake, non-defunct existing links that aren't already present
+  for (const link of existingLinks || []) {
+    if (!link?.platform_name || !link?.url) continue;
+    if (isFakeSearchStreamingUrl(link.url) || DEFUNCT_STREAMING_PATTERN.test(`${link.platform_name} ${link.url}`)) continue;
     const key = link.platform_name.toLowerCase();
     if (!byPlatform.has(key)) {
       byPlatform.set(key, link);
@@ -344,7 +313,7 @@ async function fetchAnilistSeason(year, season) {
           siteUrl
           studios(isMain: true) { nodes { name } }
           nextAiringEpisode { episode airingAt }
-          externalLinks { site url }
+          externalLinks { site url type isDisabled notes }
         }
       }
     }
@@ -509,7 +478,7 @@ async function fetchVerifiedSeason(year, season) {
       trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
       mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
       anilist_url: al.siteUrl || null,
-      streaming_links: buildStreamingLinks(title, al.externalLinks),
+      streaming_links: buildStreamingLinks(title, al.externalLinks, malId),
     });
   }
 
@@ -568,7 +537,7 @@ async function fetchVerifiedSeason(year, season) {
       trailer_url: trailerId ? `https://www.youtube.com/watch?v=${trailerId}` : null,
       mal_url: jk.url || `https://myanimelist.net/anime/${malId}`,
       anilist_url: null,
-      streaming_links: buildStreamingLinks(title),
+      streaming_links: buildStreamingLinks(title, [], malId),
     });
   }
 
@@ -591,7 +560,7 @@ async function fetchLiveAiringSchedule() {
           siteUrl
           studios(isMain: true) { nodes { name } }
           nextAiringEpisode { episode airingAt }
-          externalLinks { site url }
+          externalLinks { site url type isDisabled notes }
         }
       }
     }
@@ -702,7 +671,7 @@ async function fetchLiveAiringSchedule() {
       banner_image: al.bannerImage ?? null,
       mal_url: malId ? `https://myanimelist.net/anime/${malId}` : null,
       anilist_url: al.siteUrl || null,
-      streaming_links: buildStreamingLinks(title, al.externalLinks),
+      streaming_links: buildStreamingLinks(title, al.externalLinks, malId),
     });
   }
 
@@ -1165,7 +1134,8 @@ function mergeAnimePreservingCurated(existing, fresh) {
       : fresh.background ?? existing.background,
     streaming_links: mergeStreamingPreservingExisting(
       existing.streaming_links,
-      fresh.streaming_links
+      fresh.streaming_links,
+      fresh.mal_id || existing.mal_id || fresh.id
     ),
     characters: fresh.characters?.length ? fresh.characters : existing.characters,
     staff: fresh.staff?.length ? fresh.staff : existing.staff,
