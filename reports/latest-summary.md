@@ -1,29 +1,32 @@
 # สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-13)
 
-- **อัปเดตเมื่อ:** 13/12/2026 เวลา 17:07 น. (GMT+7)
+- **อัปเดตเมื่อ:** 13/12/2026 เวลา 21:06 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
-- **กำลังออกอากาศในตารางรายวัน:** 48 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
+- **กำลังออกอากาศในตารางรายวัน:** 49 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
 
 ---
 
 ## วันนี้มีอะไรอัปเดตบ้าง
 
-### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (0 เรื่อง)
+### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (1 เรื่อง)
 
-- ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
+- **Sora wa Akai Kawa no Hotori** (TV • ฤดูร้อน (Summer) 2026 • กำลังออกอากาศ | คะแนน 6.10)
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (1 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (3 เรื่อง)
 
-- **Yasei no Last Boss ga Arawareta! 2nd Season** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai** — ตอนถัดไปอัปเดต: EP 11 → EP 12
+- **Ranma 1/2 (2024) 3rd Season** — ตอนถัดไปอัปเดต: EP 11 → EP 12
+- **Holo no Graffiti** — ตอนถัดไปอัปเดต: EP 396 → EP 397
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (7 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (8 ข่าว)
 
-- **[Anime News Network (RSS)]** A Girl & Her Guard Dog Manga Resumes on January 13 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/a-girl-and-her-guard-dog-manga-resumes-on-january-13/.244736))
-- **[Anime News Network (RSS)]** Isshiki-san Wants to Know About Love Anime Reveals Ending Theme Artist, January 7 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/isshiki-san-wants-to-know-about-love-anime-reveals-ending-theme-artist-january-7-debut/.244730))
-- **[Anime News Network (RSS)]** Matsurika Kanriden TV Anime Reveals More Cast, January 5 Debut in 2nd Main Promo Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/matsurika-kanriden-tv-anime-reveals-more-cast-january-5-debut-in-2nd-main-promo-video/.244738))
-- **[Anime News Network (RSS)]** Experience the World of Detective Conan at Universal Studios Japan in 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-12/experience-the-world-of-detective-conan-at-universal-studios-japan-in-2027/.244719))
-- **[Anime News Network (RSS)]** Avocado House Imprint Licenses Caring for a Corpse, Laplace's Movement, 2 More Novels ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/avocado-house-imprint-licenses-caring-for-a-corpse-laplace-movement-2-more-novels/.244727))
-- **[Anime News Network (RSS)]** Titan Manga Replaces Its Initial Five Star Stories Run With Retranslated Edition Next Fall ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-12/titan-manga-replaces-its-initial-five-star-stories-run-with-retranslated-edition-next-fall/.244726))
-- **[Anime News Network (RSS)]** In a World Full of Zombies I'm the Only One Who Doesn't Get Attacked Chapters 1-8 Manga Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/in-a-world-full-of-zombies-im-the-only-one-who-doesnt-get-attacked/chapters-1-8/.244565))
+- **[Anime News Network (RSS)]** Asato Asato's Yaebuki Kikan Novels Get Manga Adaptation ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-13/asato-asato-yaebuki-kikan-novels-get-manga-adaptation/.244739))
+- **[AniList]** ประกาศอนิเมะใหม่: Sousou no Frieren 3rd Season (Fall 2027) ([อ่านต่อ](https://anilist.co/anime/209939))
+- **[AniList]** ประกาศอนิเมะใหม่: Dungeon Meshi 2nd Season (Fall 2027) ([อ่านต่อ](https://anilist.co/anime/178031))
+- **[AniList]** ประกาศอนิเมะใหม่: MASHLE: Sanma Taisou Shinkakusha Saishuu Shiken-hen (Winter 2027) ([อ่านต่อ](https://anilist.co/anime/177704))
+- **[AniList]** ประกาศอนิเมะใหม่: Bocchi the Rock! 2nd Season (เร็วๆ นี้) ([อ่านต่อ](https://anilist.co/anime/186712))
+- **[AniList]** ประกาศอนิเมะใหม่: Shangri-La Frontier 3rd Season (Winter 2027) ([อ่านต่อ](https://anilist.co/anime/189323))
+- **[AniList]** ประกาศอนิเมะใหม่: Ki ni Natteru Hito ga Otoko ja Nakatta (Winter 2027) ([อ่านต่อ](https://anilist.co/anime/186822))
+- **[AniList]** ประกาศอนิเมะใหม่: Tongari Boushi no Atelier 2nd Season (เร็วๆ นี้) ([อ่านต่อ](https://anilist.co/anime/213702))
