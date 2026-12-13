@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getStreamingBrandTheme } from "@/lib/streamingTheme";
 import {
   ArrowLeft,
   Award,
@@ -807,7 +808,7 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
             )}
           </section>
 
-          {/* 2. Legal Streaming Platforms (Flat solid surface) */}
+          {/* 2. Legal Streaming Platforms (Flat Brand Colors) */}
           <section className="rounded-xl border border-[#2a2a2a] bg-[#181818] p-5 sm:p-6">
             <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-white">
               <PlayCircle className="h-4 w-4 text-[#a1a1aa]" />
@@ -817,23 +818,34 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
               <p className="text-xs text-[#8e8e96]">ไม่มีข้อมูลสตรีมมิง</p>
             ) : (
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {anime.streaming_links.map((sl) => (
-                  <a
-                    key={`${sl.platform_name}-${sl.url}`}
-                    href={sl.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-lg border border-[#2e2e2e] bg-[#141414] px-3.5 py-2.5 text-xs transition-colors hover:bg-[#202020]"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-white">{sl.platform_name}</p>
-                      <p className="mt-0.5 text-[11px] text-[#a1a1aa]">
-                        {sl.audio_sub_lang} • {sl.region}
-                      </p>
-                    </div>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-[#71717a]" />
-                  </a>
-                ))}
+                {anime.streaming_links.map((sl) => {
+                  const brand = getStreamingBrandTheme(sl.platform_name);
+                  return (
+                    <a
+                      key={`${sl.platform_name}-${sl.url}`}
+                      href={sl.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        backgroundColor: brand.bg,
+                        borderColor: brand.border,
+                        color: brand.text,
+                      }}
+                      className="flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-xs transition-opacity hover:opacity-90"
+                    >
+                      <div>
+                        <p className="text-sm font-bold">{sl.platform_name}</p>
+                        <p
+                          style={{ color: brand.subText }}
+                          className="mt-0.5 text-[11px] font-medium"
+                        >
+                          {sl.audio_sub_lang} • {sl.region}
+                        </p>
+                      </div>
+                      <ExternalLink className="h-4 w-4 shrink-0 opacity-85" />
+                    </a>
+                  );
+                })}
               </div>
             )}
           </section>

@@ -28,6 +28,7 @@ import {
   getCachedThaiTranslation,
   translateTextsToThai,
 } from "@/lib/translateClient";
+import { getStreamingBrandTheme } from "@/lib/streamingTheme";
 import type { AnimeItem } from "@/types/doanime";
 
 interface AnimeLiveCardProps {
@@ -207,22 +208,30 @@ export function AnimeLiveCard({ anime, staticMode = false }: AnimeLiveCardProps)
         </div>
       </div>
 
-      {/* Flat Neutral Streaming Footer */}
+      {/* Brand-Colored Flat Streaming Footer */}
       {anime.streaming_links.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-[#252525] bg-[#161616] px-3 py-2">
-          {anime.streaming_links.map((sl) => (
-            <a
-              key={`${anime.id}-${sl.platform_name}`}
-              href={sl.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={`${sl.platform_name} (${sl.audio_sub_lang})`}
-              className="inline-flex items-center gap-1 rounded border border-[#2f2f2f] bg-[#202020] px-2 py-0.5 text-[10px] font-medium text-[#d4d4d8] transition-colors hover:bg-[#2a2a2a] hover:text-white"
-            >
-              {sl.platform_name}
-              <ExternalLink className="h-2.5 w-2.5 text-[#71717a]" />
-            </a>
-          ))}
+          {anime.streaming_links.map((sl) => {
+            const brand = getStreamingBrandTheme(sl.platform_name);
+            return (
+              <a
+                key={`${anime.id}-${sl.platform_name}`}
+                href={sl.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`${sl.platform_name} (${sl.audio_sub_lang})`}
+                style={{
+                  backgroundColor: brand.bg,
+                  borderColor: brand.border,
+                  color: brand.text,
+                }}
+                className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-85"
+              >
+                {sl.platform_name}
+                <ExternalLink className="h-2.5 w-2.5 opacity-80" />
+              </a>
+            );
+          })}
         </div>
       )}
     </article>
