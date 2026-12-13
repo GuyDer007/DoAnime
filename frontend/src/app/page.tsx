@@ -17,7 +17,9 @@ import {
   type AnimeFilterState,
 } from "@/components/doanime/AnimeFilterPanel";
 import { AnimeLiveCard } from "@/components/doanime/AnimeLiveCard";
+import { AdSenseUnit } from "@/components/doanime/AdSenseUnit";
 import { AnimeGridSkeleton } from "@/components/doanime/Skeletons";
+import { ADSENSE_SLOTS } from "@/lib/monetizationConfig";
 import { useDoAnime } from "@/context/DoAnimeContext";
 import {
   ANIME_ERAS,
@@ -625,6 +627,7 @@ export default function DoAnimeHomePage() {
               ))}
             </div>
           )}
+          <AdSenseUnit slot={ADSENSE_SLOTS.homeBanner} format="horizontal" />
         </section>
       )}
     </div>

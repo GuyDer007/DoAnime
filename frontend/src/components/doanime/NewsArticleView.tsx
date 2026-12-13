@@ -11,7 +11,9 @@ import {
   Newspaper,
 } from "lucide-react";
 import { useDoAnime } from "@/context/DoAnimeContext";
+import { AdSenseUnit } from "@/components/doanime/AdSenseUnit";
 import { resolveDisplayImage } from "@/lib/imageHelper";
+import { ADSENSE_SLOTS } from "@/lib/monetizationConfig";
 import { hasThaiCharacters } from "@/lib/thaiLabels";
 import type { HeadlineItem } from "@/types/doanime";
 
@@ -270,6 +272,9 @@ export function NewsArticleView({ newsId, initialItem }: NewsArticleViewProps) {
           )}
         </div>
       </article>
+
+      {/* Optional Responsive Google AdSense Unit (renders only when configured) */}
+      <AdSenseUnit slot={ADSENSE_SLOTS.newsArticle} format="auto" />
 
       {/* Related / Other Latest News */}
       {otherNews.length > 0 && (

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getStreamingBrandTheme } from "@/lib/streamingTheme";
+import { AdSenseUnit } from "@/components/doanime/AdSenseUnit";
+import { ShopeeAffiliateSection } from "@/components/doanime/ShopeeAffiliateSection";
+import { ADSENSE_SLOTS } from "@/lib/monetizationConfig";
 import {
   ArrowLeft,
   Award,
@@ -849,6 +852,16 @@ export function AnimeDetailView({ animeId, initialAnime }: AnimeDetailViewProps)
               </div>
             )}
           </section>
+
+          {/* 2.5 Shopee Affiliate Product Recommendations */}
+          <ShopeeAffiliateSection
+            title={anime.title}
+            titleEnglish={anime.title_english}
+            sourceType={anime.source_type}
+          />
+
+          {/* Optional Responsive Google AdSense Unit (renders only when configured) */}
+          <AdSenseUnit slot={ADSENSE_SLOTS.animeDetail} format="auto" />
 
           {/* 3. Watchlist Editor */}
           <section
