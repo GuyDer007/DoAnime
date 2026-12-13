@@ -60,6 +60,18 @@ export default async function RootLayout({
 
   return (
     <html lang="th" className="dark">
+      <head>
+        <Script
+          id="gtm-script"
+          strategy="beforeInteractive"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NKVX7FDF"
+        />
+        <Script id="gtm-init" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+      </head>
       <body className="min-h-screen bg-[#121212] font-sans text-[#e4e4e7]">
         {ADSENSE_CLIENT_ID && (
           <Script
