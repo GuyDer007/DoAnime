@@ -67,6 +67,9 @@ export const metadata: Metadata = {
   ...(GOOGLE_SITE_VERIFICATION
     ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
     : {}),
+  other: {
+    "google-adsense-account": ADSENSE_CLIENT_ID,
+  },
   icons: {
     icon: "/logo.svg",
   },
@@ -119,17 +122,15 @@ export default async function RootLayout({
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
         </Script>
-      </head>
-      <body className="min-h-screen bg-[#121212] font-sans text-[#e4e4e7]">
         {ADSENSE_CLIENT_ID && (
-          <Script
-            id="google-adsense-script"
+          <script
             async
-            strategy="afterInteractive"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
             crossOrigin="anonymous"
           />
         )}
+      </head>
+      <body className="min-h-screen bg-[#121212] font-sans text-[#e4e4e7]">
         <DoAnimeProvider
           initialYear={year}
           initialSeason={season}

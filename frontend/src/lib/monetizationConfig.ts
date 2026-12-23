@@ -4,7 +4,7 @@
  */
 
 export const ADSENSE_CLIENT_ID = (
-  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || ""
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-5789944274683203"
 ).trim();
 
 export const ADSENSE_SLOTS = {
