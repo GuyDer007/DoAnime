@@ -1,37 +1,41 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-26)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-27)
 
-- **อัปเดตเมื่อ:** 26/12/2026 เวลา 13:57 น. (GMT+7)
+- **อัปเดตเมื่อ:** 27/12/2026 เวลา 13:48 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
-- **กำลังออกอากาศในตารางรายวัน:** 36 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
+- **กำลังออกอากาศในตารางรายวัน:** 31 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
 
 ---
 
 ## วันนี้มีอะไรอัปเดตบ้าง
 
-### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (1 เรื่อง)
+### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (0 เรื่อง)
 
-- **Rilakkuma** (TV • ฤดูใบไม้ผลิ (Spring) 2026 • กำลังออกอากาศ | คะแนน 6.50)
+- ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (6 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (9 เรื่อง)
 
-- **Hotaru no Yomeiri** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Tokyo Revengers: Santen Sensou-hen** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **ONE PIECE** — เวลาออกอากาศ: วันอาทิตย์ 21:16 → วันอาทิตย์ 19:00 น. (GMT+7) | ปรับเวลาฉายตอนที่ 1181
-- **Demons' Crest** — ตอนถัดไปอัปเดต: EP 9 → EP 10
-- **BEYBLADE X** — ตอนถัดไปอัปเดต: EP 146 → EP 147
-- **Douluo Dalu 2: Jueshi Tangmen** — ตอนถัดไปอัปเดต: EP 185 → EP 186
+- **Black Clover 2nd Season** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Seitokai ni mo Ana wa Aru!** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Shuiro no Kamen** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Meitantei Conan** — ตอนถัดไปอัปเดต: EP 1225 → EP 1226
+- **Crayon Shin-chan** — ตอนถัดไปอัปเดต: EP 1367 → EP 1368
+- **Marronnier Oukoku no Shichinin no Kishi** — ตอนถัดไปอัปเดต: EP 12 → EP 13
+- **Doraemon (2005)** — ตอนถัดไปอัปเดต: EP 947 → EP 948
+- **Meitantei Precure!** — ตอนถัดไปอัปเดต: EP 47 → EP 48
+- **Koupen-chan** — ตอนถัดไปอัปเดต: EP 90 → EP 91
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (10 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (11 ข่าว)
 
-- **[Anime News Network (RSS)]** Seven Seas Licenses A Big Rabbit Has Taken a Liking to Me?! Manga, 17 More Titles ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-25/seven-seas-licenses-a-big-rabbit-has-taken-a-liking-to-me-manga-17-more-titles/.244636))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part V ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-25/merry-christmas-2026-from-around-the-anime-world-part-v/.245228))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part IV ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-25/merry-christmas-2026-from-around-the-anime-world-part-iv/.245227))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part III ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-25/merry-christmas-2026-from-around-the-anime-world-part-iii/.245225))
-- **[Anime News Network (RSS)]** Shiranui Anime Movie Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/shiranui/anime-movie/.244218))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part II ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-25/merry-christmas-2026-from-around-the-anime-world-part-ii/.245224))
-- **[Anime News Network (RSS)]** A Certain Scientific Railgun Season 4's New Teaser Announces Title ([อ่านต่อ](https://www.animenewsnetwork.com/daily-briefs/2026-12-25/a-certain-scientific-railgun-season-4-new-teaser-announces-title/.245230))
-- **[Anime News Network (RSS)]** I Lost My Adventurer's License Anime's New Video Unveils Mono no Aware's Ending Song ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-25/i-lost-my-adventurer-license-anime-new-video-unveils-mono-no-aware-ending-song/.245229))
-- **[Anime News Network (RSS)]** Firefly Wedding Anime Gets 2nd Season in 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-25/firefly-wedding-anime-gets-2nd-season-in-2027/.245204))
-- **[Anime News Network (RSS)]** The Most Anticipated Anime of Winter 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/seasonal/2027/winter/.244126))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part X ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-x/.245245))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part IX ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-ix/.245242))
+- **[Anime News Network (RSS)]** Horror Manga Creator Hideshi Hino Dies at 80 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/horror-manga-creator-hideshi-hino-dies-at-80/.245246))
+- **[Anime News Network (RSS)]** Nia Liston: The Merciless Maiden Volumes 9-11 Light Novel Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/nia-liston/the-merciless-maiden/volumes-9-11/.244799))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VIII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-viii/.245240))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-vii/.245239))
+- **[Anime News Network (RSS)]** Black Clover Anime Gets 'Final Season' ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/black-clover-anime-gets-final-season/.245241))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VI ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-vi/.245235))
+- **[Anime News Network (RSS)]** A Tale of the Secret Saint Anime Gets 2nd Season ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/a-tale-of-the-secret-saint-anime-gets-2nd-season/.245238))
+- **[Anime News Network (RSS)]** Cosmic Princess Kaguya! Film's Spinoff Manga Gets Anime ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/cosmic-princess-kaguya-film-spinoff-manga-gets-anime/.245237))
+- **[Anime News Network (RSS)]** Gundam RG XARX-ZERO Anime's New Trailer Unveils More Cast, Mobile Suits ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/gundam-rg-xarx-zero-anime-new-trailer-unveils-more-cast-mobile-suits/.245213))
