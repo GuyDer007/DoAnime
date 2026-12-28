@@ -1,41 +1,44 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-27)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-28)
 
-- **อัปเดตเมื่อ:** 27/12/2026 เวลา 13:48 น. (GMT+7)
+- **อัปเดตเมื่อ:** 28/12/2026 เวลา 14:41 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
-- **กำลังออกอากาศในตารางรายวัน:** 31 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
+- **กำลังออกอากาศในตารางรายวัน:** 27 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
 
 ---
 
 ## วันนี้มีอะไรอัปเดตบ้าง
 
-### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (0 เรื่อง)
+### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (1 เรื่อง)
 
-- ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
+- **Huo Wang** (ONA • ฤดูหนาว (Winter) 2027 • กำลังออกอากาศ | คะแนน 6.50)
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (9 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (10 เรื่อง)
 
-- **Black Clover 2nd Season** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Seitokai ni mo Ana wa Aru!** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Shuiro no Kamen** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Meitantei Conan** — ตอนถัดไปอัปเดต: EP 1225 → EP 1226
-- **Crayon Shin-chan** — ตอนถัดไปอัปเดต: EP 1367 → EP 1368
-- **Marronnier Oukoku no Shichinin no Kishi** — ตอนถัดไปอัปเดต: EP 12 → EP 13
-- **Doraemon (2005)** — ตอนถัดไปอัปเดต: EP 947 → EP 948
-- **Meitantei Precure!** — ตอนถัดไปอัปเดต: EP 47 → EP 48
-- **Koupen-chan** — ตอนถัดไปอัปเดต: EP 90 → EP 91
+- **Spirit Circle** — สถานะเปลี่ยน: ยังไม่เริ่มฉาย → กำลังออกอากาศ | เวลาออกอากาศ: ยังไม่ระบุ → วันศุกร์ 21:30 น. (GMT+7)
+- **Ao no Hako Season 2** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Dragon Ball Super: Beerus** — ตอนถัดไปอัปเดต: EP 12 → EP 13
+- **Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Holo no Graffiti** — ตอนถัดไปอัปเดต: EP 398 → EP 399
+- **Marronnier Oukoku no Shichinin no Kishi** — ปรับเวลาฉายตอนที่ 13
+- **Xian Ni** — ตอนถัดไปอัปเดต: EP 173 → EP 174
+- **Umayuru: Full Gate!** — ตอนถัดไปอัปเดต: EP 13 → EP 14
+- **Sazae-san** — ตอนถัดไปอัปเดต: EP 2864 → EP 2865
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (11 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (13 ข่าว)
 
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part X ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-x/.245245))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part IX ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-ix/.245242))
-- **[Anime News Network (RSS)]** Horror Manga Creator Hideshi Hino Dies at 80 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/horror-manga-creator-hideshi-hino-dies-at-80/.245246))
-- **[Anime News Network (RSS)]** Nia Liston: The Merciless Maiden Volumes 9-11 Light Novel Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/nia-liston/the-merciless-maiden/volumes-9-11/.244799))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VIII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-viii/.245240))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-vii/.245239))
-- **[Anime News Network (RSS)]** Black Clover Anime Gets 'Final Season' ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/black-clover-anime-gets-final-season/.245241))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part VI ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-26/merry-christmas-2026-from-around-the-anime-world-part-vi/.245235))
-- **[Anime News Network (RSS)]** A Tale of the Secret Saint Anime Gets 2nd Season ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/a-tale-of-the-secret-saint-anime-gets-2nd-season/.245238))
-- **[Anime News Network (RSS)]** Cosmic Princess Kaguya! Film's Spinoff Manga Gets Anime ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/cosmic-princess-kaguya-film-spinoff-manga-gets-anime/.245237))
-- **[Anime News Network (RSS)]** Gundam RG XARX-ZERO Anime's New Trailer Unveils More Cast, Mobile Suits ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-26/gundam-rg-xarx-zero-anime-new-trailer-unveils-more-cast-mobile-suits/.245213))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XV ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xv/.245272))
+- **[Anime News Network (RSS)]** Under Ninja Manga Goes on 3-Month Hiatus to Prepare for Final Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/under-ninja-manga-goes-on-3-month-hiatus-to-prepare-for-final-arc/.245275))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XIV ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xiv/.245271))
+- **[Anime News Network (RSS)]** Spirit Circle Episodes 1-7 Anime Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/spirit-circle-episodes-1-7-anime/.245276))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XIII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xiii/.245268))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xii/.245266))
+- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XI ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xi/.245265))
+- **[Anime News Network (RSS)]** Even the Student Council Has Its Holes! Anime Gets Console Game by Entergram ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/even-the-student-council-has-its-holes-anime-gets-console-game-by-entergram/.245262))
+- **[Anime News Network (RSS)]** Spirit Circle TV Anime Unveils More Cast, Ending Theme Song Artist ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/spirit-circle-tv-anime-unveils-more-cast-ending-theme-song-artist/.245267))
+- **[Anime News Network (RSS)]** The Remarried Empress Live-Action Series Season 1 Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/the-remarried-empress/live-action-series-season-1/.244370))
+- **[Anime News Network (RSS)]** Charisma TV Anime Streams Main Promotional Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/charisma-tv-anime-streams-main-promotional-video/.245263))
+- **[Anime News Network (RSS)]** Millennium Family Anime's 1st Promo Video Unveils More Staff, April 2027 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/millennium-family-anime-1st-promo-video-unveils-more-staff-april-2027-debut/.245250))
+- **[Anime News Network (RSS)]** Blue Box Anime Gets 3rd Season, Confirms 2 New Cast Members ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/blue-box-anime-gets-3rd-season-confirms-2-new-cast-members/.245260))
