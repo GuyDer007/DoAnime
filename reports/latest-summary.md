@@ -1,6 +1,6 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-28)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-29)
 
-- **อัปเดตเมื่อ:** 28/12/2026 เวลา 14:41 น. (GMT+7)
+- **อัปเดตเมื่อ:** 29/12/2026 เวลา 14:52 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
@@ -12,33 +12,26 @@
 
 ### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (1 เรื่อง)
 
-- **Huo Wang** (ONA • ฤดูหนาว (Winter) 2027 • กำลังออกอากาศ | คะแนน 6.50)
+- **mofusand** (ONA • ฤดูหนาว (Winter) 2026 • กำลังออกอากาศ | คะแนน 6.50)
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (10 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (1 เรื่อง)
 
-- **Spirit Circle** — สถานะเปลี่ยน: ยังไม่เริ่มฉาย → กำลังออกอากาศ | เวลาออกอากาศ: ยังไม่ระบุ → วันศุกร์ 21:30 น. (GMT+7)
-- **Ao no Hako Season 2** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Dragon Ball Super: Beerus** — ตอนถัดไปอัปเดต: EP 12 → EP 13
-- **Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
-- **Holo no Graffiti** — ตอนถัดไปอัปเดต: EP 398 → EP 399
-- **Marronnier Oukoku no Shichinin no Kishi** — ปรับเวลาฉายตอนที่ 13
-- **Xian Ni** — ตอนถัดไปอัปเดต: EP 173 → EP 174
-- **Umayuru: Full Gate!** — ตอนถัดไปอัปเดต: EP 13 → EP 14
-- **Sazae-san** — ตอนถัดไปอัปเดต: EP 2864 → EP 2865
+- **PSYЯEN** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (13 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (15 ข่าว)
 
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XV ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xv/.245272))
-- **[Anime News Network (RSS)]** Under Ninja Manga Goes on 3-Month Hiatus to Prepare for Final Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/under-ninja-manga-goes-on-3-month-hiatus-to-prepare-for-final-arc/.245275))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XIV ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xiv/.245271))
-- **[Anime News Network (RSS)]** Spirit Circle Episodes 1-7 Anime Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/spirit-circle-episodes-1-7-anime/.245276))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XIII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xiii/.245268))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XII ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xii/.245266))
-- **[Anime News Network (RSS)]** Merry Christmas 2026 From Around the Anime World, Part XI ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-27/merry-christmas-2026-from-around-the-anime-world-part-xi/.245265))
-- **[Anime News Network (RSS)]** Even the Student Council Has Its Holes! Anime Gets Console Game by Entergram ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/even-the-student-council-has-its-holes-anime-gets-console-game-by-entergram/.245262))
-- **[Anime News Network (RSS)]** Spirit Circle TV Anime Unveils More Cast, Ending Theme Song Artist ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/spirit-circle-tv-anime-unveils-more-cast-ending-theme-song-artist/.245267))
-- **[Anime News Network (RSS)]** The Remarried Empress Live-Action Series Season 1 Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/the-remarried-empress/live-action-series-season-1/.244370))
-- **[Anime News Network (RSS)]** Charisma TV Anime Streams Main Promotional Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/charisma-tv-anime-streams-main-promotional-video/.245263))
-- **[Anime News Network (RSS)]** Millennium Family Anime's 1st Promo Video Unveils More Staff, April 2027 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/millennium-family-anime-1st-promo-video-unveils-more-staff-april-2027-debut/.245250))
-- **[Anime News Network (RSS)]** Blue Box Anime Gets 3rd Season, Confirms 2 New Cast Members ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-27/blue-box-anime-gets-3rd-season-confirms-2-new-cast-members/.245260))
+- **[Anime News Network (RSS)]** Moriarty the Patriot Manga Takes 1-Issue Break ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/moriarty-the-patriot-manga-takes-1-issue-break/.245303))
+- **[Anime News Network (RSS)]** The Happiest In The World! Manga Ends in Next Chapter ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/the-happiest-in-the-world-manga-ends-in-next-chapter/.245308))
+- **[Anime News Network (RSS)]** Heavenly Delusion Manga Enters Final Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/heavenly-delusion-manga-enters-final-arc/.245189))
+- **[Anime News Network (RSS)]** Variety: Sony Removes 103-Minute Unofficial AI-Generated Demon Slayer Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/variety-sony-removes-103-minute-unofficial-ai-generated-demon-slayer-video/.245315))
+- **[Anime News Network (RSS)]** fhána Band to Go on Hiatus After April 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/fhana-band-to-go-on-hiatus-after-april-2027/.245316))
+- **[Anime News Network (RSS)]** Kimi to Hanabi to Yakusoku to Manga Adaptation Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/kimi-to-hanabi-to-yakusoku-to-manga-adaptation-ends/.245184))
+- **[Anime News Network (RSS)]** 6 MechaComic Original Manga Gets Live-Action Shorts on TikTok ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/6-mechacomic-original-manga-gets-live-action-shorts-on-tiktok/.245261))
+- **[Anime News Network (RSS)]** Hollywood Actor Lance Henriksen Dies at 86 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/hollywood-actor-lance-henriksen-dies-at-86/.245290))
+- **[Anime News Network (RSS)]** Nintendo Files Patent Application for AI-powered Game Data Compression Technology ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/nintendo-files-patent-application-for-ai-powered-game-data-compression-technology/.245198))
+- **[Anime News Network (RSS)]** Tokyopop Licenses 3 BL Manga, 4 Tokyopop Kids Titles, Kilala Princess Deluxe Omnibus ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/tokyopop-licenses-3-bl-manga-4-tokyopop-kids-titles-kilala-princess-deluxe-omnibus/.245223))
+- **[Anime News Network (RSS)]** The Apothecary Diaries Anime Film Drops to #3, Chiikawa Anime Film Stays at #4 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/the-apothecary-diaries-anime-film-drops-to-no.3-chiikawa-anime-film-stays-at-no.4/.245129))
+- **[Anime News Network (RSS)]** The Winter 2027 Anime Trailer Watch Party Premieres Tonight! ([อ่านต่อ](https://www.animenewsnetwork.com/watch/2026-12-28/the-winter-2027-anime-trailer-party-premieres-tonight/.245311))
+- **[Anime News Network (RSS)]** Viz Adds Frieren: Beyond Journey's End Manga Mini-Series in English ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/viz-adds-frieren-beyond-journey-end-manga-mini-series-in-english/.245183))
+- **[Anime News Network (RSS)]** Monster Strike's Mera×Death: Shinigami to Boku no Ijō na Koi Anime Streams 1st 2 Episodes Early on YouTube ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/monster-strike-mera-death-shinigami-to-boku-no-ijo-na-koi-anime-streams-1st-2-episodes-early-on-/.245304))
+- **[Anime News Network (RSS)]** Live-Action This World is Worth Fighting For Series' Trailer Reveals Theme Song by Asian Kung-fu Generation, January 7 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/live-action-this-world-is-worth-fighting-for-series-trailer-reveals-theme-song-by-asian-kung-fu-/.245211))
