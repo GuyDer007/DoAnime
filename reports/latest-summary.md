@@ -1,37 +1,40 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-29)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-30)
 
-- **อัปเดตเมื่อ:** 29/12/2026 เวลา 14:52 น. (GMT+7)
+- **อัปเดตเมื่อ:** 30/12/2026 เวลา 14:34 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
-- **กำลังออกอากาศในตารางรายวัน:** 27 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
+- **กำลังออกอากาศในตารางรายวัน:** 26 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
 
 ---
 
 ## วันนี้มีอะไรอัปเดตบ้าง
 
-### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (1 เรื่อง)
+### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (0 เรื่อง)
 
-- **mofusand** (ONA • ฤดูหนาว (Winter) 2026 • กำลังออกอากาศ | คะแนน 6.50)
+- ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (1 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (3 เรื่อง)
 
-- **PSYЯEN** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Disney Twisted-Wonderland: THE ANIMATION - Season 2: EPISODE of SAVANACLAW** — ตอนถัดไปอัปเดต: EP 2 → EP 3
+- **Umayuru: Full Gate!** — ปรับเวลาฉายตอนที่ 14
+- **mofusand** — ตอนถัดไปอัปเดต: EP 53 → EP 54
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (15 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (16 ข่าว)
 
-- **[Anime News Network (RSS)]** Moriarty the Patriot Manga Takes 1-Issue Break ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/moriarty-the-patriot-manga-takes-1-issue-break/.245303))
-- **[Anime News Network (RSS)]** The Happiest In The World! Manga Ends in Next Chapter ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/the-happiest-in-the-world-manga-ends-in-next-chapter/.245308))
-- **[Anime News Network (RSS)]** Heavenly Delusion Manga Enters Final Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/heavenly-delusion-manga-enters-final-arc/.245189))
-- **[Anime News Network (RSS)]** Variety: Sony Removes 103-Minute Unofficial AI-Generated Demon Slayer Video ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/variety-sony-removes-103-minute-unofficial-ai-generated-demon-slayer-video/.245315))
-- **[Anime News Network (RSS)]** fhána Band to Go on Hiatus After April 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/fhana-band-to-go-on-hiatus-after-april-2027/.245316))
-- **[Anime News Network (RSS)]** Kimi to Hanabi to Yakusoku to Manga Adaptation Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/kimi-to-hanabi-to-yakusoku-to-manga-adaptation-ends/.245184))
-- **[Anime News Network (RSS)]** 6 MechaComic Original Manga Gets Live-Action Shorts on TikTok ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/6-mechacomic-original-manga-gets-live-action-shorts-on-tiktok/.245261))
-- **[Anime News Network (RSS)]** Hollywood Actor Lance Henriksen Dies at 86 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/hollywood-actor-lance-henriksen-dies-at-86/.245290))
-- **[Anime News Network (RSS)]** Nintendo Files Patent Application for AI-powered Game Data Compression Technology ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/nintendo-files-patent-application-for-ai-powered-game-data-compression-technology/.245198))
-- **[Anime News Network (RSS)]** Tokyopop Licenses 3 BL Manga, 4 Tokyopop Kids Titles, Kilala Princess Deluxe Omnibus ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/tokyopop-licenses-3-bl-manga-4-tokyopop-kids-titles-kilala-princess-deluxe-omnibus/.245223))
-- **[Anime News Network (RSS)]** The Apothecary Diaries Anime Film Drops to #3, Chiikawa Anime Film Stays at #4 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/the-apothecary-diaries-anime-film-drops-to-no.3-chiikawa-anime-film-stays-at-no.4/.245129))
-- **[Anime News Network (RSS)]** The Winter 2027 Anime Trailer Watch Party Premieres Tonight! ([อ่านต่อ](https://www.animenewsnetwork.com/watch/2026-12-28/the-winter-2027-anime-trailer-party-premieres-tonight/.245311))
-- **[Anime News Network (RSS)]** Viz Adds Frieren: Beyond Journey's End Manga Mini-Series in English ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/viz-adds-frieren-beyond-journey-end-manga-mini-series-in-english/.245183))
-- **[Anime News Network (RSS)]** Monster Strike's Mera×Death: Shinigami to Boku no Ijō na Koi Anime Streams 1st 2 Episodes Early on YouTube ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/monster-strike-mera-death-shinigami-to-boku-no-ijo-na-koi-anime-streams-1st-2-episodes-early-on-/.245304))
-- **[Anime News Network (RSS)]** Live-Action This World is Worth Fighting For Series' Trailer Reveals Theme Song by Asian Kung-fu Generation, January 7 Debut ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-28/live-action-this-world-is-worth-fighting-for-series-trailer-reveals-theme-song-by-asian-kung-fu-/.245211))
+- **[Anime News Network (RSS)]** Kou Fumimura's Manga Lover Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/kou-fumimura-manga-lover-manga-ends/.245232))
+- **[Anime News Network (RSS)]** Voice-Acting Couple Yūki Kaji, Ayana Taketatsu Appear in Wedding Ad ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-29/voice-acting-couple-yuki-kaji-ayana-taketatsu-appear-in-wedding-ad/.245203))
+- **[Anime News Network (RSS)]** Piero Karasu, Shimazu's The Saint Teacher's Witchcraft Is Progressive! Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/piero-karasu-shimazu-the-saint-teacher-witchcraft-is-progressive-manga-ends/.245233))
+- **[Anime News Network (RSS)]** Takuma Morishige's Ō ga Neko ni Natta Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/takuma-morishige-o-ga-neko-ni-natta-manga-ends/.245234))
+- **[Anime News Network (RSS)]** Chihiro Orihi, Mushihara's Jūji Tonbo wa Sora o Tobanai Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/chihiro-orihi-mushihara-juji-tonbo-wa-sora-o-tobanai-manga-ends/.245270))
+- **[Anime News Network (RSS)]** Before You Go Extinct Manga Duo Launch New Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/before-you-go-extinct-manga-duo-launch-new-manga/.245273))
+- **[Anime News Network (RSS)]** Let Me Listen to Your Heartbeat Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/let-me-listen-to-your-heartbeat-manga-ends/.245269))
+- **[Anime News Network (RSS)]** Fall in Love Like a Comic's Chitose Yagami Launches New Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/fall-in-love-like-a-comic-chitose-yagami-launches-new-manga/.245274))
+- **[Anime News Network (RSS)]** Gundam Wing 0.5 Point Half Preventer-7 Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/gundam-wing-0.5-point-half-preventer-7-manga-ends/.245283))
+- **[Anime News Network (RSS)]** Toaru Anbu no Item Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/toaru-anbu-no-item-manga-ends/.245293))
+- **[Anime News Network (RSS)]** Ryōma Kitada Launches Yua-san wa (Kakko) Kawaii Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/ryoma-kitada-launches-yua-san-wa-kawaii-manga/.245294))
+- **[Anime News Network (RSS)]** Psyren ‒ Episode 10 ([อ่านต่อ](https://www.animenewsnetwork.com/review/psyren/episode-10/.245335))
+- **[Anime News Network (RSS)]** Hideyoshico Launches New Seventh Sense Fantasy Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/hideyoshico-launches-new-seventh-sense-fantasy-manga/.245313))
+- **[Anime News Network (RSS)]** Mihona Fujii Launches New Pappara-legal! Romantic Comedy Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/mihona-fujii-launches-new-pappara-legal-romantic-comedy-manga/.245314))
+- **[Anime News Network (RSS)]** Witch and Mercenary Volumes 5-6 Light Novel Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/witch-and-mercenary-volumes-5-6/light-novel/.244382))
+- **[AniList]** ประกาศอนิเมะใหม่: Kagurabachi (Spring 2027) ([อ่านต่อ](https://anilist.co/anime/211496))
