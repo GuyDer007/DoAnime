@@ -1,6 +1,6 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-30)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-31)
 
-- **อัปเดตเมื่อ:** 30/12/2026 เวลา 14:34 น. (GMT+7)
+- **อัปเดตเมื่อ:** 31/12/2026 เวลา 14:38 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
 - **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
 - **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
@@ -14,27 +14,24 @@
 
 - ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (3 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (2 เรื่อง)
 
-- **Disney Twisted-Wonderland: THE ANIMATION - Season 2: EPISODE of SAVANACLAW** — ตอนถัดไปอัปเดต: EP 2 → EP 3
-- **Umayuru: Full Gate!** — ปรับเวลาฉายตอนที่ 14
-- **mofusand** — ตอนถัดไปอัปเดต: EP 53 → EP 54
+- **Majutsu wo Kiwamete Tabi ni Deta Tensei Elf, Moteamashita Jumyou de Ikeru Densetsu to Naru** — สถานะเปลี่ยน: ยังไม่เริ่มฉาย → กำลังออกอากาศ | เวลาออกอากาศ: ยังไม่ระบุ → วันพุธ 22:00 น. (GMT+7)
+- **Tantei wa Mou, Shindeiru. Season 2** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (16 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (14 ข่าว)
 
-- **[Anime News Network (RSS)]** Kou Fumimura's Manga Lover Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/kou-fumimura-manga-lover-manga-ends/.245232))
-- **[Anime News Network (RSS)]** Voice-Acting Couple Yūki Kaji, Ayana Taketatsu Appear in Wedding Ad ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-29/voice-acting-couple-yuki-kaji-ayana-taketatsu-appear-in-wedding-ad/.245203))
-- **[Anime News Network (RSS)]** Piero Karasu, Shimazu's The Saint Teacher's Witchcraft Is Progressive! Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/piero-karasu-shimazu-the-saint-teacher-witchcraft-is-progressive-manga-ends/.245233))
-- **[Anime News Network (RSS)]** Takuma Morishige's Ō ga Neko ni Natta Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/takuma-morishige-o-ga-neko-ni-natta-manga-ends/.245234))
-- **[Anime News Network (RSS)]** Chihiro Orihi, Mushihara's Jūji Tonbo wa Sora o Tobanai Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/chihiro-orihi-mushihara-juji-tonbo-wa-sora-o-tobanai-manga-ends/.245270))
-- **[Anime News Network (RSS)]** Before You Go Extinct Manga Duo Launch New Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/before-you-go-extinct-manga-duo-launch-new-manga/.245273))
-- **[Anime News Network (RSS)]** Let Me Listen to Your Heartbeat Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/let-me-listen-to-your-heartbeat-manga-ends/.245269))
-- **[Anime News Network (RSS)]** Fall in Love Like a Comic's Chitose Yagami Launches New Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/fall-in-love-like-a-comic-chitose-yagami-launches-new-manga/.245274))
-- **[Anime News Network (RSS)]** Gundam Wing 0.5 Point Half Preventer-7 Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/gundam-wing-0.5-point-half-preventer-7-manga-ends/.245283))
-- **[Anime News Network (RSS)]** Toaru Anbu no Item Manga Ends ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/toaru-anbu-no-item-manga-ends/.245293))
-- **[Anime News Network (RSS)]** Ryōma Kitada Launches Yua-san wa (Kakko) Kawaii Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/ryoma-kitada-launches-yua-san-wa-kawaii-manga/.245294))
-- **[Anime News Network (RSS)]** Psyren ‒ Episode 10 ([อ่านต่อ](https://www.animenewsnetwork.com/review/psyren/episode-10/.245335))
-- **[Anime News Network (RSS)]** Hideyoshico Launches New Seventh Sense Fantasy Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/hideyoshico-launches-new-seventh-sense-fantasy-manga/.245313))
-- **[Anime News Network (RSS)]** Mihona Fujii Launches New Pappara-legal! Romantic Comedy Manga ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-29/mihona-fujii-launches-new-pappara-legal-romantic-comedy-manga/.245314))
-- **[Anime News Network (RSS)]** Witch and Mercenary Volumes 5-6 Light Novel Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/witch-and-mercenary-volumes-5-6/light-novel/.244382))
-- **[AniList]** ประกาศอนิเมะใหม่: Kagurabachi (Spring 2027) ([อ่านต่อ](https://anilist.co/anime/211496))
+- **[Anime News Network (RSS)]** Yaiba: Samurai Legend Makes International Space Station Debut ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-30/yaiba-samurai-legend-makes-international-space-station-debut/.245350))
+- **[Anime News Network (RSS)]** North American Anime, Manga Releases, December 27-January 2 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/north-american-anime-manga-releases-december-27-january-2/.245310))
+- **[Anime News Network (RSS)]** Kazuki Amamiya's Himitsu no Seishun wa Yoru no Gakkō de Light Novels Get Manga Adaptation ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/kazuki-amamiya-himitsu-no-seishun-wa-yoru-no-gakko-de-light-novels-get-manga-adaptation/.245354))
+- **[Anime News Network (RSS)]** OMORI Manga Switches to Bimonthly Serialization ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/omori-manga-switches-to-bimonthly-serialization/.245191))
+- **[Anime News Network (RSS)]** March on Earth's Mikase Hayashi Launches New Manga in January ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/march-on-earth-mikase-hayashi-launches-new-manga-in-january/.245199))
+- **[Anime News Network (RSS)]** Rent-A-Girlfriend Season 5 Anime Series Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/rent-a-girlfriend-season-5/anime-series/.244306))
+- **[Anime News Network (RSS)]** Duel Masters GT Manga Launches 4th Part 'Girls of Traversal' ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/duel-masters-gt-manga-launches-4th-part-girls-of-traversal/.245349))
+- **[Anime News Network (RSS)]** Mobile Suit Gundam Battle Operation 2 Game Ends Service, Gets Offline Version ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/mobile-suit-gundam-battle-operation-2-game-ends-service-gets-offline-version/.245348))
+- **[Anime News Network (RSS)]** K MANGA Reports Data Breach for 3rd-Party Service KARTE ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/k-manga-reports-data-breach-for-3rd-party-service-karte/.245339))
+- **[Anime News Network (RSS)]** Interview: Director Atsushi Nishigori on Making Something Truly "GROTESQQQUE" ([อ่านต่อ](https://www.animenewsnetwork.com/interview/2026-12-30/director-atsushi-nishigori-on-making-something-truly-grotesqqque/.245286))
+- **[Anime News Network (RSS)]** Shunji Etō's New Manga Launches on WEBTOON in 9 Languages ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/shunji-eto-new-manga-launches-on-webtoon-in-9-languages/.245280))
+- **[Anime News Network (RSS)]** Akira Akatsuki to End Glico With Landmines Manga on January 8 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/akira-akatsuki-to-end-glico-with-landmines-manga-on-january-8/.245292))
+- **[Anime News Network (RSS)]** 'Dōshi Shōjo yo, Teki o Ute' Manga About Female WW2 Soviet Sniper Enters Last Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/doshi-shojo-yo-teki-o-ute-manga-about-female-ww2-soviet-sniper-enters-last-arc/.245341))
+- **[Anime News Network (RSS)]** The Fed-Up Office Lady Wants to Serve the Villainess Manga to End in Volume 8 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/the-fed-up-office-lady-wants-to-serve-the-villainess-manga-to-end-in-volume-8/.245340))
