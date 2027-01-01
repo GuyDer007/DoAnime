@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-31T07:38:51.565Z",
+  "updated_at": "2027-01-01T07:51:12.651Z",
   "min_year": 1963,
   "max_year": 2027,
   "years_count": 65,
-  "total_anime": 7133,
+  "total_anime": 7137,
   "years": {
     "1963": {
       "winter": 1,
@@ -455,10 +455,10 @@
     },
     "2027": {
       "winter": 40,
-      "spring": 36,
+      "spring": 40,
       "summer": 9,
       "fall": 3,
-      "total": 88
+      "total": 92
     }
   }
 }

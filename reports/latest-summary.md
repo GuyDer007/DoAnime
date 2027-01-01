@@ -1,37 +1,58 @@
-# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2026-12-31)
+# สรุปการอัปเดตข้อมูลอนิเมะประจำวัน (2027-01-01)
 
-- **อัปเดตเมื่อ:** 31/12/2026 เวลา 14:38 น. (GMT+7)
+- **อัปเดตเมื่อ:** 01/01/2027 เวลา 14:51 น. (GMT+7)
 - **แหล่งข้อมูล:** AniList GraphQL API, Jikan API v4 (MyAnimeList), Anime News Network RSS
-- **ซีซันปัจจุบัน:** ฤดูใบไม้ร่วง (Fall) 2026 (40 เรื่อง)
-- **ซีซันถัดไป:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
-- **กำลังออกอากาศในตารางรายวัน:** 26 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
+- **ซีซันปัจจุบัน:** ฤดูหนาว (Winter) 2027 (40 เรื่อง)
+- **ซีซันถัดไป:** ฤดูใบไม้ผลิ (Spring) 2027 (40 เรื่อง)
+- **กำลังออกอากาศในตารางรายวัน:** 27 เรื่อง | **ข่าวทั้งหมด:** 25 รายการ
 
 ---
 
 ## วันนี้มีอะไรอัปเดตบ้าง
 
-### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (0 เรื่อง)
+### 1. เรื่องใหม่ที่เพิ่งถูกเพิ่มเข้ามา (40 เรื่อง)
 
-- ไม่มีอนิเมะเรื่องใหม่เพิ่มเติม
+- **Kage no Jitsuryokusha ni Naritakute!: Zankyou-hen** (Movie • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Kagurabachi** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Haikyuu!!: VS Chiisana Kyojin** (Movie • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Skip to Loafer 2nd Season** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Kusuriya no Hitorigoto 3rd Season Part 2** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Boku no Kokoro no Yabai Yatsu 3rd Season** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Nozomanu Fushi no Boukensha 2nd Season** (ONA • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Boushoku no Berserk 2nd Season** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Youchien WARS** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Koiseyo Mayakashi Tenshi-domo** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Yuru Camp△ SEASON 4** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Megane, Tokidoki, Yankee-kun** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **GIRLS BAND CRY THE MOVIE** (Movie • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Kusunoki-san wa Koukou Debut ni Shippaishiteiru** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Majo to Youhei** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **LONA** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Aoashi 2nd Season Part 2** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Biblia Koshodou no Jiken Techou** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Houkago Kitaku Biyori** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Tensei Shitara Slime Datta Ken: Clayman REVENGE** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Maiden Blood** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Romelia Senki: Maou wo Taoshita nochi mo Jinrui Yabasou dakara Guntai Soshiki Shita Part II** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Boukyaku Battery (TV) 2nd Season** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Houkago no Idol ni wa Himitsu ga Aru** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- **Unmei no Makimodoshi** (TV • ฤดูใบไม้ผลิ (Spring) 2027 • ยังไม่เริ่มฉาย)
+- ...และอีก 15 เรื่อง
 
-### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (2 เรื่อง)
+### 2. เรื่องที่มีการอัปเดตตารางฉายหรือเปลี่ยนสถานะ (1 เรื่อง)
 
-- **Majutsu wo Kiwamete Tabi ni Deta Tensei Elf, Moteamashita Jumyou de Ikeru Densetsu to Naru** — สถานะเปลี่ยน: ยังไม่เริ่มฉาย → กำลังออกอากาศ | เวลาออกอากาศ: ยังไม่ระบุ → วันพุธ 22:00 น. (GMT+7)
-- **Tantei wa Mou, Shindeiru. Season 2** — สถานะเปลี่ยน: กำลังออกอากาศ → ฉายจบแล้ว
+- **Sudachi no Maoujou** — สถานะเปลี่ยน: ยังไม่เริ่มฉาย → กำลังออกอากาศ | เวลาออกอากาศ: ยังไม่ระบุ → วันพฤหัสบดี 21:30 น. (GMT+7)
 
-### 3. ข่าวประกาศและอัปเดตใหม่ (14 ข่าว)
+### 3. ข่าวประกาศและอัปเดตใหม่ (11 ข่าว)
 
-- **[Anime News Network (RSS)]** Yaiba: Samurai Legend Makes International Space Station Debut ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-30/yaiba-samurai-legend-makes-international-space-station-debut/.245350))
-- **[Anime News Network (RSS)]** North American Anime, Manga Releases, December 27-January 2 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/north-american-anime-manga-releases-december-27-january-2/.245310))
-- **[Anime News Network (RSS)]** Kazuki Amamiya's Himitsu no Seishun wa Yoru no Gakkō de Light Novels Get Manga Adaptation ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/kazuki-amamiya-himitsu-no-seishun-wa-yoru-no-gakko-de-light-novels-get-manga-adaptation/.245354))
-- **[Anime News Network (RSS)]** OMORI Manga Switches to Bimonthly Serialization ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/omori-manga-switches-to-bimonthly-serialization/.245191))
-- **[Anime News Network (RSS)]** March on Earth's Mikase Hayashi Launches New Manga in January ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/march-on-earth-mikase-hayashi-launches-new-manga-in-january/.245199))
-- **[Anime News Network (RSS)]** Rent-A-Girlfriend Season 5 Anime Series Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/rent-a-girlfriend-season-5/anime-series/.244306))
-- **[Anime News Network (RSS)]** Duel Masters GT Manga Launches 4th Part 'Girls of Traversal' ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/duel-masters-gt-manga-launches-4th-part-girls-of-traversal/.245349))
-- **[Anime News Network (RSS)]** Mobile Suit Gundam Battle Operation 2 Game Ends Service, Gets Offline Version ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/mobile-suit-gundam-battle-operation-2-game-ends-service-gets-offline-version/.245348))
-- **[Anime News Network (RSS)]** K MANGA Reports Data Breach for 3rd-Party Service KARTE ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/k-manga-reports-data-breach-for-3rd-party-service-karte/.245339))
-- **[Anime News Network (RSS)]** Interview: Director Atsushi Nishigori on Making Something Truly "GROTESQQQUE" ([อ่านต่อ](https://www.animenewsnetwork.com/interview/2026-12-30/director-atsushi-nishigori-on-making-something-truly-grotesqqque/.245286))
-- **[Anime News Network (RSS)]** Shunji Etō's New Manga Launches on WEBTOON in 9 Languages ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/shunji-eto-new-manga-launches-on-webtoon-in-9-languages/.245280))
-- **[Anime News Network (RSS)]** Akira Akatsuki to End Glico With Landmines Manga on January 8 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/akira-akatsuki-to-end-glico-with-landmines-manga-on-january-8/.245292))
-- **[Anime News Network (RSS)]** 'Dōshi Shōjo yo, Teki o Ute' Manga About Female WW2 Soviet Sniper Enters Last Arc ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/doshi-shojo-yo-teki-o-ute-manga-about-female-ww2-soviet-sniper-enters-last-arc/.245341))
-- **[Anime News Network (RSS)]** The Fed-Up Office Lady Wants to Serve the Villainess Manga to End in Volume 8 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-30/the-fed-up-office-lady-wants-to-serve-the-villainess-manga-to-end-in-volume-8/.245340))
+- **[Anime News Network (RSS)]** The Apothecary Diaries Anime Film Stays at #3, Godzilla Minus Zero Drops to #7 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2027-01-01/the-apothecary-diaries-anime-film-stays-at-no.3-godzilla-minus-zero-drops-to-no.7/.245323))
+- **[Anime News Network (RSS)]** Comiket 109 Draws 410,000 Attendees Across 3 Days ([อ่านต่อ](https://www.animenewsnetwork.com/news/2027-01-01/comiket-109-draws-410000-attendees-across-3-days/.245367))
+- **[Anime News Network (RSS)]** In Memoriam ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/in-memoriam/.245151))
+- **[Anime News Network (RSS)]** LONA Original Anime's 1st 4 Minutes Streamed ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/lona-original-anime-1st-4-minutes-streamed/.245366))
+- **[Anime News Network (RSS)]** Former NMB48 Idol Sayaka Yamamoto Announces Marriage ([อ่านต่อ](https://www.animenewsnetwork.com/interest/2026-12-31/former-nmb48-idol-sayaka-yamamoto-announces-marriage/.245358))
+- **[Anime News Network (RSS)]** Live-Action City Hunter 2 Film to Stream on Netflix on April 10 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/live-action-city-hunter-2-film-to-stream-on-netflix-on-april-10/.245365))
+- **[Anime News Network (RSS)]** CHIMNEY TOWN: Frozen in Time Anime Film Review ([อ่านต่อ](https://www.animenewsnetwork.com/review/chimney-town/frozen-in-time/anime-film/.244288))
+- **[Anime News Network (RSS)]** Rock Band Unison Square Garden Returns From Hiatus With March Concerts ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/rock-band-unison-square-garden-returns-from-hiatus-with-march-concerts/.245362))
+- **[Anime News Network (RSS)]** 'Jack-of-All-Trades, Party of None' Anime's 2nd Season Debuts in July 2027 ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/jack-of-all-trades-party-of-none-anime-2nd-season-debuts-in-july-2027/.245357))
+- **[Anime News Network (RSS)]** Fate/Extra Record Game Unveils Opening Sequence, Theme Song ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/fate-extra-record-game-unveils-opening-sequence-theme-song/.245359))
+- **[Anime News Network (RSS)]** Monogatari Off & Monster Season Anime Gets New 'Yoimonogatari' Episode ([อ่านต่อ](https://www.animenewsnetwork.com/news/2026-12-31/monogatari-off-and-monster-season-anime-gets-new-yoimonogatari-episode/.245351))
